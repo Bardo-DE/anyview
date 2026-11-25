@@ -28,7 +28,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 # What pdfrum's crates declare (the bardo repository's CONSUMING.md, section 1); the toolchain itself is pinned in
 # rust-toolchain.toml.
-rust-version = "1.92"
+rust-version = "1.98"
 repository = "https://github.com/Bardo-DE/anyview"
 publish = false
 

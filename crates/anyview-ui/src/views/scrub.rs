@@ -4,9 +4,9 @@
 use super::shelf::Dispatch;
 use crate::families::{bar_time, level_to_volume};
 use crate::{MediaIn, Stage, StageIn, ViewerIn};
+use base_ids::Fraction;
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::ScrubEvent;
-use ds_core::vocab::Fraction;
+use ui_components::components::chrome::capsule::model::ScrubEvent;
 
 fn send(dispatch: Dispatch, input: MediaIn) {
     dispatch.send(ViewerIn::Stage(StageIn::Media(input)));

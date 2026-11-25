@@ -1,8 +1,8 @@
 //! The player's side of the media stage: what it reports and what it is told. The events mirror
 //! mpv-wgpu-player's, as this crate's own types so the stage depends on no player.
 
-use anyview_core::{ChapterIndex, MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
-use ds_core::word::Word;
+use anyview_core::{MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
+use base_words::Word;
 
 /// Why the file stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -106,5 +106,5 @@ pub enum PlayerCommand {
     /// Jump to the next or previous chapter.
     StepChapter(StepDirection),
     /// Jump to a chapter.
-    GoToChapter(ChapterIndex),
+    GoToChapter(u32),
 }

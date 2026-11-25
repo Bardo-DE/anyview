@@ -16,8 +16,8 @@ use crate::sheet::SheetIn;
 use crate::stage::{Stage, StageFamily};
 use crate::trim::MediaTrim;
 use anyview_core::{FilePath, NonEmpty, Sequence, SequenceOrigin};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 /// Start loading `path`: the load takes a new ticket, and whatever showed the file before goes,
 /// so a different file opens as the first did and nothing of the last answers inputs meant for the

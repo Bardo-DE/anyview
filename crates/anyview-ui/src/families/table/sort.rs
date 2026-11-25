@@ -4,7 +4,7 @@
 
 use super::doc::TableDoc;
 use crate::{ColumnSort, SheetNo, sorted_rows};
-use anyview_core::work::{Stop, StopState};
+use anyview_core::work::Stop;
 
 /// The order a sort gave a sheet: each entry is a row of the file.
 #[derive(Debug, PartialEq, Eq)]
@@ -27,10 +27,7 @@ pub(crate) fn sort_sheet(
 ) -> Option<SortedOrder> {
     let one = doc.sheets.get(sheet.0 as usize)?; // a u32 fits a usize
     let column = sort.column as usize; // a u32 fits a usize
-    let cells = one
-        .table
-        .column(column)
-        .take_while(|_| stop.stopped() != StopState::Stopped);
+    let cells = one.table.column(column).take_while(|_| !stop.stopped());
     let order = sorted_rows(sort.direction, cells);
-    (stop.stopped() != StopState::Stopped).then_some(SortedOrder { sheet, sort, order })
+    (!stop.stopped()).then_some(SortedOrder { sheet, sort, order })
 }

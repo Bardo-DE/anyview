@@ -6,9 +6,9 @@ use anyview_core::{HtmlDoc, PrintLayout};
 #[cfg(feature = "print")]
 use anyview_core::{Orientation, PaperSize};
 #[cfg(feature = "print")]
-use ds_blitz::{PageSize, PageSpec, Pt};
+use ui_blitz::{PageSize, PageSpec, Pt};
 
-/// `doc` printed on the paper `layout` names, with quire's margins.
+/// `doc` printed on the paper `layout` names, with the toolkit's margins.
 #[cfg(feature = "print")]
 pub(crate) fn print_html(
     session: &mut Session,
@@ -16,7 +16,7 @@ pub(crate) fn print_html(
     layout: PrintLayout,
 ) -> Result<Vec<u8>, ExportError> {
     let html = anyview_text::printable_html(doc, session.highlighter())?;
-    Ok(ds_blitz::pdf(&html, page_spec(layout))?)
+    Ok(ui_blitz::pdf(&html, page_spec(layout))?)
 }
 
 /// A text document cannot be laid out on paper without the renderer.

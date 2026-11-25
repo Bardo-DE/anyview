@@ -59,7 +59,7 @@ mod render;
 mod search;
 mod tile;
 
-pub use anyview_core::work::{Backend, Stop, StopState, Ticket};
+pub use anyview_core::work::{Backend, Stop, Ticket};
 pub use bind::{Bookmark, bind};
 pub use document::{DocId, PdfDocument};
 pub use edit::{PageOp, apply, page_op};

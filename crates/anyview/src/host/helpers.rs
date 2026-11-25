@@ -1,4 +1,4 @@
-//! The tools the plugins run, and what to do when the system lacks one. quire's `ds-helpers`
+//! The tools the plugins run, and what to do when the system lacks one. the toolkit's `ds-helpers`
 //! knows how to look for a tool, ask PackageKit to install it (which asks the person for the
 //! password itself) and hear that it appeared; this is the viewer's end of it: which tool each
 //! plugin needs, the words for the sheet, the install as a task, and telling every window that a
@@ -7,12 +7,12 @@
 use super::plugin_registry::PluginRegistry;
 use anyview_core::{Fact, Helper};
 use anyview_ui::{HelperEnd, HelperSource, HelperWords, Need};
-use ds::prelude::Word;
-use ds_helpers::{
-    CapabilityName, Catalog, Entry, Environment, Helpers, Install, InstallLine, Missing, Outcome,
-};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
+use ui_components::prelude::Word;
+use ui_helpers::{
+    CapabilityName, Catalog, Entry, Environment, Helpers, Install, InstallLine, Missing, Outcome,
+};
 
 /// What the sheet calls the program.
 const APP: &str = anyview_core::APP_NAME;
@@ -103,7 +103,7 @@ impl HelperHost {
     }
 
     /// The same host, offering to install a tool only where `installable`: the system has a way
-    /// to install one (quire's `Helpers` capability, PackageKit). Without it a missing tool stays
+    /// to install one (the toolkit's `Helpers` capability, PackageKit). Without it a missing tool stays
     /// a row that names it, with no Install... beside it.
     #[must_use]
     pub fn installing_where(self, installable: bool) -> HelperHost {
@@ -164,7 +164,8 @@ impl HelperHost {
     /// person installed with a package manager of their own appears here.
     pub fn look_again(&self) {
         for capability in self.capabilities() {
-            self.helpers.refresh(&capability);
+            // `refresh` tells the subscribers itself; whether this one changed is not needed here.
+            let _changed = self.helpers.refresh(&capability);
         }
     }
 

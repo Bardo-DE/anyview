@@ -4,15 +4,15 @@
 
 use crate::{ResizeChange, ResizeDraft, ResizeProportion, ResizeUnit};
 use dioxus::prelude::*;
-use ds::components::controls::button_model::Answers;
-use ds::components::controls::checkbox::Checkbox;
-use ds::components::controls::segmented::Tracking;
-use ds::components::fields::field_row::{FieldRow, RowLayout};
-use ds::components::fields::stepper::model::StepRange;
-use ds::components::fields::stepper::view::Stepper;
-use ds::components::overlays::sheet_attach::Attach;
-use ds::prelude::{Button, Choice, Form, FormSection, SegmentedControl, Sheet};
-use ds_core::vocab::Check;
+use ui_components::components::controls::button_model::Answers;
+use ui_components::components::controls::checkbox::Checkbox;
+use ui_components::components::controls::segmented::Tracking;
+use ui_components::components::fields::field_row::{FieldRow, RowLayout};
+use ui_components::components::fields::stepper::model::StepRange;
+use ui_components::components::fields::stepper::view::Stepper;
+use ui_components::components::overlays::sheet_attach::Attach;
+use ui_components::prelude::{Button, Choice, Form, FormSection, SegmentedControl, Sheet};
+use ui_core::vocab::Check;
 
 /// A side's stepper over `1..=most`, in the unit the draft counts.
 fn side(

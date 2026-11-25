@@ -5,11 +5,11 @@ use crate::support;
 
 use anyview_ui::WorkKind;
 use dioxus::prelude::Modifiers;
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input, PointerAction, PointerInput};
 use std::path::PathBuf;
 use std::time::Duration;
 use support::{Gate, VIEW, Wiring, chord, press, type_text, window, wired};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, PointerAction, PointerInput};
 
 fn settle(harness: &mut Harness) {
     harness.advance(Duration::from_millis(300));
@@ -278,7 +278,7 @@ fn hit_in_room(harness: &Harness) -> bool {
     let Some(cell) = harness.rect(".viewer-hit-current") else {
         return false;
     };
-    let inside = |room: ds::base::geometry::units::Rect| {
+    let inside = |room: ui_components::base::geometry::units::Rect| {
         cell.origin.x.0 >= room.origin.x.0 - 1.0
             && cell.origin.x.0 + cell.size.width.0 <= room.origin.x.0 + room.size.width.0 + 1.0
     };
@@ -497,7 +497,7 @@ fn click_holding(harness: &mut Harness, selector: &str, held: Modifiers) {
     let at = harness.centre(selector).expect("a row on screen");
     let click = PointerInput::new(
         at,
-        PointerAction::Click(ds::base::press::PointerButton::Primary),
+        PointerAction::Click(ui_components::base::press::PointerButton::Primary),
     );
     harness.send(Input::Pointer(click.with_mods(held)));
     settle(harness);
@@ -521,7 +521,7 @@ fn rows_are_picked_as_in_finders_list_and_copy_puts_them_on_the_clipboard() {
     assert_eq!(harness.count(".ds-vtable-item[data-selected=yes]"), 2);
     click_holding(&mut harness, &row_at(5), Modifiers::SHIFT);
     assert_eq!(status(&harness), "4 rows selected");
-    click_holding(&mut harness, &row_at(9), Modifiers::SUPER);
+    click_holding(&mut harness, &row_at(9), Modifiers::META);
     assert_eq!(status(&harness), "5 rows selected");
     chord(&mut harness, 'c');
     assert_eq!(
@@ -529,7 +529,7 @@ fn rows_are_picked_as_in_finders_list_and_copy_puts_them_on_the_clipboard() {
         Some("3\tname2\n4\tname3\n5\tname4\n6\tname5\n10\tname9"),
         "the picked rows, tab-separated, with no header"
     );
-    click_holding(&mut harness, &row_at(4), Modifiers::SUPER);
+    click_holding(&mut harness, &row_at(4), Modifiers::META);
     assert_eq!(
         status(&harness),
         "4 rows selected",

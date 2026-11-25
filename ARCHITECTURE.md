@@ -7,10 +7,10 @@ file is the map: which crate owns what, what may depend on what, where each conc
 exact shape of each trait, and the commands that gate a change. `CONVENTIONS.md` points to the
 style guides every repo shares.
 
-anyview is a sibling checkout of quire (`../quire`) and takes its design-system crates by path,
-the way sill does (quire `CONSUMING.md` section 1). The pinned block of `[workspace.dependencies]`
-in `Cargo.toml` is copied verbatim from quire's `docs/workspace-deps.toml`; a new dependency is a
-change to that file first.
+anyview takes the desktop's crates (the design system, the settings, the plugin host and the viewer's own
+libraries) from the bardo repository at one tag, as every app of the desktop does (its `CONSUMING.md`
+section 1). The pinned block of `[workspace.dependencies]` in `Cargo.toml` is copied verbatim from bardo's
+workspace dependencies; a new dependency is a change to that file first.
 
 The plugin machinery that does not depend on what a capability is (frames, the manifest envelope, discovery,
 ranking, starting and containing a process) is bayonet, a repo of its own
@@ -26,7 +26,8 @@ planned has no directory yet; its row is the rule it will carry.
 | --- | --- | --- | --- |
 | L0 | `anyview-core` | exists | pure vocabulary: kinds, sniffing, units, sequence, actions, edits, exports, view memory, the `Peek` trait |
 | L0 | `anyview-plugin-protocol` | exists | the plugin protocol, version 1: its messages, over bayonet's length-prefixed JSON frames, which it re-exports; the one crate a plugin author depends on |
-| L1 | `anyview-store` | exists | the recently-viewed history and per-file view memory on disk: one format, a read API (sill reads it) and a write API; and the save pipeline (`Pending` to `BackedUp` to `Written`) with the versions store of kept originals under `<state>/anyview/versions` |
+| L1 | `anyview-store` | exists | in bardo: the read half of the viewer's memory, the recently-viewed history the launcher reads (`History`, `HistoryEntry`, `read_history`, `ResumeLabel`) |
+| L1 | `anyview-store-writer` | exists | the write half, in this repository: the history writer and its cap, per-file view memory, the save pipeline (`Pending` to `BackedUp` to `Written`) with the versions store of kept originals under `<state>/anyview/versions`, the no-replace name claim and the file details; the shared types are `anyview-store`'s |
 | L1 | `anyview-image` | exists | raster and vector images: decode to upright RGBA8, a downscaled peek with EXIF facts, encode for export, lossless JPEG rotation |
 | L1 | `anyview-pdf` | exists | pdfrum: open and share a document, lay out pages, plan and draw tiles, search across the document, outline, links, page edits, exports |
 | L1 | `anyview-media` | exists | video and audio: the typestate player session over the person's own mpv, run as a child process, and the driver an actor runs (feature `player`); the built-in audio player for a machine with no mpv (feature `audio`: symphonia decodes, cpal plays); and the plan, the names and the asks of the exports a plugin writes; links no libmpv and no libav |
@@ -38,12 +39,13 @@ planned has no directory yet; its row is the rule it will carry.
 | L1 | `anyview-plugin` | exists | plugins as values: the viewer's capabilities and what each handles (the `[[provides]]` entries of bayonet's manifest), the registry of which plugin serves a kind and capability, the package to suggest when none does |
 | L1 | `anyview-fs` | exists | the one place a path is opened: `OnDisk` makes the `Input` of a `FilePath` or a `Source`, `OpenFile` and `open_regular` open a regular file (a FIFO, a device or a socket is refused); it depends on `anyview-core` alone and builds on every platform the headless peek does |
 | L2 | `anyview-export` | exists | the exports and printouts of images, PDFs and text documents: runs the jobs each format plans, writes each file beside the original through a temporary file renamed into place, and makes the PDF a printer takes |
-| L2 | `anyview-platform` | exists | the edge: traits, their Linux implementations and fakes |
+| L2 | `anyview-platform` | exists | in bardo: the edge the desktop shares with the viewer: single instance and its request hand-off, the agent intents and the thumbnail cache, with their Linux implementations and fakes; `Env` and `PlatformError` |
+| L2 | `anyview-system` | exists | the viewer's own services at the edge, in this repository: the media session (MPRIS), print, share, reveal, the file chooser, links, Settings, window stacking, starting a program, and finding and asking plugins, each a trait with a Linux implementation and a fake; `SystemEnv` holds the platform's `Env` and the seams the viewer adds |
 | L3 | `anyview-peek` | exists | the light tier: the registry that maps every kind to its `Peek`, the PDF, folder, video and audio (pure-Rust header parsers) and facts-only peeks, the type-erased `AnyPeeked`, `look` (its one front door: probe a file and peek at it as `Peeking` says), and the pane view (what the launcher links) |
 | L3 | `anyview-machines` | exists | the viewer's pure state machines as `ds-core` machines (chrome, panel, palette, context menu, sheet, navigation, presentation, loading, the stages, key routing and the root that composes them), and the vocabulary they speak (`Command`, `EditRequest`, `PlatformAbilities`); depends on `anyview-core`, `ds-core` and `chordkit` alone, with no Dioxus, no `ds` and no window, so a host that is not the viewer's window (temor, a terminal) drives the same machines |
 | L4 | `anyview-ui` | exists | the viewer's window: it re-exports the machines, and adds the blocking work a worker does for them (`io`), one Dioxus view per family of formats (`families`: images, text, PDF pages (which also show books, bound as PDFs) and the facts view) and the window that draws every region (`views`) |
 | L2 | `anyview-media-host` | exists | the host side of the player, for the viewer's windows and for a pane in another app's window: `PlayerHost` (the `MediaHost` the views start players with), `MediaHub` (the sessions, the desktop's one now-playing entry, a saved frame, and one source of sound at a time across panes: `AudioFocus`), the `PlayerPlugins` seam it asks (`FixedMpv` for a host with one mpv and no plugin registry) and the thread each player runs on; over `anyview-media`'s player, so child mpv and a memfd ring, no libmpv and no libav |
-| L4 | `anyview-pane` | exists | the viewer as a pane another quire app hosts in its own window (temor, a terminal): `ViewerPane` over a `PaneEdge`, the `PaneRequest`s it makes of its host (`HostRequest` narrowed to what a region of a window can mean), and `PaneHandle`, which lends the host the pane's commands as a palette group; a thin crate over `anyview-ui`, so no new dependency, and only a host links it; with its `player` feature (off by default) a recording plays in the pane through `anyview-media-host` (`PaneEdge::with_player`), and without it a recording is handed to the host as `OpenElsewhere` |
+| L4 | `anyview-pane` | exists | the viewer as a pane another Bardo app hosts in its own window (temor, a terminal): `ViewerPane` over a `PaneEdge`, the `PaneRequest`s it makes of its host (`HostRequest` narrowed to what a region of a window can mean), and `PaneHandle`, which lends the host the pane's commands as a palette group; a thin crate over `anyview-ui`, so no new dependency, and only a host links it; with its `player` feature (off by default) a recording plays in the pane through `anyview-media-host` (`PaneEdge::with_player`), and without it a recording is handed to the host as `OpenElsewhere` |
 | plugin | `anyview-ffmpeg` (in `plugins/`) | exists | the FFmpeg plugin: a program that speaks protocol v1 and runs the person's `ffprobe` and `ffmpeg` for facts, pictures and exports of video and audio; links no libav (section 2l) |
 | plugin | `anyview-heif`, `anyview-raw` (in `plugins/`) | exists | the picture plugins: programs that speak protocol v1 and run the person's libheif tools (HEIC, HEIF, AVIF) or LibRaw's `dcraw_emu`/`dcraw` (a raw file in full, its preview as a thumbnail); they link no libheif and no LibRaw (section 2l, "The picture plugins") |
 | plugin common | `anyview-plugin-common` (in `plugins/`) | exists | what every plugin that runs the person's programs shares, with no dependency: the size a picture is fitted to (`Fit`, `Picture`, `fitted`) and finding a program (manifest argument, environment variable, search path) |
@@ -51,7 +53,7 @@ planned has no directory yet; its row is the rule it will carry.
 | dev | `anyview-plugin-fake` | exists | a test plugin that speaks protocol v1 for one invented kind, and the integration tests of discovery and the host's calls; never shipped |
 | L5 | `anyview` | exists | the binary: the command line, single instance, the windows, the plugins that play, read and write recordings, the exports and the desktop's now-playing entry (`media`; the player host and the hub are `anyview-media-host`), and the host that carries out what the windows ask through the platform |
 
-### Allowed edges (workspace crates and quire; everything else is forbidden)
+### Allowed edges (workspace crates and bardo; everything else is forbidden)
 
 | Crate | May depend on |
 | --- | --- |
@@ -63,19 +65,19 @@ planned has no directory yet; its row is the rule it will carry.
 | `anyview-tool-kit` | `anyview-plugin-common`, `anyview-plugin-protocol` |
 | `anyview-heif`, `anyview-raw` | `anyview-plugin-protocol`, `anyview-tool-kit` (their tests also take the host's crates as dev-dependencies) |
 | `anyview-ffmpeg` | `anyview-plugin-common`, `anyview-plugin-protocol` (its tests also take `anyview-core`, `anyview-platform`, `anyview-plugin` as dev-dependencies) |
-| `anyview-store` | `anyview-core`, `ds-helpers` (no features: `read_capped`, `write_atomic` and `move_aside` for its JSON files) (and `rustix`, for the no-replace rename, extended attributes and `kill(pid, 0)`: safe wrappers, no `unsafe` here) |
 | `anyview-fs` | `anyview-core`, `ds-helpers` (no features: `read_capped` behind `read_whole`, the capped whole-file read every reader of the person's files uses; owner-approved 2026-10-16) |
-| `anyview-machines` | `anyview-core`, `ds-core` (the `Machine` trait, `Stamp` and `Word`, and `palette`, quire's palette machine and `TypedText`), `chordkit` (the keymap's nouns, for `Act`) |
-| `anyview-ui` | `anyview-archive` (an office document's facts and picture), `anyview-book`, `anyview-core`, `anyview-font` (`Specimen`, the outlines a font's stage draws), `anyview-fs` (`OnDisk`), `anyview-image`, `anyview-machines` (every machine, re-exported from the root), `anyview-pdf`, `anyview-peek` (without `pane` and `media`: `probe`, so the window and the launcher's pane tell a zip document from an archive by one rule, `peek` for the card of a file no stage shows, and `StillSource`, the host's small picture of a file), `anyview-store` (`file_details`, the General section of the Info tab), `anyview-text`, `ds` (the components and hooks), `ds-blitz` (the window, `TextureLayer`, and its `pdf` feature, which lays a book's chapters out on pages), `ds-core` (the `Machine` trait and `Stamp`), `ds-shell` (the missing-tool sheet, `HelperSheet`) |
+| `anyview-machines` | `anyview-core`, `ds-core` (the `Machine` trait, `Stamp` and `Word`, and `palette`, the toolkit's palette machine and `TypedText`), `chordkit` (the keymap's nouns, for `Act`) |
+| `anyview-ui` | `anyview-archive` (an office document's facts and picture), `anyview-book`, `anyview-core`, `anyview-font` (`Specimen`, the outlines a font's stage draws), `anyview-fs` (`OnDisk`), `anyview-image`, `anyview-machines` (every machine, re-exported from the root), `anyview-pdf`, `anyview-peek` (without `pane` and `media`: `probe`, so the window and the launcher's pane tell a zip document from an archive by one rule, `peek` for the card of a file no stage shows, and `StillSource`, the host's small picture of a file), `anyview-store-writer` (`file_details`, the General section of the Info tab), `anyview-text`, `ds` (the components and hooks), `ds-blitz` (the window, `TextureLayer`, and its `pdf` feature, which lays a book's chapters out on pages), `ds-core` (the `Machine` trait and `Stamp`), `ds-shell` (the missing-tool sheet, `HelperSheet`) |
 | `anyview-pane` | `anyview-core` (`FilePath`, `Sequence`), with `player`: `anyview-media` (`AudioDriver`, `MpvHost`, re-exported) and `anyview-media-host` (`PlayerHost` and the hub), `anyview-peek` (`StillSource`, re-exported so a host names this crate alone), `anyview-ui` (the window, the edge and the seams), `ds` (the palette's group and row) |
 | `anyview-runtime` | `anyview-core` (`work::Backend`, `Ticket`, `Stop`); `thiserror` |
-| `anyview-media-host` | `anyview-core`, `anyview-media` (feature `player`; with `audio`, the built-in audio player), `anyview-platform` (without `quire-desktop`: the `MediaSession` trait and the now-playing vocabulary; no bus), `anyview-plugin` (`Subject`, `MissingPlugin`, `Installed`), `anyview-runtime` (`Actor`, `Mailbox`), `anyview-ui` (`MediaHost`, `MediaNotice` and the rest of the seam it implements), `ds` (`ImageSource`), `ds-blitz` (`AppHandle`, `TextureHandle`); `tokio` (the hub's channels and timeout) and `thiserror` |
+| `anyview-media-host` | `anyview-core`, `anyview-media` (feature `player`; with `audio`, the built-in audio player), `anyview-platform` (without `desktop`: the `MediaSession` trait and the now-playing vocabulary; no bus), `anyview-plugin` (`Subject`, `MissingPlugin`, `Installed`), `anyview-runtime` (`Actor`, `Mailbox`), `anyview-ui` (`MediaHost`, `MediaNotice` and the rest of the seam it implements), `ds` (`ImageSource`), `ds-blitz` (`AppHandle`, `TextureHandle`); `tokio` (the hub's channels and timeout) and `thiserror` |
 | `anyview-media` | `anyview-core`, `ds-core` (`Word`, for the closed vocabularies); with `audio`, `symphonia` (the decoders `anyview-peek` already links for probing) and `cpal` (the sound card) |
 | `anyview-image` | `anyview-core`, `ds-core` (`Word`, for the facts' labels) |
 | `anyview-text` | `anyview-core`, `anyview-fs` (`OpenFile`, for a window of lines read by offset), `ds-core` (`Word` for token classes, and `base64` for `data:` URLs) |
-| `anyview-platform` | `anyview-core`, `anyview-plugin`, `anyview-plugin-protocol`, bayonet (`host`), `ds-core` (`Word` for the closed vocabularies), `ds-helpers` (no features: the thumbnail and cover caches' capped reads and atomic writes); with `quire-desktop`, `docket-provider`, `docket-core`, `docket-vocab`, `docket-manifest`, `docket-wire`, `docket-dbus` (who may call the provider), `porter-core`, `porter-ids` and `prov` (docket's app side, section 2n) |
+| `anyview-system` | `anyview-core`, `anyview-platform` (`Env`, `BusRoute`, `PlatformError`, `ThumbPixels`, `file_uri`), `anyview-plugin`, `anyview-plugin-protocol`, `plugin-host` (`host`), `base-fs` (the cover's atomic write), `base-words` (`Word` for the closed vocabularies), `settings-store-fs` and `settings-types` (the file that turns Extensions off), `ui-extensions` (the Extensions scan); with `desktop`, `zbus`, `memfd`, `futures-util` and `percent-encoding` |
+| `anyview-store-writer` | `anyview-core`, `anyview-store` (the shared types and the read of the history), `base-fs` (capped reads, atomic writes and moving a damaged file aside), `base-time` (`UnixSeconds`) (and `rustix`, for the no-replace rename, extended attributes and `kill(pid, 0)`: safe wrappers, no `unsafe` here) |
 | `anyview-pdf` | `anyview-core` |
-| `anyview-export` | `anyview-core`, `anyview-image`, `anyview-pdf`, `anyview-store` (`free_beside`, `link_new`, `partial_beside`, `sweep_leftovers`: the one way to claim a name), `anyview-text`, `ds-blitz` (`pdf`, behind the `print` feature: the printer of a text document), `ds-core` (`Word`, for the extension's slug) |
+| `anyview-export` | `anyview-core`, `anyview-image`, `anyview-pdf`, `anyview-store-writer` (`free_beside`, `link_new`, `partial_beside`, `sweep_leftovers`: the one way to claim a name), `anyview-text`, `ds-blitz` (`pdf`, behind the `print` feature: the printer of a text document), `ds-core` (`Word`, for the extension's slug) |
 | `anyview-archive` | `anyview-core`, `ds-core` (`Word` for entry kinds) |
 | `anyview-book` | `anyview-archive`, `anyview-core` (its `data:` URLs through `image_data_url`) |
 | `anyview-font` | `anyview-core` |
@@ -96,8 +98,10 @@ measures each crate with the features in this table (`flags_of`), so its checks 
 
 | crate | feature | what it adds | the viewer |
 |---|---|---|---|
-| `anyview-platform` | `quire-desktop` | D-Bus single instance, the media session, portals, the file manager (Linux; docket's app side) | on, through `anyview/quire-desktop` |
-| `anyview-platform` | `testing` | the fakes and the private bus | tests only |
+| `anyview-platform` | `desktop` | D-Bus single instance with bus activation and the agent intents (Linux) | on, through `anyview/desktop` |
+| `anyview-platform` | `testing` | the fakes of single instance and the thumbnail cache | tests only |
+| `anyview-system` | `desktop` | the media session, portals, the file manager and Settings over D-Bus (Linux) | on, through `anyview/desktop` |
+| `anyview-system` | `testing` | the fakes and the client of the media session on the shared private bus | tests only |
 | `anyview-media` | `player` | the typestate player over the person's mpv | on |
 | `anyview-media` | `audio` | the built-in audio player (symphonia, cpal) | on, through `anyview/audio` |
 | `anyview-media-host` | `audio` | the built-in audio player (`anyview-media/audio`: symphonia, cpal) | on, through `anyview/audio` |
@@ -106,7 +110,7 @@ measures each crate with the features in this table (`flags_of`), so its checks 
 | `anyview-peek` | `pane` | the pane that draws (`ds`, `dioxus`, `ds-blitz`) | on |
 | `anyview-export` | `print` | a text document printed to a PDF (`ds-blitz`'s `pdf`) | on |
 | `anyview-image` | `encode` | the AVIF and metadata encoders | on |
-| `anyview` | `audio`, `quire-desktop` | forward the two above | both on by default; `--no-default-features` is the portable build |
+| `anyview` | `audio`, `desktop` | forward the two above | both on by default; `--no-default-features` is the portable build |
 
 ### External boundaries (`scripts/check-boundary.sh`)
 
@@ -119,7 +123,7 @@ measures each crate with the features in this table (`flags_of`), so its checks 
 | `anyview-peek` | `mpv-wgpu-player`, `rsmpv`, `rsmpv-sys`, `ffmpeg-next`, `ffmpeg-sys-next`, `zbus`, `ashpd`, `cpal`, `alsa`, `alsa-sys` anywhere in its tree: no libmpv, no libav, no D-Bus and no sound card in the launcher's process, and no `anyview-media` at all (it probes with `symphonia`; playing is the media crate's). Its `media` feature (off by default; the viewer and the launcher ask for it) pulls in `symphonia`, `mp4parse` and `matroska-demuxer`, pure-Rust readers of a recording's header (section 2f); without it the crate leaves them out and a recording is peeked as facts only. `wgpu`, pdfrum and `tokio` are in its tree (they come with `ds-blitz`, which the launcher links) but it never names them itself: the DIRECT table of the script. Its tree is held to a package-count budget, and so is its headless tree (`--no-default-features`: no `pane`, so no `ds-blitz`, `dioxus` of its own or renderer, and no `anyview-image` encoder), which reaches none of `ds-blitz`, `wgpu`, `rav1e` or `zbus` and builds on macOS and Windows |
 | `anyview-pdf` | `dioxus`, `tokio`, `zbus`, `wgpu`, `mpv-wgpu-player`, `rsmpv`, `ffmpeg-next`, the `blitz-*` crates, `anyrender`, `image`, `resvg`, `jxl-oxide`, `syntect`, `pulldown-cmark`, `rayon`: the one crate that names pdfrum. It draws to CPU pixels with the vello-cpu rasterizer and never encodes them (`anyview-image` owns every raster encoder), spawns nothing and has no pool |
 | `anyview-export` | `zbus`, `mpv-wgpu-player`, `rsmpv`, `ffmpeg-next`, `ffmpeg-sys-next`: blocking work on the caller's worker, no spawning, no clock. It names none of `pdfrum`, `image`, `wgpu`, `tokio` or the renderer itself (the DIRECT table of the script): the PDF comes through `anyview-pdf`, the pixels through `anyview-image`, and the printed page through `ds-blitz`'s `pdf`, which only the `print` feature links |
-| `anyview-machines` | `dioxus`, `ds`, `ds-blitz`, `ds-shell`, `ds-motion`, `ds-style`, `tokio`, `zbus`, `wgpu`, `pdfrum`, `mpv-wgpu-player`, `rsmpv`, `ffmpeg-next`, `image`, the `blitz-*` crates, `anyrender`, `syntect`: pure values and `step` functions, no spawning, no clock, no disk; the script also fails on a source file that names Dioxus, quire's components, a decoder, the disk, a thread or a clock, and checks `cargo tree -p anyview-machines -e normal -i dioxus` is empty |
+| `anyview-machines` | `dioxus`, `ds`, `ds-blitz`, `ds-shell`, `ui-motion`, `ds-style`, `tokio`, `zbus`, `wgpu`, `pdfrum`, `mpv-wgpu-player`, `rsmpv`, `ffmpeg-next`, `image`, the `blitz-*` crates, `anyrender`, `syntect`: pure values and `step` functions, no spawning, no clock, no disk; the script also fails on a source file that names Dioxus, the toolkit's components, a decoder, the disk, a thread or a clock, and checks `cargo tree -p anyview-machines -e normal -i dioxus` is empty |
 | `anyview-ui` | `zbus`, `mpv-wgpu-player`, `rsmpv`, `ffmpeg-next`: the player and the platform reach the views as `MediaHost`, `anyview-platform` traits and `HostRequest`s, never as dependencies. It never names `pdfrum` itself either, though `pdfrum` is in its tree through `anyview-pdf`. `tokio` and `wgpu` arrive only through `ds-blitz`, `image` through `anyview-image` and `pdfrum` through `anyview-pdf` (the DIRECT table of the script); the library never names them. The machines are in `anyview-machines` (below), which the script holds to that |
 | `anyview-pane` | `zbus`, `ashpd`, `docket-provider`, `docket-core`, `porter-core`, `mpv-wgpu-player`, `rsmpv`, `rsmpv-sys`, `ffmpeg-next`, `ffmpeg-sys-next`, `cpal`, `alsa`, `alsa-sys`; and it never names `wgpu`, `tokio` or `pdfrum` itself (the DIRECT table): it asks the OS for nothing, and abilities arrive as `PlatformAbilities`. Budget 590 packages (the window's 589 and the crate); the viewer and the peek budgets are untouched since only a host links it. With `player` it may reach `mpv-wgpu-player` (the child-process host) and `anyview-platform`'s portable half, and still none of the bus, docket, porter, `rsmpv`, libav, `cpal`, `alsa` or `symphonia`: a second table in the script (`PANE_PLAYER_FORBIDDEN`) and a budget of 607 |
 | `anyview-media-host` | `zbus`, `ashpd`, `docket-provider`, `docket-core`, `porter-core`, `prov`, `rsmpv`, `rsmpv-sys`, `ffmpeg-next`, `ffmpeg-sys-next`, `cpal`, `alsa`, `alsa-sys`, `symphonia` in its default tree: no bus, no libmpv or libav and no sound card; the desktop's now-playing entry is a `MediaSession` the host passes in (the binary's MPRIS one), and the built-in audio player is its `audio` feature. Budget 606 packages. It starts threads, but only the media thread of a player and only through `anyview-runtime`'s `Actor` |
@@ -148,8 +152,8 @@ oniguruma), `pulldown-cmark`, `csv`, `serde_json`, `serde`, `encoding_rs`, `unic
 
 `anyview-peek` depends on the five crates below it, `anyview-fs`, `ds-core` and `thiserror`; its `pane` feature adds `ds`,
 `ds-blitz` (feature `pdf`) and `dioxus`. Outside `card/` (and the PDF raster that feeds it) no module names a type of
-`ds` or dioxus: the PDF page is the peek's own `PageLook` and `PageTrouble`, and the card converts them to quire's
-`PdfPage` at its boundary (`card/page.rs`). The headless tree has no dioxus, `ds-motion` or `ds-style`, and
+`ds` or dioxus: the PDF page is the peek's own `PageLook` and `PageTrouble`, and the card converts them to the toolkit's
+`PdfPage` at its boundary (`card/page.rs`). The headless tree has no dioxus, `ui-motion` or `ds-style`, and
 `scripts/check-boundary.sh` fails if one returns. `wgpu` is not an exception to its rule so much as a fact of `ds-blitz`: `TextureLayer` and the PDF
 thumbnail cache both live there, the launcher is a Blitz window and already links the renderer, and the
 pane reaches the device only through `ds_blitz::use_gpu`, never by naming a `wgpu` type (FINDINGS, "The pane
@@ -185,12 +189,12 @@ no other public path. A module names only modules above it in this list.
 | `export` | the per-format export enums, `AudioTarget`, `ExportChoice`, `ExportJob` (its `Transcode` is a cut, a track or a conversion of a recording) and its payloads |
 | `resume` | `Resume`, `TrackChoice` |
 | `facts` | `Fact`, `Facts`, `FactLabel` (and where each label is listed by default: `group`, `tier`), `FactGroup` (the sections of the Info panel, in display order, `General` last), `Tier` (headline rows make the summary line, `Facts::summary`), `FactValue` and its constructors (size with exact bytes, date, coordinate, altitude, version), `FactTime`, `LocalZone` (the person's time zone, read from the system by `jiff`; every shown time is converted to it and never names a zone), `Coordinate`, `kind_name` (Finder's "JPEG image"), and `FileDetails` with `Facts::general` (the General section: kind, size, created, modified, where, where from, permissions); `label`, `group`, `value`, `when`, `place`, `summary`, `kind_name` and `file` are private |
-| `peek` | `Peek`, `PeekBudget` (`deadline_from_now`), `Deadline` (the budget's time as an instant a long loop asks about; cooperative; an `Interrupt`), `StageSupport` |
-| `work` | `Backend`, `Stop`, `StopState`, `Interrupt` (the one question a loop asks to end early: a peek's `Deadline` and a viewer job's `Stop` both answer it; reading the clock is its implementations', not the loop's), `Ticket`, `Ticketed`: the contract with the threads. The one public module: reached as `anyview_core::work::X` |
+| `peek` | `Peek`, `PeekBudget` (`deadline_from_now`), `Deadline` (the budget's time as an instant a long loop asks about; cooperative; an `Interrupt`) |
+| `work` | `Backend`, `Stop`, `Interrupt` (the one question a loop asks to end early: a peek's `Deadline` and a viewer job's `Stop` both answer it; reading the clock is its implementations', not the loop's), `Ticket`, `Ticketed`: the contract with the threads. The one public module: reached as `anyview_core::work::X` |
 | `APP_NAME` | the name a person sees ("Viewer"): the welcome title, the helper sheet, the now-playing identity. Identifiers (binary, app id, bus names) keep `anyview` |
-| `profile` | the one match on `FormatKind`: `actions_for`, `edits_for`, `mime_for`, `stage_support` |
+| `profile` | the one match on `FormatKind`: `actions_for`, `edits_for`, `mime_for`, `has_stage` |
 
-## 2a. Modules inside `anyview-store`
+## 2a. Modules inside `anyview-store-writer`
 
 Same rules as section 2: private modules, each public item re-exported once at the crate root.
 `io` is the only module that touches the disk; the others are pure, except the file-system modules
@@ -245,7 +249,7 @@ region is a directory with `model.rs` (the states, inputs, outputs and params), 
 | `markup` | `PdfMarkup` (what is written on the open PDF and not saved: the fields filled by name, the marks made, the field the keyboard is in, the mark picked, the words selected, the shape being drawn, and the steps ⌘Z takes back and ⇧⌘Z does again; a run of letters in one field is one step), `MarkupIn`, `MarkupOut` (a page to show when Tab goes to a field on another), `Allowance` (what the document lets the person do) and `Using` (what the pointer does on the pages, which follows the pointer tool). A plain state like `PictureEdits`, held by the `Viewer`; the file is written only when the host is asked to (⌘S, as `Edit::Markup`, with the fields and marks read from this state when the request is carried out) |
 | `picture` | `PictureEdits` (the open picture's changes that are not saved: one `Adjust`, the steps ⌘Z takes back and ⇧⌘Z does again, and the crop rectangle while it is drawn), `PictureEditIn`, `PictureEditing`, and the rectangle's arithmetic (`CropBox`, `CropGrip`, `CropShape` and `CropLean` as `CropAspect`: where a press takes hold, how a drag moves it, what a held aspect makes of it, all in whole pixels of the picture as shown). A plain state like `Hand`, held by the `Viewer`; the file is written only when the host is asked to (⌘S, as `Edit::Adjust`) |
 | `trim` | `MediaTrim` (the open recording's trim: the bar's two handles while it is up, the stretch kept once it is applied and not saved, and the step ⌘Z takes back), `TrimIn`, `TrimWindow`, `MIN_KEPT`. A plain state like `PictureEdits`, held by the `Viewer`. While a stretch plays (the bar up, or a trim applied) `viewer/region.rs::stage` keeps the media stage inside it by rewriting its inputs (`viewer/trim.rs::within`), so any player that takes Seek and SetPlayback plays only that stretch, the built-in audio one included. The file is written only when the host is asked to (⌘S, as `Edit::Trim`): the FFmpeg plugin's `cut` target writes the cut into the scratch folder, and the store saves it over the file from there (`Pending::from_file`), the original kept as a version |
-| `palette` | quire's `PaletteState` (`ds_core::palette`: closed, or open with its text and highlight), under the names `Palette`, `PaletteOut` and `PaletteParams` (the ranked rows: commands, and for a find `Command::FindHit` rows, "Show All" and the `Command::FindOption` rows of Match Case and Whole Words); the `PaletteScope` (the commands the text names, or, as a find, the file's hits first) is not in it but in `Viewer::palette_scope`, and `step_with_scope` steps the two together: opening as a find, the Find row and "Show All" keep the palette open and change the scope, a find option is run and keeps it open as it is, and every other input is quire's machine's, so anyview, temor's bar and a host of the pane walk rows by one machine |
+| `palette` | the toolkit's `PaletteState` (`ds_core::palette`: closed, or open with its text and highlight), under the names `Palette`, `PaletteOut` and `PaletteParams` (the ranked rows: commands, and for a find `Command::FindHit` rows, "Show All" and the `Command::FindOption` rows of Match Case and Whole Words); the `PaletteScope` (the commands the text names, or, as a find, the file's hits first) is not in it but in `Viewer::palette_scope`, and `step_with_scope` steps the two together: opening as a find, the Find row and "Show All" keep the palette open and change the scope, a find option is run and keeps it open as it is, and every other input is the toolkit's machine's, so anyview, temor's bar and a host of the pane walk rows by one machine |
 | `context` | `ContextMenu` (closed, or open with its corner), `ContextParams` (the rows and where a key opens it), `ContextPick`, `ContextEntry`, `Spot`, and `entries`: which of the palette's commands a Mac's context menu shows, in what order, under what titles, with its rules |
 | `sheet` | `Sheet`, `ExportDraft` (one format's export choice), `Sheet::Picture` with `PictureSheet` (Adjust Size: `ResizeDraft`, which keeps a width and a height in pixels or percent in proportion; and the Save, Don't Save, Cancel question asked before the window closes or another file opens, with the `PictureDeparture` it holds), and the install question for a missing tool: `Sheet::Helper` with `HelperPhase` (`Ask`, `Installing`, `Failed`, `NotFound`, `Unsupported`), `SheetIn::OfferHelper` and `HelperEnded(Helper, HelperEnd)`, `SheetOut::Provide` and `Reopen` |
 | `navigate` | `Navigate` over the core `Sequence`; `Leave` ends a walk when a dropped file is not one of the list |
@@ -258,14 +262,14 @@ region is a directory with `model.rs` (the states, inputs, outputs and params), 
 | `typed` | `TypedText`: a query or a name, a static literal or typed |
 | `trail` | `Trail`, `TrailIn`, `TrailOut`, `TrailStacks`: undo and redo for one file as a pure machine over the versions its saves kept, generic over what names a version; the editing host steps it |
 | `io` | the effects: `Job` and `Done` (probe a file, open it, read a window of lines, draw tiles of a PDF), `WorkLane` (how soon a job is wanted: `Job::lane` is its one decision), `Workers` (the pool the binary owns), `Work`, `Reply`, `Seams` (the seams the host lends a window, `Default` = every seam absent, with `with_*` builders; `#[non_exhaustive]`) and `Edge` (what one window is wired to, made by `Edge::new(workers, on_request, seams)`), `HostRequest` (what it asks of the binary), `Backend` and `Stop`; `media` is the seam to the player: `MediaHost` (starts one for a file), `MediaLine` (what a window holds of it), `MediaNotice` (what it reports, in the machine's terms), `MediaWake`, `SlotPixels` |
-| `families` | the full tier: `StageView` (one implementation per family of formats), the registry (`visit`, `family_of`, the one match on `FormatKind`), the views `raster`, `text`, `table` (quire's `VirtualTable`: a row-number gutter, numeric columns at the trailing edge, hairline column rules, resizable columns, a view-only sort; the cell of a mounted row is asked of the sheet by `(row, column)` through the sort's order; the panel's Sheets tab lists the sheets and a footer note says a long file is cut), `tree` (visible nodes in a `VirtualList`, JSON Lines as one tree of its lines), `pdf` (its side panel's two lists are quire `VirtualList`s: a thumbnail is asked of a worker when its row is mounted, so one is drawn for the rows on screen, at a fixed width because the list needs each row's height up front; the Contents list folds through `OutlineFold`, which the PDF shelf holds and the panel steps, the arrow keys handled in the list's wrapper so the window does not also read them; and, in `pdf/bound`, a book bound as a PDF), `media` and `peek_only` (office facts and the document's thumbnail), `card` (`InfoCard`, the one file card: the Info panel's Info tab and the facts-only stage draw it) and `found` (the capsule's part of a find: the `3 of 17` readout and the steps; finding itself is the palette's, below); the text view's `edit` module is the editor (the surface, the key table and the translation of what it hears into `Session` commands). A table and a tree edit through the document: `TableDoc` and `TreeDoc` hold their `TableEdits` and `TreeSession` beside what they show, a family's `edit` carries out what its stage asked of them (`EditDone`: what the stage is told, and a save's bytes or the job that builds them), and `inline_edit` is the plain text field a cell or a node is typed into. A family's `hit_lines` gives the palette the places the find found, as `HitLine`s. The media view: `MediaDoc` (the player started for a file), `MediaShelf` and `MediaLive` (what the window last heard of it: position, volume, tracks, chapters, trim marks), the capsule's slots, the panel's Tracks and Chapters tabs, and the album card of an audio file with no picture |
-| `views` | the window: `ViewerApp`, `Launch`, `WelcomeApp` (the window of a launch with no file: an Open button, a drop target, ⌘O); `failed` (the screen of a file that did not open: the reason in words, and Show in Folder where there is a file manager); `window` (the component), `shelf` (the results the window holds, and `Dispatch`), `carry` (what each output of the root does), `arrive` (each result of a worker as an input), `effects` (what waits on a probe or the device), `editing` (the text being edited: reading the file for it, saving it, the stamp of the file under it, its find), `preloads` (the files opened ahead); the chrome, the palette, `context` (the right-click menu: quire's `Menu` with `MenuPlacement::Context`, placed at the point the machine holds), the panel (the window's sidebar: quire's `Sidebar` on the 32 ladder with the flat fill, in the body of the left `SplitView` pane and wrapped in `EdgePeek` with `SplitPane::peeking`, never quire's `SidePanel`; it is one `Sidebar`: the file's views are the rows of its first section, and the chosen view's content is a `SidebarSection::Fill` under them, which takes the room that is left and is drawn only once the sidebar is open; the rows stay when a file has only the Info view; a button with the `PanelLeft` icon on the titlebar's leading side (`Titlebar`'s `leading`, titled Hide Sidebar or Show Sidebar with the Toggle Sidebar chord) toggles it for a file that has views, in a window with room for the bar's controls, never in a pane (which has no titlebar); folded away it peeks from the window's edge, and below 480 logical pixels it lies over the stage with a click-away behind it; it shrinks the stage, not the window, and its width is the split view's. Whether it is open and the view it is on are kept across launches with its width, by the host's `PanelMemory`: `PanelKept` in `anyview-core`, `panel.json` in the store), the sheets (`resize`: Adjust Size; `unsaved`: the Save, Don't Save, Cancel question, which knows nothing of what the changes are so that a text editor can ask it too), key events as presses (`press`: the keymap's action for a chord, else the plain key), `stylesheet` (one sheet for each concept: `window.css`, `peek.css`, `sheets.css`, `welcome.css`, and one beside each family's view) |
+| `families` | the full tier: `StageView` (one implementation per family of formats), the registry (`visit`, `family_of`, the one match on `FormatKind`), the views `raster`, `text`, `table` (the toolkit's `VirtualTable`: a row-number gutter, numeric columns at the trailing edge, hairline column rules, resizable columns, a view-only sort; the cell of a mounted row is asked of the sheet by `(row, column)` through the sort's order; the panel's Sheets tab lists the sheets and a footer note says a long file is cut), `tree` (visible nodes in a `VirtualList`, JSON Lines as one tree of its lines), `pdf` (its side panel's two lists are the toolkit `VirtualList`s: a thumbnail is asked of a worker when its row is mounted, so one is drawn for the rows on screen, at a fixed width because the list needs each row's height up front; the Contents list folds through `OutlineFold`, which the PDF shelf holds and the panel steps, the arrow keys handled in the list's wrapper so the window does not also read them; and, in `pdf/bound`, a book bound as a PDF), `media` and `peek_only` (office facts and the document's thumbnail), `card` (`InfoCard`, the one file card: the Info panel's Info tab and the facts-only stage draw it) and `found` (the capsule's part of a find: the `3 of 17` readout and the steps; finding itself is the palette's, below); the text view's `edit` module is the editor (the surface, the key table and the translation of what it hears into `Session` commands). A table and a tree edit through the document: `TableDoc` and `TreeDoc` hold their `TableEdits` and `TreeSession` beside what they show, a family's `edit` carries out what its stage asked of them (`EditDone`: what the stage is told, and a save's bytes or the job that builds them), and `inline_edit` is the plain text field a cell or a node is typed into. A family's `hit_lines` gives the palette the places the find found, as `HitLine`s. The media view: `MediaDoc` (the player started for a file), `MediaShelf` and `MediaLive` (what the window last heard of it: position, volume, tracks, chapters, trim marks), the capsule's slots, the panel's Tracks and Chapters tabs, and the album card of an audio file with no picture |
+| `views` | the window: `ViewerApp`, `Launch`, `WelcomeApp` (the window of a launch with no file: an Open button, a drop target, ⌘O); `failed` (the screen of a file that did not open: the reason in words, and Show in Folder where there is a file manager); `window` (the component), `shelf` (the results the window holds, and `Dispatch`), `carry` (what each output of the root does), `arrive` (each result of a worker as an input), `effects` (what waits on a probe or the device), `editing` (the text being edited: reading the file for it, saving it, the stamp of the file under it, its find), `preloads` (the files opened ahead); the chrome, the palette, `context` (the right-click menu: the toolkit's `Menu` with `MenuPlacement::Context`, placed at the point the machine holds), the panel (the window's sidebar: the toolkit's `Sidebar` on the 32 ladder with the flat fill, in the body of the left `SplitView` pane and wrapped in `EdgePeek` with `SplitPane::peeking`, never the toolkit's `SidePanel`; it is one `Sidebar`: the file's views are the rows of its first section, and the chosen view's content is a `SidebarSection::Fill` under them, which takes the room that is left and is drawn only once the sidebar is open; the rows stay when a file has only the Info view; a button with the `PanelLeft` icon on the titlebar's leading side (`Titlebar`'s `leading`, titled Hide Sidebar or Show Sidebar with the Toggle Sidebar chord) toggles it for a file that has views, in a window with room for the bar's controls, never in a pane (which has no titlebar); folded away it peeks from the window's edge, and below 480 logical pixels it lies over the stage with a click-away behind it; it shrinks the stage, not the window, and its width is the split view's. Whether it is open and the view it is on are kept across launches with its width, by the host's `PanelMemory`: `PanelKept` in `anyview-core`, `panel.json` in the store), the sheets (`resize`: Adjust Size; `unsaved`: the Save, Don't Save, Cancel question, which knows nothing of what the changes are so that a text editor can ask it too), key events as presses (`press`: the keymap's action for a chord, else the plain key), `stylesheet` (one sheet for each concept: `window.css`, `peek.css`, `sheets.css`, `welcome.css`, and one beside each family's view) |
 
 **Editing text.** Plain text, code and Markdown source are edited in place (`TextStage::Editing`: Return or Edit
 in the palette starts it, Done ends it). The machines hold only whether the text has unsaved changes and whether
 the file changed on disk (`Edited`); the text itself is an `anyview_text::Session` the window holds (the shelf's
 `EditShelf`, lent to the views as `StageCx::edit`) so that the surface, the save, the find and the title bar's
-edited dot all see one text. The view (`families/text/edit`) is a quire `EditSurface` around the Source line room:
+edited dot all see one text. The view (`families/text/edit`) is a toolkit `EditSurface` around the Source line room:
 the lines are the app's own spans with a `data-edit-node` for each, and the caret, the selection and the preedit
 are drawn from the surface's geometry. A file is read whole on a worker (`Job::EditRead`), refused in words if
 it is not UTF-8, and written by `HostRequest::SaveText` through the store's pipeline (the original kept first,
@@ -338,7 +342,7 @@ one file.
 Token classes are words (`keyword`, `string`, `comment`, …), never colours: the stylesheet maps each
 `tok-<class>` to a design-system colour token. Markdown never passes raw HTML through (it is shown
 as text), keeps only web, mail and relative link targets, and writes local images as `data:` URLs
-read through `LocalFiles`, because quire's sealed frames load nothing else.
+read through `LocalFiles`, because the toolkit's sealed frames load nothing else.
 
 ## 2e. Modules inside `anyview-platform`
 
@@ -349,23 +353,23 @@ Windows are served by `portable` (its opener and reveal commands, the latchkey s
 few places that differ by platform are `cfg`s at the edge: `uri` (a Windows path is `/C:/..`), the thumbnail
 cache's private modes, and `plugin/runner_absent.rs` (bayonet's runner is Unix's, so on Windows every plugin
 request answers that it cannot be started). Off Linux, `anyview-media`'s `session/absent.rs` has the player's types and no
-player (mpv-wgpu's host is a memfd ring and a seqpacket socket), and `anyview-store`'s `sys/` is the one place
+player (mpv-wgpu's host is a memfd ring and a seqpacket socket), and `anyview-store-writer`'s `sys/` is the one place
 that names `rustix` and `std::os::unix`, with a standard-library half for Windows.
 
-**Two halves, one feature.** The owner's rule (quire design/36) is that everything but the desktop itself is
+**Two halves, one feature.** The owner's rule (the toolkit's design/36) is that everything but the desktop itself is
 cross-platform and the desktop's services are additive extras. So `portable` is built everywhere and calls no
 desktop service, and `desktop` (public path `anyview_platform::linux`, kept for `sill`) is the Linux desktop's services (D-Bus, the portals, MPRIS),
-built only with the feature `quire-desktop` on Linux. `quire-desktop` is opt-in
+built only with the feature `desktop` on Linux. `desktop` is opt-in
 (the default build is the traits, the portable stand-ins and the `testing` fakes; Cargo has no per-target default
 features, so the code behind it is also gated on `target_os = "linux"`); the crate's `zbus`, `memfd` and `futures-util` are optional
-dependencies of that feature. The binary forwards it (`anyview/quire-desktop`, on in its defaults), and `--no-default-features` is the
+dependencies of that feature. The binary forwards it (`anyview/desktop`, on in its defaults), and `--no-default-features` is the
 portable build. `anyview-platform` is declared in the workspace with `default-features = false`, so only the
-binary's feature decides it; `sill` takes the crate by path and asks for `quire-desktop`. Without the feature each
+binary's feature decides it; `sill` takes the crate by path and asks for `desktop`. Without the feature each
 desktop ability is a trait the host still holds, answered by a portable stand-in:
 
-| Ability | With `quire-desktop` (Linux) | Without it |
+| Ability | With `desktop` (Linux) | Without it |
 | --- | --- | --- |
-| Single instance | `DbusInstance`: the name `org.quire.Anyview1`, with bus activation (the `.service` file starts the viewer for a call) | `LatchkeyInstance`: the per-user socket |
+| Single instance | `DbusInstance`: the name `org.bardo.Anyview1`, with bus activation (the `.service` file starts the viewer for a call) | `LatchkeyInstance`: the per-user socket |
 | Link | `SystemOpen` (`xdg-open`; `linux::XdgOpen` is the same type) | `SystemOpen` (`xdg-open`, `open`, `explorer`) |
 | Show in Folder | `FileManagerReveal` (`FileManager1.ShowItems`, the file selected) | `SystemReveal` (`open -R`, `explorer /select,`, else the folder through `xdg-open`) |
 | Share | `MailShare` (`xdg-email`) | `NoShare`: no targets |
@@ -393,8 +397,8 @@ system: `views/session/offers.rs` `offered` filters the palette's commands (so t
 which derive from them, follow), `keys::Regions::platform` unbinds ⌘O, `StageCx::platform` gates the Show in Folder
 button of the card and picture screens, `Offer::of` those of the failure screen, and the
 welcome window drops Open.... The Install... of a missing tool is the host's: `HelperHost::installing_where` is
-quire's `Helpers` capability from `ds-desktop`, probed once in `program::start` (`ds-desktop/dbus` is on with
-`quire-desktop`; without it every capability is absent). `ds-desktop` describes quire's own services, so it is not
+the toolkit's `Helpers` capability from `ds-desktop`, probed once in `program::start` (`ds-desktop/dbus` is on with
+`desktop`; without it every capability is absent). `ds-desktop` describes the toolkit's own services, so it is not
 consulted for the portals above.
 
 Single instance without the bus (`portable::LatchkeyInstance`, on latchkey): the first launch takes the
@@ -405,7 +409,7 @@ pipe); a later launch finds the lock held, connects, writes one line of JSON (`{
 service refuses (a relative path, a place that is not a `Resume`); a line is cut off at 16 MiB. A killed viewer
 leaves nothing to clean: the kernel drops the lock, and the next launch removes the stale socket under it.
 Nothing starts the viewer when none runs, which the bus does; the launch that finds nobody home is the
-viewer. Linux with `quire-desktop` keeps the bus because activation (a launcher's call starts the viewer) and
+viewer. Linux with `desktop` keeps the bus because activation (a launcher's call starts the viewer) and
 `forward_over` (the launcher's own connection) are the bus's, and latchkey starts nothing by itself. Nothing reads
 `std::env`, `dirs` or a bus address outside `env`: the binary builds an `Env` (`Env::from_process`, then `with_dirs`, `with_session`, `with_spawn`, `with_audio_output`, `with_tool_path`, `with_window_screen`; `PATH`, `ANYVIEW_AUDIO_OUTPUT` and `ANYVIEW_WINDOW_SCREEN` are read there and nowhere else; `Env` is `#[non_exhaustive]`),
 a test builds its own (`Env::isolated`, which names no bus and refuses to start programs). Async
@@ -430,15 +434,15 @@ run on the caller's worker.
 | `plugin` | `discover` and `discover_in` (the same with a folder in place of the person's data directory) (`Discovery`, `Rejected`), `PluginRunner` (`probe`, `thumbnail`, `decode`, `export`, and the routing seam `peek_facts`), `Timeouts` (bayonet's), `PluginFacts`; the `Wire` that tells bayonet the viewer's messages is private |
 | `stacking` | `WindowStacking`, `Stacking`, `StackingOutcome` |
 | `portable` | built everywhere, no desktop service: `LatchkeyInstance` (`new`, `under(dir)` for tests; the `frame` module is its line of JSON), `SystemOpen`, `SystemReveal`, `FreedesktopThumbnails`, `NoStacking`, and the absent abilities `NoApps`, `NoShare`, `NoPrinter`, `NoPicker` |
-| `desktop` (feature `quire-desktop`, Linux; quire design/36's module name), public as `linux` | one implementation per trait: `DbusInstance` (and `forward_over`, the call a launcher makes on its own bus connection; it also serves docket's `IntentProvider1`, `intents`, section 2n), `MprisSession`, `DesktopApps`, `PortalPrinter`, `PortalPicker` (the FileChooser portal), `MailShare`, `FileManagerReveal`; `FreedesktopThumbnails`, `NoStacking` and `XdgOpen` (an alias of `SystemOpen`) re-exported from `portable` under their old names; `portal` (private) is what every portal call shares: the request path, the `Response` code and the answer stream |
-| `testing` (feature `testing`) | `FakeInstance`, `FakeMediaSession` (and `FakeMediaHandle`, its clonable test end, for when the session is given away), `FakeApps`, `FakeThumbnails`, `FakePrinter`, `FakePicker`, `FakeLinks`, `FakeShare`, `FakeReveal`, `FakeStacking`, `RecordingSpawn`; clones share their record. `PrivateBus` (a `dbus-daemon` with a configuration of its own) and `MprisClient` (the control center's end of the player) are the bus tests' rigs, and exist only with `quire-desktop` |
+| `desktop` (feature `desktop`, Linux; the toolkit's design/36's module name), public as `linux` | one implementation per trait: `DbusInstance` (and `forward_over`, the call a launcher makes on its own bus connection; it also serves docket's `IntentProvider1`, `intents`, section 2n), `MprisSession`, `DesktopApps`, `PortalPrinter`, `PortalPicker` (the FileChooser portal), `MailShare`, `FileManagerReveal`; `FreedesktopThumbnails`, `NoStacking` and `XdgOpen` (an alias of `SystemOpen`) re-exported from `portable` under their old names; `portal` (private) is what every portal call shares: the request path, the `Response` code and the answer stream |
+| `testing` (feature `testing`) | `FakeInstance`, `FakeMediaSession` (and `FakeMediaHandle`, its clonable test end, for when the session is given away), `FakeApps`, `FakeThumbnails`, `FakePrinter`, `FakePicker`, `FakeLinks`, `FakeShare`, `FakeReveal`, `FakeStacking`, `RecordingSpawn`; clones share their record. `PrivateBus` (a `dbus-daemon` with a configuration of its own) and `MprisClient` (the control center's end of the player) are the bus tests' rigs, and exist only with `desktop` |
 
 The trait shapes (a trait whose method awaits returns `impl Future + Send`, so a consumer is
 generic over it rather than holding a `dyn`):
 
 | Trait | Methods |
 | --- | --- |
-| `Instance` | `claim(&Request) -> Result<Claim>`: own `org.quire.Anyview1` (`Claim::Primary`, whose `Primary::next` yields what later launches forwarded) or forward the request to the owner (`Claim::Forwarded`) |
+| `Instance` | `claim(&Request) -> Result<Claim>`: own `org.bardo.Anyview1` (`Claim::Primary`, whose `Primary::next` yields what later launches forwarded) or forward the request to the owner (`Claim::Forwarded`) |
 | `MediaSession` | `publish(&MediaState) -> Result<()>`; `next_control() -> Option<MediaControl>` |
 | `ThumbnailCache` | `lookup(&FilePath, &FileStamp, ThumbSize) -> Result<Option<ThumbPixels>>`; `store(.., &ThumbPixels) -> Result<()>` |
 | `Printer` | `print(&[u8], &JobTitle) -> Result<PrintOutcome>` |
@@ -446,7 +450,7 @@ generic over it rather than holding a `dyn`):
 | `Reveal` | `reveal(&FilePath) -> Result<()>` |
 | `WindowStacking` | `request(Stacking) -> StackingOutcome` |
 
-On the bus: `org.quire.Anyview1` at `/org/quire/Anyview1` has `Open(as)`, `Peek(s)`, `Play(s)` and
+On the bus: `org.bardo.Anyview1` at `/org/bardo/Anyview1` has `Open(as)`, `Peek(s)`, `Play(s)` and
 `Handoff(s file, s resume, t results, as entries)` over absolute paths (a relative one is an
 `InvalidArgs` error). A handoff is a file the launcher's pane was showing: `resume` is the JSON a
 `Resume` is stored as (`Resume::Nothing` when the pane held no place of its own, which leaves the
@@ -455,18 +459,18 @@ results in the order shown with `file` among them, and `results` the id of that 
 (`SequenceOrigin::Results`), so ← and → walk the results; no entries means no list. A file that is
 not among its entries, or a place that is not a `Resume`, is an `InvalidArgs` error. The launcher
 calls it with `forward_over(&connection, &Request::Handoff(..))` on its own connection, so the
-wire is written once, here. `dist/org.quire.Anyview1.service` is the activation file that starts
+wire is written once, here. `dist/org.bardo.Anyview1.service` is the activation file that starts
 `anyview` when a call arrives while none runs. The player is
 `org.mpris.MediaPlayer2.anyview` at `/org/mpris/MediaPlayer2`; its track id is
-`/org/quire/Anyview1/Track/<TrackSerial>`. Thumbnails live at
+`/org/bardo/Anyview1/Track/<TrackSerial>`. Thumbnails live at
 `<cache>/thumbnails/{normal,large,x-large}/<md5 of the file URI>.png` with `Thumb::URI`,
 `Thumb::MTime` and `Thumb::Size` text chunks. The tests of the bus implementations run against a
 `dbus-daemon` the test starts with its own configuration (no service directories) and skip with a
 message when the program is not installed.
 
 `anyview-platform` depends on `latchkey`, `tokio` (channels, `spawn_blocking` and a timeout), `md-5`, `png`,
-`percent-encoding`, `serde_json`, `dirs`, and, behind `quire-desktop` on Linux, `zbus` (its `tokio` feature, so
-the binary's runtime drives it), `memfd` and `futures-util`; also quire's `ds-extensions` (the Extension folder scan and the off list) and `ds-settings` without its D-Bus client (reading `quire/extensions.toml`), bayonet with its `host` feature (reading the manifests and running the plugins: `poll` on the plugin's pipe, so it is read with a deadline and no thread, and the process group it is killed with), `thiserror`, `anyview-core`, `anyview-plugin`, `anyview-plugin-protocol` and `ds-core`.
+`percent-encoding`, `serde_json`, `dirs`, and, behind `desktop` on Linux, `zbus` (its `tokio` feature, so
+the binary's runtime drives it), `memfd` and `futures-util`; also the toolkit's `ds-extensions` (the Extension folder scan and the off list) and `ds-settings` without its D-Bus client (reading `bardo/extensions.toml`), bayonet with its `host` feature (reading the manifests and running the plugins: `poll` on the plugin's pipe, so it is read with a deadline and no thread, and the process group it is killed with), `thiserror`, `anyview-core`, `anyview-plugin`, `anyview-plugin-protocol` and `ds-core`.
 ## 2f. Modules inside `anyview-peek`
 
 Same rules as section 2: private modules, each public item re-exported once at the crate root. The peeks
@@ -506,7 +510,7 @@ peeks on another).
 | `pdf` | `PdfPeek`, `PdfPeeked`, `PageLook`, `PageTrouble` (a page drawn, blank or failed, in no component's types): the first page, through `ds-blitz`'s thumbnail cache for a file and `pdf_thumb_bytes` for bytes handed in; facts only without the `pane` feature |
 | `worker` | `PeekWorker` (`spawn`, or `looking` for `look` itself), `WorkerConfig` (`#[non_exhaustive]`, with `with_*` builders): the one thread that looks at the latest file asked for (`ask(input, reply)`), a thread per peek with an 8 MiB stack, the 4 s overrun and the cap on abandoned peeks; it takes no async runtime |
 | `when` | `modified_text`: a modification time as the Info panel words it, in the person's zone |
-| `card` | `Card`, `Part`, `Parts` (which of the media, the name and the facts it draws; all by default), `STYLE`; `page` (a `PageLook` to and from quire's `PdfPage`, the only place the two meet), `picture` (a `TextureLayer`), `lines` (plain and highlighted), `grid` (a table, a tree's top level and an archive's first entries, all as quire's `Table`), `specimen` (a font's sample lines, each an inline SVG of the face's outlines) and `frame` (Markdown in a sealed frame) are private, and `card.css` is its stylesheet |
+| `card` | `Card`, `Part`, `Parts` (which of the media, the name and the facts it draws; all by default), `STYLE`; `page` (a `PageLook` to and from the toolkit's `PdfPage`, the only place the two meet), `picture` (a `TextureLayer`), `lines` (plain and highlighted), `grid` (a table, a tree's top level and an archive's first entries, all as the toolkit's `Table`), `specimen` (a font's sample lines, each an inline SVG of the face's outlines) and `frame` (Markdown in a sealed frame) are private, and `card.css` is its stylesheet |
 
 `peek(src, sniffed, budget)` never fails: a peek that cannot be made returns a `Body::Unavailable` with the
 reason and the facts the file can still give. The pane draws a `Body` over the file's name and a `FactList`
@@ -575,7 +579,7 @@ environment once and calls `program::run`; nothing below it reads `std::env`.
 | `program` | `run`; `claim_role` and `Role` (`Forwarded`, `Primary`, `Alone`: single instance over the `Instance` trait); `listen` and `Doorway` (the thread that holds the `Primary`; `close` at the end of the loop returns what came in too late), `hand_on` (starts another viewer for it), `relay`, `open_each`, `open_windows`, `wants_of`, `Want` and `Arrival` (what the viewer's name receives: each file, or a handoff that brings its own results and place, becomes a window through ds-blitz's `AppHandle`, or, for a `Play`, a player with no window); `WARM_FOR` |
 | `media` | the program's players: `MediaHub` (the sessions, the desktop's one now-playing entry and the controls that come back, the sessions with no window), `PlayerHost` (the `MediaHost` a window is lent: a player on a thread of its own per window), `NowPlaying` (MPRIS, or absent without a bus), `MediaPlugins` (the registry and the runner: `player`, `reading`, `writer`, `offer`; section 2i), `Exports`, `ExportHandle`, `ExportEnd`, `PluginExport` (the pool's runner for transcodes through the FFmpeg plugin, with progress and stop). Private: `actor` (the `ActorBody` over a `Box<dyn MediaDriver>`), `engine` (which player a recording gets, `choose`, and what each is built from), `guard` (`Guarded`: a panic in a player becomes it failing), `line` (what a window holds of a player), `map` (the player's events and commands to the machine's, both ways), `snapshot` (the entry's state from the events, and how often a moving position is published), `orders` (what each desktop control means to a player), `sink` (the window's texture as the player's picture) |
 | `seam` | `Workforce`: the `Pool`, the `Runner` for the views' `Work` and the `Mailbox` its endings come back through; `NoticeWaker`, `Notice`. The one implementation of `anyview_ui::Workers` |
-| `host` | `route` (a `HostRequest` as a `Carry`: the window's own `WindowTask`, the desktop's `Task`, or a `Declined` with its reason; pure), `Shown` (the file a window shows), `Desktop` and the `Hosting` trait (the tasks carried out through the platform's traits), `PlatformDesktop` (the desktop of this build: the Linux services with `quire-desktop`, else the portable stand-ins), `Trash` with `SystemTrash`, `Store` (the one writer of the history, behind a lock, stamping with `anyview_store::Clock`), `PlaceWriter` (carries out the `Remembering` policy of `anyview-machines`: the write on the blocking pool, the wait as a sleeping task, the flush as the program ends), `Watcher` and `WindowWatch` (the one file watcher and each window's end of it), `HostedResume`, `HandedResume` (the place a handoff held, read once for its file before the store's) and `CachedPictures` (the store and the thumbnail cache as the views' `ResumeSource` and `StillSource`), `Outcome`, `Declined` and `feedback` (the words the person is told of each outcome, `notice_of`, and the program's one log line, `log`: every task's end goes through `tell`, which logs it and hands the window its `Notice` through `Edge::notify`, which the window draws as a toast, with Show in Folder when the notice names a file), `StoreLocks` (the store's read-only check as the views' `FileLocks`), `Media` (the hub, the exports and a scratch folder) and its two tasks: play with no window from where the file was left, and write a media export beside the file (a cut or a track on the pool, the frame on screen from the player that shows it); `helpers` (`HelperHost`: the tools the plugins run and a missing one's install, below), `plugin_registry` (`PluginRegistry`: the plugins as they are now, read again when a tool is installed), `path_watch` (`PathWatch`: the folders of the search path, watched so a tool installed in a terminal is noticed), `documents` (the export of an image, a PDF or a text document through `anyview-export` on the blocking pool, and the PDF `Print` hands the printer for any file that prints) |
+| `host` | `route` (a `HostRequest` as a `Carry`: the window's own `WindowTask`, the desktop's `Task`, or a `Declined` with its reason; pure), `Shown` (the file a window shows), `Desktop` and the `Hosting` trait (the tasks carried out through the platform's traits), `PlatformDesktop` (the desktop of this build: the Linux services with `desktop`, else the portable stand-ins), `Trash` with `SystemTrash`, `Store` (the one writer of the history, behind a lock, stamping with `anyview_store::Clock`), `PlaceWriter` (carries out the `Remembering` policy of `anyview-machines`: the write on the blocking pool, the wait as a sleeping task, the flush as the program ends), `Watcher` and `WindowWatch` (the one file watcher and each window's end of it), `HostedResume`, `HandedResume` (the place a handoff held, read once for its file before the store's) and `CachedPictures` (the store and the thumbnail cache as the views' `ResumeSource` and `StillSource`), `Outcome`, `Declined` and `feedback` (the words the person is told of each outcome, `notice_of`, and the program's one log line, `log`: every task's end goes through `tell`, which logs it and hands the window its `Notice` through `Edge::notify`, which the window draws as a toast, with Show in Folder when the notice names a file), `StoreLocks` (the store's read-only check as the views' `FileLocks`), `Media` (the hub, the exports and a scratch folder) and its two tasks: play with no window from where the file was left, and write a media export beside the file (a cut or a track on the pool, the frame on screen from the player that shows it); `helpers` (`HelperHost`: the tools the plugins run and a missing one's install, below), `plugin_registry` (`PluginRegistry`: the plugins as they are now, read again when a tool is installed), `path_watch` (`PathWatch`: the folders of the search path, watched so a tool installed in a terminal is noticed), `documents` (the export of an image, a PDF or a text document through `anyview-export` on the blocking pool, and the PDF `Print` hands the printer for any file that prints) |
 | `window` | `fit` (where a viewer window's size is decided, below), `Opening` (a file, its sequence (its folder's, or the results a handoff brought) and the place a handoff held), `Factory` and `Seed` (what every window shares, and what makes one window its own), `open_in_window` (a window opened through the `AppHandle` with its `Seed` as props) and `seeded_root` (a root that reads the `Seed` from a context: the harness's) |
 
 **Where a window's size is decided.** `window::fit` is the one place, in two steps. As a window opens, `spec_for`
@@ -583,10 +587,10 @@ environment once and calls `program::run`; nothing below it reads `std::env`.
 natural size with `anyview_peek::natural_size` (a few milliseconds, bounded, nothing decoded) in device pixels and
 turns it into logical ones with `ScreenArea::logical_for_pixels` (one image pixel to one device pixel, as Preview
 shows a picture: a 1200 by 800 picture is a 600 by 400 window on a 2x output). The pure `fitted(natural, work,
-least)` then fits it with quire's `WindowSize::fitting_with(.., Fit::KeepRatio)`: scaled down to 85% of `work`
+least)` then fits it with the toolkit's `WindowSize::fitting_with(.., Fit::KeepRatio)`: scaled down to 85% of `work`
 keeping its ratio, never below `LEAST` (480 by 320, kept as the window's least size too), and `WINDOW` (1000 by
 700, held to the cap per axis) for a file with no natural size. `work` is the screen's work area less the top bar
-(`TOP_BAR`, a `Reserve` of 32 logical pixels at the top: Wayland reports no panel to a client, so quire's work area
+(`TOP_BAR`, a `Reserve` of 32 logical pixels at the top: Wayland reports no panel to a client, so the toolkit's work area
 is the whole output), the fixed `DEFAULT_SCREEN` (1920 by 1200) before the event loop runs (the very first
 window), or `ANYVIEW_WINDOW_SCREEN=WIDTHxHEIGHT` (for tests). A PDF's page is `NaturalSize::Points`: a point is a
 logical pixel on any screen, so it is not divided by the scale.
@@ -600,28 +604,28 @@ size and not left at the last file's size. The shelf's `sizing` ticket is set by
 and spent by the first of its landing or failing, so a reload of the same file, and a file the person has left,
 send nothing. The window routes it to `WindowTask::Size`, which reads a `Header` with
 `anyview_peek::natural_size` on a blocking thread (a video's is a probe of the file; never the UI thread) and drops
-the answer if the window has moved to another file by then. `WindowFit::loaded` then calls quire's
+the answer if the window has moved to another file by then. `WindowFit::loaded` then calls the toolkit's
 `WindowSizer::request_size(fitted)` unless the window is maximized or fullscreen (its size is the desktop's, so
 a request would only fight it; `WindowState` has no tiled state, see FINDINGS), or already is that size. The size a
 person gave a window does not hold against the next file: Preview and Photos size each document, and so does
 this. It fits to `WindowSizer::screen()`, which is exact once the window is mapped (its own output and fractional
 scale), so a first window that opened before the screen was known is corrected here. A request nobody answers
-expires in quire after 500 ms and is not retried. A test runs the harness's window (`SizerAck`, `WindowScreen`,
+expires in the toolkit after 500 ms and is not retried. A test runs the harness's window (`SizerAck`, `WindowScreen`,
 `Harness::window_requests`). The mini window is never resized. The mini and welcome windows keep their own constants.
 
 A wheel's detents reach the PDF, picture and text views as `WheelDelivery::Eased` gestures: one
 `Gesture::Scroll` per frame whose shares sum to 60 px a detent over at most 200 ms (design/11 §11.3.11). A touchpad's
 run reaches the same listener as `Began`, `Changed`, the glide after a fast lift (one `Changed` a frame) and
-`Ended` (`ScrollSource::Finger`), all quire's; the views apply `by` as they do a share and clamp at the edges (no
+`Ended` (`ScrollSource::Finger`), all the toolkit's; the views apply `by` as they do a share and clamp at the edges (no
 rubber band). Under Control a wheel reaches every listener raw, one 60 px gesture per click, and the PDF view zooms
 by it. The PDF view carries the part of a share under a device pixel to the
-next frame. Table, tree, the failure and welcome screens and the PDF panel are native overflow or quire's
+next frame. Table, tree, the failure and welcome screens and the PDF panel are native overflow or the toolkit's
 `VirtualList`, which the window scrolls by design/11 with no code of ours.
 
 A window's `HostRequest`s go from its `Edge` over a channel to a task of its root component, which routes each
 and either does it itself (closing the window, the clipboard: only that thread can) or hands the task to
 `Hosting::carry_out`, which runs it on the platform runtime and resolves with an `Outcome`. A second launch is
-claimed by the first viewer over D-Bus (or, without `quire-desktop`, over the per-user socket); its files become `Opening`s (the folder is listed on the blocking pool),
+claimed by the first viewer over D-Bus (or, without `desktop`, over the per-user socket); its files become `Opening`s (the folder is listed on the blocking pool),
 which a task of the platform runtime turns into `AppHandle::open_window_with` calls on the one event loop (a `Play` has no window: its arrival is a player with none). A window cannot change its own frame, so becoming the small borderless window of a recording (or a window again) is a window made again for the same file, opened with a `Seed` that says its `Presentation`, after the place the old one was at is written (`WindowTask::Reopen`). Every
 window is opened that way, the first included: the loop starts with none (`launch_idle`), windows are independent,
 and the last one closing leaves the process warm for `WARM_FOR` (`LastWindowClosed::StayFor`).
@@ -751,7 +755,7 @@ greeting). Three crates, a test plugin and the FFmpeg plugin carry the rest:
 | --- | --- |
 | `anyview-plugin-protocol` (L0) | `Capability`, `HostMessage`, `PluginMessage` and the request and reply types, `PROTOCOL_VERSION`, `ImageSizeError`, and bayonet's frame codec re-exported (`encode_frame`, `read_frame`, `write_frame`, `FrameDecoder`, `WireError`). Pure: bayonet's wire, `serde`, `thiserror` |
 | `anyview-plugin` (L1) | `Provision` (`Probe`, `Peek`, `Thumbnail`, `Decode`, `Export`, `Play`: bayonet's `Provides` for the viewer), `Handles`, `Subject`, `Plugins` (the registry over bayonet's), `Route`, `MissingPlugin`, `suggested_package`, `ProvisionFault`; and as bayonet's generic types fixed to the viewer's: `Manifest`, `Candidate`, `Installed`, `Unusable`, `Readiness`, `Package`, `PluginError`; `PluginId`, `Program`, `Origin` as they are. Pure |
-| `anyview-platform` (L2), module `plugin` | `discover(&Env)`, `PluginRunner` (`probe`, `thumbnail`, `decode`, `export`, and `hello`: what the plugin answers on this machine, which a host reads the export targets it can write from), `Timeouts`, `PluginFacts`, the private `Wire` |
+| `anyview-system` (L2), module `plugin` | `discover(&Env)`, `PluginRunner` (`probe`, `thumbnail`, `decode`, `export`, and `hello`: what the plugin answers on this machine, which a host reads the export targets it can write from), `Timeouts`, `PluginFacts`, the private `Wire` |
 | `anyview-ffmpeg` (`plugins/`) | `anyview-ffmpeg`, the FFmpeg plugin (below) |
 | `anyview-plugin-fake` (dev) | `anyview-fake-plugin`, a plugin for one invented kind that can misbehave on request, and the tests |
 
@@ -763,23 +767,23 @@ handed a `Plugins` value.
 ### The manifest
 
 A plugin is an Extension (design: customization, section 4): a folder named for its reverse-DNS id with one
-manifest, `quire/extensions/<id>/extension.toml`, under a data directory: `$XDG_DATA_HOME` (the person's) and
+manifest, `bardo/extensions/<id>/extension.toml`, under a data directory: `$XDG_DATA_HOME` (the person's) and
 each of `$XDG_DATA_DIRS` (the system's). The directories come from `Env`; a test builds its own. The scan is
-quire's (`ds-extensions`: `Search::new(person, system)`), which returns every copy of every id unranked and
-sets apart the ids turned off in `quire/extensions.toml` (in the config directory); `anyview-platform` then
+the toolkit's (`ds-extensions`: `Search::new(person, system)`), which returns every copy of every id unranked and
+sets apart the ids turned off in `bardo/extensions.toml` (in the config directory); `anyview-platform` then
 reads this viewer's six words from each copy (`bayonet::reparse::<Provision>`; the words of other owners, such
 as `file_icons`, are left alone), and `Registry::resolve` sets the unusable ones aside and ranks the rest. A
 file that cannot be read, is not a manifest, or sits in a folder not named for its id is reported
 (`Discovery::rejected`) and skipped.
 
-The four plugins this repository ships are `org.quire.anyview.Ffmpeg`, `.Heif`, `.Raw` and `.Mpv`. For one
+The four plugins this repository ships are `org.bardo.anyview.Ffmpeg`, `.Heif`, `.Raw` and `.Mpv`. For one
 more release discovery also reads the old flat place, `anyview/plugins/<id>.toml` (bayonet's flat layout),
 and gives `ffmpeg`, `heif`, `raw` and `mpv` the id they have now before ranking, so an old install is one
 id with two copies and the new place wins at the same root (`discover.rs`, `legacy`: delete it after that
 release, with `remove_legacy_manifests` in `dist/uninstall.sh`).
 
 ```toml
-id = "org.quire.anyview.Ffmpeg"  # dotted words; must equal the folder name
+id = "org.bardo.anyview.Ffmpeg"  # dotted words; must equal the folder name
 name = "FFmpeg"                # for people
 protocol = 1                   # the newest protocol version the program speaks
 version = "0.1.0"              # dotted numbers; shown, and breaks a tie between two copies
@@ -941,7 +945,7 @@ built-in back ends (FINDINGS, "Plugins are not wired into the viewer").
 2. In `main`, write a `hello` frame, read one frame, answer it as above, and exit. Read stdin on a
    thread of its own if the plugin must notice `cancel` during an export.
 3. Install the program (the FFmpeg plugin's goes in `<prefix>/libexec/anyview/`), and the manifest as
-   `<prefix>/share/quire/extensions/<id>/extension.toml`, with the `version`, `licence` and `summary` Settings shows.
+   `<prefix>/share/bardo/extensions/<id>/extension.toml`, with the `version`, `licence` and `summary` Settings shows.
 4. Write nothing to stdout but frames; log to stderr.
 
 `crates/anyview-plugin-fake/src` is a complete example, and its tests drive it through the host.
@@ -1015,9 +1019,9 @@ processes are removed at the next export. `cancel` (or the host closing
 its pipe) kills ffmpeg, removes the partial file and answers `cancelled`; ffmpeg's last stderr lines ride in
 the message when it fails.
 
-**Install.** `dist/extensions/org.quire.anyview.Ffmpeg.toml.in` is the manifest template; `dist/install.sh`
+**Install.** `dist/extensions/org.bardo.anyview.Ffmpeg.toml.in` is the manifest template; `dist/install.sh`
 installs the program as `<prefix>/libexec/anyview/anyview-ffmpeg` and the template, with `@PREFIX@`
-filled in, as `<prefix>/share/quire/extensions/org.quire.anyview.Ffmpeg/extension.toml`; `uninstall.sh`
+filled in, as `<prefix>/share/bardo/extensions/org.bardo.anyview.Ffmpeg/extension.toml`; `uninstall.sh`
 removes both, and the old `<prefix>/share/anyview/plugins/ffmpeg.toml` of an earlier install. `dev/install-test.sh`
 covers it. The plugin tests spawn the built program through `PluginRunner` against the media crate's fixtures,
 using the shipped template.
@@ -1061,9 +1065,9 @@ is missing the preview stays, with a `Needs: anyview-raw (to show it in full qua
 ### Missing tools
 
 A plugin whose tool is missing says so (the `Needs` row), and the viewer offers to install the tool the way Totem
-offers a codec, through quire's shared missing-helper parts and never through anything of its own:
+offers a codec, through the toolkit's shared missing-helper parts and never through anything of its own:
 
-- **The data file** `dist/helpers/anyview.toml`, installed to `<prefix>/share/quire/helpers/anyview.toml` (covered by the
+- **The data file** `dist/helpers/anyview.toml`, installed to `<prefix>/share/bardo/helpers/anyview.toml` (covered by the
   receipt and by uninstall), has one table for each of `anyview_core::Helper`'s four tools (`video-playback`,
   `media-probe`, `heic-decode`, `raw-decode`: the slugs of the enum, which a test holds equal): the name and purpose the
   sheet says, the executables that prove the tool is there, and the package names for `dnf`, `apt`, `pacman` and
@@ -1081,7 +1085,7 @@ offers a codec, through quire's shared missing-helper parts and never through an
   raw file shown from its embedded preview has no button (a picture is on screen; nothing asks), but it reopens with
   the full development when the tool appears. The question is asked at the moment of use: the person presses Install…,
   and nothing opens a sheet by itself, not even on Play (a recording that cannot play is a card, as it always was).
-- **The sheet** is quire's `HelperSheet`, driven by the `Sheet::Helper` machine state: Return installs, Escape is Not
+- **The sheet** is the toolkit's `HelperSheet`, driven by the `Sheet::Helper` machine state: Return installs, Escape is Not
   Now, nothing does anything while the system installs (the password prompt is the system's). `Installed` closes the
   sheet and reopens the file in place (`ViewerIn::Reload`); `Declined` closes it quietly; the other ends are the
   sheet's own phases, closed by Return or Escape.
@@ -1101,7 +1105,7 @@ installs, which it runs as separate processes, never links. The processes of one
 
 ```text
 anyview                          the viewer: windows, the media thread, the pool; MIT OR Apache-2.0
-|                                reads $XDG_DATA_DIRS/quire/extensions/*/extension.toml once (`discover`)
+|                                reads $XDG_DATA_DIRS/bardo/extensions/*/extension.toml once (`discover`)
 |
 +-- mpv                          the person's own, one for each playing recording (a child process)
 |     |                          mpv --no-config --idle=yes --vo=libmpv --script=<cplugin> ...
@@ -1127,7 +1131,7 @@ codecs come from there: Fedora's `ffmpeg-free` plus RPM Fusion's `ffmpeg`, Debia
 plugins, which a plain `dist/install.sh` installs: it builds mpv-wgpu's C plugin (from `--with-mpv-from`,
 `MPV_WGPU_DIR` or `../mpv`, else a shallow fetch of the revision pinned in `install.sh` into
 `$XDG_CACHE_HOME/anyview/build`) and the FFmpeg plugin, finds `mpv` on the search path at install time
-(`--mpv PATH` names another) and writes the Extension manifests `org.quire.anyview.Mpv`, `.Ffmpeg`, `.Heif` and `.Raw` under `<prefix>/share/quire/extensions`.
+(`--mpv PATH` names another) and writes the Extension manifests `org.bardo.anyview.Mpv`, `.Ffmpeg`, `.Heif` and `.Raw` under `<prefix>/share/bardo/extensions`.
 Distribution packages are named `anyview-mpv` and `anyview-ffmpeg`.
 
 Pictures the viewer cannot decode work the same way: a HEIC opens as its facts with a `Needs: anyview-heif` row
@@ -1222,7 +1226,7 @@ The single place a concept lives. Extend it; never write a second one.
 | What a file is (kind, MIME, detail) | `anyview_core::FormatKind`, `Mime`, `FormatDetail` |
 | Sniffing, magic bytes first, extension as the fallback | `anyview_core::sniff`, `sniff_zip` |
 | Which extensions and MIME types a format family has | `Family` in `kind/family.rs`, one file per family |
-| Which actions, edits and stage a kind has | `anyview_core::actions_for`, `edits_for`, `stage_support` (`profile`) |
+| Which actions, edits and stage a kind has | `anyview_core::actions_for`, `edits_for`, `has_stage` (`profile`) |
 | Where an action may appear, and its keys | `anyview_core::reach`, `shortcut` (`action/spec.rs`) |
 | Page, time, volume, zoom, turn, dpi, pixel units | `anyview_core` units (`units`) |
 | The list the arrow keys walk | `anyview_core::Sequence`, `moved`, `neighbours` |
@@ -1385,8 +1389,8 @@ The single place a concept lives. Extend it; never write a second one.
 | What a window holds of its player | `anyview_ui::MediaLine`; the news is applied by `MediaShelf` (`families/media/shelf.rs`) |
 | Playing with no window | `MediaHub::play_in_background`: it holds the event loop open (`ds_blitz::AppHandle::hold`) while it plays |
 | The small window of a recording | `Presentation::Mini`; `WindowTask::Reopen` makes the window again; `WindowStacking` asks the desktop to keep it above |
-| The media capsule's controls | `families/media/capsule.rs`, over quire's `CapsuleSlot::Scrub` and `Level` and its `Scrubber` |
-| Which capsule slots fit the stage's width | quire's capsule (`ds::components::chrome::capsule`): a family hands it `RankedSlot`s (`.essential()` or `.droppable(rank)`) and the capsule drops the highest rank still showing, a rank at a time, until the rest fits the stage it has measured; the media, PDF and picture capsules rank their slots, the rest are `essentials` |
+| The media capsule's controls | `families/media/capsule.rs`, over the toolkit's `CapsuleSlot::Scrub` and `Level` and its `Scrubber` |
+| Which capsule slots fit the stage's width | the toolkit's capsule (`ds::components::chrome::capsule`): a family hands it `RankedSlot`s (`.essential()` or `.droppable(rank)`) and the capsule drops the highest rank still showing, a rank at a time, until the rest fits the stage it has measured; the media, PDF and picture capsules rank their slots, the rest are `essentials` |
 | The tracks, speed and chapters panel | `families/media/panel.rs` |
 | The trim marks an export is cut by | `TrimMarks` (`families/media/live.rs`), set by `MediaOut::Marked` |
 | Where a recording is left | `Resume::Media`, put back by `MediaIn::Restore` (told at once, applied by the driver when the file opens) and kept by `views/arrive.rs` |
@@ -1433,7 +1437,7 @@ Two traits belong to the back ends, each because a fake swaps for the real thing
 a map in a test). `TextLines` and `CodeLines` are generic over the first so a window of lines is
 tested without a file.
 
-`Machine` is quire's pure state machine trait (`ds_core::machine`); every viewer region implements it
+`Machine` is the toolkit's pure state machine trait (`ds_core::machine`); every viewer region implements it
 (section 5a). The viewer's `Stage` is the machine enum of the stage region; the full tier of a family
 of formats is the trait `StageView`, named for what it draws:
 
@@ -1519,7 +1523,7 @@ changes applies from the next step. Only the chrome keeps a timer; every other `
 | --- | --- | --- | --- |
 | `Chrome` | `Hidden`, `Revealing`, `Shown`, `Pinned { by: PinReasons }`, `Hiding` | `PointerMoved(Zone)`, `PointerLeft`, `Pin`, `Unpin`, `Elapsed` | `Fade { to, over }` |
 | `Panel` | `Hidden`, `Shown { tab }` | `Toggle`, `Choose`, `Close`, `TabsChanged` | `Show(tab)`, `Hide` (the root adds `PanelSaid` when the person was the cause) |
-| `Palette` (quire's `PaletteState`, with the scope beside it in `Viewer`) | `Closed`, `Open { query, selection }` | `Open`, `OpenFind`, `ToFind`, `Typed`, `Move`, `Pick`, `Enter`, `Close` | `Opened`, `Closed`, `Run(Command)` |
+| `Palette` (the toolkit's `PaletteState`, with the scope beside it in `Viewer`) | `Closed`, `Open { query, selection }` | `Open`, `OpenFind`, `ToFind`, `Typed`, `Move`, `Pick`, `Enter`, `Close` | `Opened`, `Closed`, `Run(Command)` |
 | `ContextMenu` | `Closed`, `Open { at }` | `Open(Spot)`, `OpenAtCentre`, `Pick`, `Close` | `Run(ContextPick)` |
 | `Sheet` | `Closed`, `Export { draft }`, `ConfirmTrash`, `Rename { name }` | `OpenExport`, `AskTrash`, `AskRename`, `PickKind`, `Change`, `Typed`, `Confirm`, `Cancel` | `Opened`, `Closed`, `Export`, `Trash`, `Rename` |
 | `Navigate` | `Idle`, `Walking { sequence, heading }` | `Start`, `Next`, `Previous`, `First`, `Last`, `Gone`, `Leave` | `Open(path)`, `Preload(neighbours)` |
@@ -1542,9 +1546,9 @@ machines (`chrome`, `navigate`, `palette`, `load`, `keys`) without compiling a w
 `anyview-machines`; `anyview-ui` is the edge: `io`, `families` and `views` carry out what the machines
 say and draw it. The module list above is the boundary: the modules before `io` are the machines.
 `anyview-ui` names Blitz, vello and anyrender through `ds-blitz`, which is why the root `Cargo.toml`
-carries quire's `[patch]` sections.
+carries the toolkit's `[patch]` sections.
 
-**The pane.** `anyview-pane` is the viewer drawn in a region of another quire app's window
+**The pane.** `anyview-pane` is the viewer drawn in a region of another Bardo app's window
 (`Presentation::Pane`; the first host is temor). It is the window without the window, by a switch in the
 machines and the one view that draws them, not a fork:
 
@@ -1569,7 +1573,7 @@ machines and the one view that draws them, not a fork:
   publishes the unranked command list (the rows the palette would show for an empty query) into the handle's
   link and serves a runner that sends `ViewerIn::Run`, the path a palette row and a context-menu row take.
   `PaneHandle::commands()` is a `PaletteGroup<PaneCommand>` (one group titled with the file's name, each row with
-  its keys) for the host's own `CommandPalette`; `run` is the pick. The host owns the handle (as it owns a quire
+  its keys) for the host's own `CommandPalette`; `run` is the pick. The host owns the handle (as it owns a toolkit
   `EditHandle`) because its palette is the pane's sibling, and a handle it already holds can be read in any render.
 - *Find:* the link also holds a finder and the find's hits. The window serves a finder that turns a query into the
   stage's own `find_input` (an empty one, or `None`, into `dismissal` while a find is up) and sends it as
@@ -1649,12 +1653,12 @@ as `Done::Media`, the window drains its `MediaLine` and feeds each piece to the 
 position, the events) or to the shelf (the lists), and what the machine asks goes out through
 `MediaLine::send`; the stage tells the player the size of the room (`MediaLine::resize`) whenever it
 changes, since the player draws the picture into a texture of exactly that size. The capsule is
-quire's, with its `Scrub` and `Level` slots: a drag on the progress bar is `ScrubStart`, `ScrubTo` and
-`ScrubEnd` (quire's `Scrubber` captures the pointer, so the drag goes on outside the bar), and Esc cancels
+the toolkit's, with its `Scrub` and `Level` slots: a drag on the progress bar is `ScrubStart`, `ScrubTo` and
+`ScrubEnd` (the toolkit's `Scrubber` captures the pointer, so the drag goes on outside the bar), and Esc cancels
 it. A place left (`Resume::Media`) is put back by `MediaIn::Restore`, which the view sends when the
 document lands, and a place the person is at is kept by the window as it moves.
 
-Keys are actions, not modifiers. The window never asks which modifier is held: quire's `Keys` (chordkit's
+Keys are actions, not modifiers. The window never asks which modifier is held: the toolkit's `Keys` (chordkit's
 keymap, which follows the system's own shortcut settings and the platform's conventions) says what a chord
 means, and `views/press.rs` turns a key event into a `Press`, either `Press::Act(Act)` (the action the keymap
 resolved, when the viewer answers it) or `Press::Key(Shortcut)` (a key with at most Shift: letters, arrows,
@@ -1672,7 +1676,7 @@ for the field.
 Key routing is `route(press, Regions) -> Route`, not a machine: a sheet, then the palette, then the
 context menu, then the global actions (the palette, Info, Close, Open, Save, Undo, Redo, the Menu key and ⇧F10,
 Esc), then the stage, then navigation, then the chrome. A sheet, the palette and an open context menu take every
-press, so a press that means nothing to one is `Swallowed` (the menu's own arrows, Enter and letters are quire's
+press, so a press that means nothing to one is `Swallowed` (the menu's own arrows, Enter and letters are the toolkit's
 `Menu`, which has the keyboard while it is up; the window leaves those keys to it, and Esc closes it).
 Esc undoes the innermost thing: what the stage has open, then a quick look; it never hides the sidebar, as in Preview, whose Toggle Sidebar (⌃⌘S, F9 on a CUA desktop; `Act::ToggleSidebar`, the standard action) and palette row "Show/Hide Sidebar" (`Command::ToggleSidebar`) do. A bare toggle opens it on the view it was last on (`Viewer::panel_last`), and the person's own word on it (`ViewerOut::PanelSaid`, never the file changing under it) is what the window keeps. The Menu
 key and ⇧F10 (read as `ShortcutKey::ContextMenu` by `views/press.rs`) open the context menu at the
@@ -1687,7 +1691,7 @@ file allows: playback, the edit offer, `FileAccess`), `context::entries` picks t
 menu shows from it, and a row is run by the same `run` a palette row is. A secondary click on the
 content (not on the capsule or the titlebar) sends `ContextIn::Open` with the pointer; the menu
 opens only over a file that is showing and no sheet or palette. A pick runs at once, but the menu
-stays in the state until quire's fade ends and it sends `Close`. The window with no file has no
+stays in the state until the toolkit's fade ends and it sends `Close`. The window with no file has no
 context menu.
 
 A picture's edits (a turn, a mirror, a cut, a new size) are not saved as they are made. They wait in
@@ -1756,10 +1760,10 @@ row. Stored types (`Resume`, `FileAction`, `Zoom`, `Edit`, `FilePath`, …) have
 against the exact JSON, and a stored `Word` enum is checked against its serde form with
 `ds_core::testing::word_matches_serde`. Fixtures are small byte literals of real file signatures,
 in the test that uses them; where a decoder needs a real file, a fixture under
-`crates/<crate>/tests/fixtures/` (each under 50 KB) is loaded through the crate's `tests/<name>/support/mod.rs`, which
+`crates/<crate>/tests/fixtures/` (each under 50 KB; those of a format whose reader moved to bardo are in `fixtures/<that crate>/`) is loaded through the crate's `tests/<name>/support/mod.rs`, which
 builds the `Source` and sniffs it the way the viewer does (`anyview-peek` reuses the image and text
-fixtures and adds one PDF). The pane is checked three ways: server-side renders kept as goldens under
-`tests/snapshots/` (`DS_BLESS=1` rewrites them; read the diff), quire's stylesheet and markup lint, and a
+fixtures and adds one PDF). The pane is checked three ways: server-side renders linted against the
+toolkit's stylesheet and markup lint, and a
 real Blitz document through `ds-harness`, with a hybrid-painter test that reads the picture's pixels back
 and skips where no GPU adapter opens. A `Peek` fake in `peek/tests.rs` shows how a generic consumer drives the
 trait.
@@ -1787,8 +1791,7 @@ folder; the PDF window is driven the same way (`tests/ui/pdf_window.rs`): the fi
 `anyview-pdf`'s tests build in memory (`#[path]`-included, not copied), its tiles are real textures on the
 harness's hybrid painter, ⌘F with the next hit moves the page, and the pixels it draws are saved when
 `ANYVIEW_SHOTS` is set. Workers there run each job where it is submitted, so a result is in the mailbox by the time the
-harness looks (`tests/ui/support/mod.rs`). A view component's markup is an SSR golden
-(`crates/anyview-ui/tests/snapshots/`, rewritten with `DS_BLESS=1`) and the viewer's stylesheet and the
+harness looks (`tests/ui/support/mod.rs`). A view component's SSR markup, the viewer's stylesheet and the
 markup the harness renders go through `ds_lint`. Behaviour over time (`tests/ui/behaviour.rs`, `text_stage.rs`,
 `animation.rs`) wires a window to a `Gate` that holds the jobs of chosen kinds until the test lets them go and logs
 every job with its lane, a `Memory` that stands for the host's store (it hears the window's requests and answers its
@@ -1800,7 +1803,7 @@ and agrees with `stage_support`. `ANYVIEW_SHOTS=<dir>` makes the window tests sa
 
 ## 7d. Appearance
 
-The one desktop appearance (`quire/appearance.toml`, the settings portal) is read and watched by the binary alone:
+The one desktop appearance (`bardo/appearance.toml`, the settings portal) is read and watched by the binary alone:
 `host/appearance.rs` (`Appearances::follow`) loads `ds_settings::AppearanceFile` from a `Store` rooted at
 `env.dirs.config`, starts `SystemPrefsWatch`, and publishes each settled change as a `Look` through a
 `LookSender` (`anyview-ui`'s `LookFeed::new`, std only, no runtime in the type). Every window gets the `LookFeed` as a root context; `ViewerApp` follows it (a window
@@ -1808,8 +1811,8 @@ with none keeps `Launch.look`). `anyview-ui` holds `Look` as plain data and does
 never writes the file and keeps none of its own. The host (`ds-blitz`) calls `follow_root` per frame, so a scheme
 switch repaints text; the viewer runs no frame loop of its own.
 
-The look is customizable (quire customization design section 7). The same `Look` carries `styles` (the chosen look
-Extension's sheet from `ds_extensions::look::stylesheet_for`, `~/.config/quire/style.css` and
+The look is customizable (the toolkit customization design section 7). The same `Look` carries `styles` (the chosen look
+Extension's sheet from `ds_extensions::look::stylesheet_for`, `~/.config/bardo/style.css` and
 `~/.config/anyview/style.css`, with `StyleHomes` set to each sheet's own folder) and `custom_styles` (`appearance.custom_styles`,
 forced `Off` while the crash guard has the styles off). `host/appearance/styling.rs` reads them: the two `style.css`
 files are watched like the appearance file; the look's sheet is read when `appearance.look` changes. `ViewerApp`, `PaneApp` (when it is its
@@ -1820,9 +1823,9 @@ The viewer publishes no selector table yet: its parts are `viewer-` classes, and
 
 ## 7c. Packaging (`dist/`)
 
-`dist/org.quire.Anyview.desktop` is the desktop entry (`Exec=anyview %U`, and no `DBusActivatable` line: neither
-bus name serves `org.freedesktop.Application`). Its `X-Quire-BusNames` (`org.quire.Anyview1;org.quire.Anyview;`) and
-`X-Quire-IntentsApp` (`org.quire.Anyview`) are the identity sill reads through ds-helpers' `AppIdentity`. Its `MimeType` line is
+`dist/org.bardo.Anyview.desktop` is the desktop entry (`Exec=anyview %U`, and no `DBusActivatable` line: neither
+bus name serves `org.freedesktop.Application`). Its `X-Bardo-BusNames` (`org.bardo.Anyview1;org.bardo.Anyview;`) and
+`X-Bardo-IntentsApp` (`org.bardo.Anyview`) are the identity sill reads through ds-helpers' `AppIdentity`. Its `MimeType` line is
 `anyview_core::opened_mimes()`: the media types of the kinds with `StageSupport::Stage`, the one kind-to-MIME
 map; `crates/anyview-core/tests/anyview-core/dist.rs` fails if the line drifts. `%U` hands the viewer `file://` URIs, which
 `cli/parse.rs` decodes (another scheme or host is `CliError::NotLocal`). `dist/install.sh` and
@@ -1830,8 +1833,8 @@ map; `crates/anyview-core/tests/anyview-core/dist.rs` fails if the line drifts. 
 binary, the entry, the service file (Exec rewritten to the installed binary) and the icons from
 `$QUIRE_DIR/assets/icons/apps/viewer/<px>.png`; `--set-default` is opt-in; every plugin installs by default (`--without-plugin NAME` and `--no-plugins` leave them out; `--with-plugin` is an ignored
 leftover; section 2m). A plugin whose tool is missing is still installed, since it greets the viewer with nothing on offer
-until the tool is there. The mpv plugin is skipped with one warning, and the rest installs, when there is no git, network or build; with no `mpv` it still installs, naming `/usr/bin/mpv` (a warning says so), so the plugin works the moment mpv is installed. The helpers file `dist/helpers/anyview.toml` installs to `<prefix>/share/quire/helpers/anyview.toml`. The mpv plugin's manifest template is
-`dist/extensions/org.quire.anyview.Mpv.toml.in`: `mpv` is the one found on the search path at install time (or `--mpv`) and the
+until the tool is there. The mpv plugin is skipped with one warning, and the rest installs, when there is no git, network or build; with no `mpv` it still installs, naming `/usr/bin/mpv` (a warning says so), so the plugin works the moment mpv is installed. The helpers file `dist/helpers/anyview.toml` installs to `<prefix>/share/bardo/helpers/anyview.toml`. The mpv plugin's manifest template is
+`dist/extensions/org.bardo.anyview.Mpv.toml.in`: `mpv` is the one found on the search path at install time (or `--mpv`) and the
 C plugin is installed as `<prefix>/libexec/anyview/mpv-wgpu-cplugin.so`. `dev/install-test.sh` (also run by
 `cargo test -p anyview-core --test anyview-core dist::`) runs both in a scratch HOME with shimmed registration tools and a shim `cargo`, and fetches mpv-wgpu only from a local repository.
 
@@ -1873,26 +1876,26 @@ C plugin is installed as `<prefix>/libexec/anyview/mpv-wgpu-cplugin.so`. `dev/in
 ## 2n. The agent layer (docket)
 
 The viewer is reachable by docket, the desktop's agent layer, through the same edge as single instance and
-only with `quire-desktop` (design/36): `scripts/check-portable.sh` still builds without docket or zbus.
+only with `desktop` (design/36): `scripts/check-portable.sh` still builds without docket or zbus.
 
-- **Declaration.** `dist/intents/org.quire.Anyview.toml` is docket's intents manifest (vocab 1, app
-  `org.quire.Anyview`). It declares `anyview.file.open`: Read, reach `offered`, target `files` (one or several
+- **Declaration.** `dist/intents/org.bardo.Anyview.toml` is docket's intents manifest (vocab 1, app
+  `org.bardo.Anyview`). It declares `anyview.file.open`: Read, reach `offered`, target `files` (one or several
   absolute paths). docket requires an action's name to start with the app's last name element, so it is
   `anyview.file.open`, not `file.open`. No action writes, converts or deletes; the viewer's editing and exports are
   not declared. The file is embedded in `anyview-platform` (`include_str!`) and parsed with docket-core's
   `Manifest` and `validate`, so the file the installer ships is the file the viewer answers for.
-- **Serving.** `DbusInstance::claim` already owns `org.quire.Anyview1` for single instance; once it holds the name
-  it calls docket-provider's `serve_on_with` on the same connection, which exports `org.quire.IntentProvider1` and
-  claims `org.quire.Anyview` (the name docket calls). Only intentd is answered: docket-dbus's `Identity` finds the
+- **Serving.** `DbusInstance::claim` already owns `org.bardo.Anyview1` for single instance; once it holds the name
+  it calls docket-provider's `serve_on_with` on the same connection, which exports `org.bardo.IntentProvider1` and
+  claims `org.bardo.Anyview` (the name docket calls). Only intentd is answered: docket-dbus's `Identity` finds the
   caller's process in `/proc` and asks the systemd manager for `intentd.service`'s main process, never trusting a
   bus name. `DbusInstance::with_proc_root` gives it a fixture `/proc` instead, for a test on a private bus. `ViewerIntents::perform` turns `anyview.file.open` into the
   `Request::Open` a second launch would have forwarded, on the same channel the program already reads, so a call
   opens in the running window like any forwarded launch. Every path must be absolute and exist, or the whole call is
   refused and nothing opens. A failure to serve is logged and the viewer carries on without the agent layer.
-- **Activation.** `dist/org.quire.Anyview.service` (beside `org.quire.Anyview1.service`) lets the bus start the
-  viewer when the router calls `org.quire.Anyview`; the request that started it waits in the channel until the
-  program reads it. `install.sh` installs the service, the manifest (`share/quire/intents/`) and the skill
-  (`share/quire/skills/files-viewer/`); `uninstall.sh` removes them through the receipt.
+- **Activation.** `dist/org.bardo.Anyview.service` (beside `org.bardo.Anyview1.service`) lets the bus start the
+  viewer when the router calls `org.bardo.Anyview`; the request that started it waits in the channel until the
+  program reads it. `install.sh` installs the service, the manifest (`share/bardo/intents/`) and the skill
+  (`share/bardo/skills/files-viewer/`); `uninstall.sh` removes them through the receipt.
 - **Context.** The window is reported as private: the viewer holds no entities, and what is open is the person's.
 - **Skill.** `dist/skills/files-viewer/` (`SKILL.md`, `skill.toml`) teaches the planner to open files with the
   action. It names only `anyview.file.open`, so it grants nothing.

@@ -8,9 +8,9 @@ use super::inks::Ink;
 use super::write::{WriteBox, Writing};
 use crate::MarkupIn;
 use anyview_pdf::LinkTarget;
+use base_words::Word;
 use dioxus::prelude::*;
-use ds_blitz::{Sampling, TextureFit, TextureHandle, TextureLayer};
-use ds_core::word::Word;
+use ui_blitz::{Sampling, TextureFit, TextureHandle, TextureLayer};
 
 /// How strongly a hit is marked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]
@@ -114,7 +114,7 @@ pub(super) fn PageBox(
                         span { class: "viewer-pdf-ink-text", "{ink.text}" }
                     }
                     if !ink.path.is_empty() {
-                        // Drawn as quire's own vectors are: the stroke in the svg's attributes, its
+                        // Drawn as the toolkit's own vectors are: the stroke in the svg's attributes, its
                         // colour the box's `color` (the stylesheet does not reach inside an svg).
                         svg {
                             class: "viewer-pdf-sketch",

@@ -18,14 +18,14 @@ audio = ["anyview-media/audio"]
 [dependencies]
 anyview-core = { workspace = true }
 anyview-media = { workspace = true, features = ["player"] }
-anyview-platform = { workspace = true }
+anyview-system = { workspace = true }
 anyview-plugin = { workspace = true }
 anyview-runtime = { workspace = true }
 anyview-ui = { workspace = true }
 # `ImageSource`, the cover an audio file carries, as the views take it.
-ds = { workspace = true }
+ui-components = { workspace = true }
 # `AppHandle` (what a session with no window holds open) and `TextureHandle` (where the picture goes).
-ds-blitz = { workspace = true }
+ui-blitz = { workspace = true }
 log = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }

@@ -4,16 +4,16 @@
 use super::super::chrome::BarRoom;
 use crate::Command;
 use crate::families::Area;
-use ds::components::app::spaces::SIDEBAR_MIN_WIDTH;
-use ds::components::chrome::capsule::fit::fit;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::components::chrome::split_view::model::{Collapsing, PaneSize, PaneSpec};
-use ds::prelude::*;
+use ui_components::components::app::spaces::SIDEBAR_MIN_WIDTH;
+use ui_components::components::chrome::capsule::fit::fit;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::components::chrome::split_view::model::{PaneSize, PaneSpec};
+use ui_components::prelude::*;
 
 /// The most the sidebar is dragged to, in logical pixels.
 const PANEL_MOST: u32 = 320;
 
-/// The sidebar's pane: 232 wide by default, or the width the person left it at, between quire's
+/// The sidebar's pane: 232 wide by default, or the width the person left it at, between the toolkit's
 /// least for a sidebar (what its rows need) and 320, and it folds away when dragged past half its
 /// least. It sits beside the stage, so opening it shrinks the stage and not the window. A width
 /// kept from another launch is held to that range, so a stale or edited value cannot give a pane
@@ -26,7 +26,7 @@ pub(super) fn panel_pane(kept: Option<u32>) -> PaneSpec {
         preferred: PaneSize::Fixed(Px(width as f32)),
         min: PaneSize::Fixed(Px(SIDEBAR_MIN_WIDTH)),
         max: PaneSize::Fixed(Px(PANEL_MOST as f32)),
-        collapsing: Collapsing::Snaps,
+        collapsing: true,
     }
 }
 
@@ -51,7 +51,7 @@ const BAR_TIGHT_BELOW: f32 = 560.0;
 /// control steps aside (its commands stay in the palette and the menu).
 const BAR_BARE_BELOW: f32 = 300.0;
 
-/// Whether the capsule would draw anything on a stage `area` wide: quire thins a capsule by rank
+/// Whether the capsule would draw anything on a stage `area` wide: the toolkit thins a capsule by rank
 /// and an unlucky width leaves none, which would draw as an empty pill.
 pub(super) fn capsule_shows_something(slots: &[RankedSlot<Command>], area: Option<Area>) -> bool {
     let width = area

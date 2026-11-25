@@ -2,9 +2,9 @@
 
 use crate::views::press::COMMAND_KEYS;
 use anyview_text::Motion;
-use chordkit::{Action, Context, Keymap, StandardAction};
-use dioxus::prelude::{Key, Modifiers};
-use ds_core::command::resolve;
+use dioxus::prelude::{Key, Modifiers, NamedKey};
+use keymap::{Action, Context, Keymap, StandardAction};
+use ui_core::command::resolve;
 
 /// What the editor does for a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,18 +48,18 @@ enum Named {
 }
 
 const NAMED: &[(Key, Named)] = &[
-    (Key::ArrowLeft, Named::Left),
-    (Key::ArrowRight, Named::Right),
-    (Key::ArrowUp, Named::Up),
-    (Key::ArrowDown, Named::Down),
-    (Key::Home, Named::Home),
-    (Key::End, Named::End),
-    (Key::PageUp, Named::PageUp),
-    (Key::PageDown, Named::PageDown),
-    (Key::Enter, Named::Enter),
-    (Key::Tab, Named::Tab),
-    (Key::Backspace, Named::Backspace),
-    (Key::Delete, Named::Delete),
+    (Key::Named(NamedKey::ArrowLeft), Named::Left),
+    (Key::Named(NamedKey::ArrowRight), Named::Right),
+    (Key::Named(NamedKey::ArrowUp), Named::Up),
+    (Key::Named(NamedKey::ArrowDown), Named::Down),
+    (Key::Named(NamedKey::Home), Named::Home),
+    (Key::Named(NamedKey::End), Named::End),
+    (Key::Named(NamedKey::PageUp), Named::PageUp),
+    (Key::Named(NamedKey::PageDown), Named::PageDown),
+    (Key::Named(NamedKey::Enter), Named::Enter),
+    (Key::Named(NamedKey::Tab), Named::Tab),
+    (Key::Named(NamedKey::Backspace), Named::Backspace),
+    (Key::Named(NamedKey::Delete), Named::Delete),
 ];
 
 /// The command `key` with `modifiers` means under `keymap`, or `None` for a key the editor leaves
@@ -75,8 +75,7 @@ pub(super) fn command_of(keymap: &Keymap, key: &Key, modifiers: Modifiers) -> Op
                 Action::Standard(StandardAction::SelectAll) => Some(Command::SelectAll),
                 Action::Standard(StandardAction::Undo) => Some(Command::Undo),
                 Action::Standard(StandardAction::Redo) => Some(Command::Redo),
-                // `Action` is non_exhaustive: an action chordkit adds later is not the editor's.
-                Action::Standard(_) | Action::App(_) | _ => None,
+                Action::Standard(_) | Action::App(_) => None,
             },
         );
     }
@@ -85,7 +84,7 @@ pub(super) fn command_of(keymap: &Keymap, key: &Key, modifiers: Modifiers) -> Op
         .find(|(known, _)| known == key)
         .map(|(_, named)| *named)?;
     let word = modifiers.intersects(Modifiers::CONTROL | Modifiers::ALT);
-    let line = modifiers.intersects(Modifiers::META | Modifiers::SUPER);
+    let line = modifiers.intersects(Modifiers::META);
     let go = |by| Some(Command::Move { by, extend });
     let see = |by| Some(Command::Visual { by, extend });
     match named {
@@ -116,7 +115,7 @@ pub(super) fn command_of(keymap: &Keymap, key: &Key, modifiers: Modifiers) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chordkit::{Desktop, Platform};
+    use keymap::{Desktop, Platform};
 
     #[test]
     fn each_key_means_one_command() {
@@ -124,7 +123,6 @@ mod tests {
         const SHIFT: Modifiers = Modifiers::SHIFT;
         const CTRL: Modifiers = Modifiers::CONTROL;
         const META: Modifiers = Modifiers::META;
-        const SUPER: Modifiers = Modifiers::SUPER;
         let ours = Keymap::conventional(Platform::Linux {
             desktop: Desktop::Ours,
         });
@@ -133,67 +131,102 @@ mod tests {
         let letter = |text: &str| Key::Character(text.to_owned());
         // name, key, modifiers, command
         let cases = [
-            ("an arrow", Key::ArrowLeft, NONE, go(Motion::Left, false)),
+            (
+                "an arrow",
+                Key::Named(NamedKey::ArrowLeft),
+                NONE,
+                go(Motion::Left, false),
+            ),
             (
                 "shift extends",
-                Key::ArrowRight,
+                Key::Named(NamedKey::ArrowRight),
                 SHIFT,
                 go(Motion::Right, true),
             ),
             (
                 "control walks a word",
-                Key::ArrowLeft,
+                Key::Named(NamedKey::ArrowLeft),
                 CTRL,
                 go(Motion::WordLeft, false),
             ),
             (
                 "meta goes to the row's end",
-                Key::ArrowRight,
+                Key::Named(NamedKey::ArrowRight),
                 META,
                 see(Motion::LineEnd, false),
             ),
             (
                 "up follows the rows",
-                Key::ArrowUp,
+                Key::Named(NamedKey::ArrowUp),
                 NONE,
                 see(Motion::Up, false),
             ),
             (
                 "meta up is the start of the text",
-                Key::ArrowUp,
+                Key::Named(NamedKey::ArrowUp),
                 META,
                 go(Motion::DocStart, false),
             ),
             (
                 "home is the row's start",
-                Key::Home,
+                Key::Named(NamedKey::Home),
                 NONE,
                 see(Motion::LineStart, false),
             ),
             (
                 "control end is the text's end",
-                Key::End,
+                Key::Named(NamedKey::End),
                 CTRL,
                 go(Motion::DocEnd, false),
             ),
-            ("page down", Key::PageDown, NONE, Some(Command::Page(1))),
-            ("enter", Key::Enter, NONE, Some(Command::Enter)),
-            ("tab", Key::Tab, NONE, Some(Command::Tab)),
-            ("shift tab is left alone", Key::Tab, SHIFT, None),
-            ("backspace", Key::Backspace, NONE, Some(Command::Backspace)),
-            ("delete", Key::Delete, NONE, Some(Command::Delete)),
-            ("select all", letter("a"), SUPER, Some(Command::SelectAll)),
-            ("undo", letter("z"), SUPER, Some(Command::Undo)),
+            (
+                "page down",
+                Key::Named(NamedKey::PageDown),
+                NONE,
+                Some(Command::Page(1)),
+            ),
+            (
+                "enter",
+                Key::Named(NamedKey::Enter),
+                NONE,
+                Some(Command::Enter),
+            ),
+            ("tab", Key::Named(NamedKey::Tab), NONE, Some(Command::Tab)),
+            (
+                "shift tab is left alone",
+                Key::Named(NamedKey::Tab),
+                SHIFT,
+                None,
+            ),
+            (
+                "backspace",
+                Key::Named(NamedKey::Backspace),
+                NONE,
+                Some(Command::Backspace),
+            ),
+            (
+                "delete",
+                Key::Named(NamedKey::Delete),
+                NONE,
+                Some(Command::Delete),
+            ),
+            ("select all", letter("a"), META, Some(Command::SelectAll)),
+            ("undo", letter("z"), META, Some(Command::Undo)),
             (
                 "redo with shift",
                 letter("Z"),
-                SUPER | SHIFT,
+                META | SHIFT,
                 Some(Command::Redo),
             ),
             ("control is not command here", letter("z"), CTRL, None),
             ("a letter is text, not a command", letter("a"), NONE, None),
-            ("an unknown chord", letter("q"), SUPER, None),
-            ("a key the editor does not read", Key::F5, NONE, None),
+            ("an unknown chord", letter("q"), META, None),
+            (
+                "a key the editor does not read",
+                Key::Named(NamedKey::F5),
+                NONE,
+                None,
+            ),
         ];
         for (name, key, modifiers, want) in cases {
             assert_eq!(command_of(&ours, &key, modifiers), want, "{name}");

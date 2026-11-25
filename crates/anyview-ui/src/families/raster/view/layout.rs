@@ -4,8 +4,8 @@ use super::super::geometry::{centre_of, fit, point_under, scale_of, turn_of};
 use crate::RasterStage;
 use crate::families::view::{Area, StageCx};
 use anyview_core::{DocPoint, Permille, PixelSize, QuarterTurn};
-use ds::prelude::Point;
-use ds_blitz::Sampling;
+use ui_blitz::Sampling;
+use ui_components::prelude::Point;
 
 /// Whether `at`, a point of the window, is over the room.
 pub(super) fn over(area: Area, at: Point) -> bool {

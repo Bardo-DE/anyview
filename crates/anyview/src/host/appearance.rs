@@ -1,15 +1,14 @@
-//! The desktop's appearance, followed live: one watch of the shared `quire/appearance.toml` and of
+//! The desktop's appearance, followed live: one watch of the shared `bardo/appearance.toml` and of
 //! the settings portal, feeding every window the program opens. The file is the desktop's, not
 //! this program's: it is read and watched here, never written, and there is no file of its own.
 
 use anyview_ui::{Look, LookFeed, LookSender, StylesRescue};
-use ds::base::spawner::Spawner;
-use ds::style::kit::UserStyle;
-use ds_settings::{
-    AppearanceFile, Environment, Loaded, SettingsDoc, Store, SystemPrefsSource, SystemPrefsWatch,
-    Watch,
-};
+use settings_store::{Loaded, SettingsDoc};
+use settings_store_fs::{Store, Watch};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
+use ui_components::spawn::Spawner;
+use ui_components::style::kit::UserStyle;
+use ui_settings::{AppearanceFile, Environment, SystemSettingsSource, SystemSettingsWatch};
 
 mod styling;
 
@@ -23,7 +22,7 @@ pub struct Appearances {
 }
 
 impl Appearances {
-    /// Load the appearance `store` holds and the desktop's preferences from `system`, and keep both
+    /// Load the appearance `store` holds and the desktop's settings from `system`, and keep both
     /// live: the watches run on `spawner`, and every settled change reaches the windows. The
     /// look carries the sheets of `styling` too: `store`'s `style.css`, the program's own and the
     /// chosen look Extension's. The two `style.css` files are watched like the appearance file.
@@ -31,15 +30,15 @@ impl Appearances {
     pub async fn follow(
         store: Store,
         styling: Styling,
-        system: SystemPrefsSource,
+        system: SystemSettingsSource,
         spawner: Arc<dyn Spawner>,
     ) -> Appearances {
         let loaded = store.load::<AppearanceFile>();
         report(&loaded);
-        let prefs = SystemPrefsWatch::start(&system, &*spawner).await;
+        let system_watch = SystemSettingsWatch::start(&system, &*spawner).await;
         let environment = Environment {
             settings: loaded.value,
-            system: prefs.current(),
+            system: system_watch.current(),
         };
         let (sender, feed) = LookFeed::new(look_of(&environment));
         let sheets = Sheets::read(styling.clone(), store.clone());
@@ -74,7 +73,7 @@ impl Appearances {
             styling.app.watch::<UserStyle>(&*spawner),
             |sheets| &mut sheets.app,
         )));
-        spawner.spawn(Box::pin(follow_prefs(shared, prefs)));
+        spawner.spawn(Box::pin(follow_system(shared, system_watch)));
         Appearances { feed }
     }
 
@@ -140,7 +139,7 @@ impl State {
 }
 
 /// What a window draws for `environment`: the choices `Ds` resolves, from the file's keys and the
-/// desktop's preferences, with no sheets (`State::look` adds them).
+/// desktop's settings, with no sheets (`State::look` adds them).
 pub fn look_of(environment: &Environment) -> Look {
     let settings = &environment.settings.appearance;
     Look {
@@ -175,8 +174,8 @@ async fn follow_sheet(
     }
 }
 
-async fn follow_prefs(shared: Arc<Shared>, mut prefs: SystemPrefsWatch) {
-    while let Some(system) = prefs.changed().await {
+async fn follow_system(shared: Arc<Shared>, mut watch: SystemSettingsWatch) {
+    while let Some(system) = watch.changed().await {
         shared.change(|state| state.environment.system = system);
     }
 }

@@ -4,11 +4,11 @@ use crate::pdf_fixture;
 use crate::support;
 use anyview_core::{MediaLength, MediaTime, VideoPresence};
 use anyview_ui::{MediaNotice, PlayerEvent};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_blitz::Extent;
-use ds_harness::{Harness, Input, Viewport};
 use std::time::Duration;
 use support::{Answer, FakePlayer, Wiring, folder, wired};
+use ui_blitz::Extent;
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const LONG_PNG: &str = "a-very-long-holiday-picture-name-that-keeps-on-going-and-going-2026.png";
 

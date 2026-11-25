@@ -1,21 +1,19 @@
-//! A key event as the viewer reads it. The keymap says what a chord means (`ds::keys`): the one
+//! A key event as the viewer reads it. The keymap says what a chord means (`ui_components::keys`): the one
 //! that resolves to an action of the viewer's is that action, and a key with no command modifier is
 //! the key itself. Which modifier is Command or Ctrl is never decided here.
 
 use crate::{Act, Chords, Press};
 use anyview_machines::seam::{app, rows, standing};
-use chordkit::{Context, DefaultChord, Modifier, Platform, PrimaryUse};
 use dioxus::html::ModifiersInteraction as _;
-use dioxus::prelude::{Key, KeyboardEvent, Modifiers, use_hook};
-use ds::prelude::{Keys, use_keys};
-use ds_core::command::chord_of;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use dioxus::prelude::{Key, KeyboardEvent, Modifiers, NamedKey, use_hook};
+use keymap::{Context, DefaultChord, Platform};
+use ui_components::prelude::{Keys, use_keys};
+use ui_core::command::chord_of;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
-/// The platform's command key, whichever one the platform reports it as: Control, Meta or Super
+/// The platform's command key, whichever one the platform reports it as: Control or Meta
 /// (Command on our desktop and the Mac).
-pub(crate) const COMMAND_KEYS: Modifiers = Modifiers::CONTROL
-    .union(Modifiers::META)
-    .union(Modifiers::SUPER);
+pub(crate) const COMMAND_KEYS: Modifiers = Modifiers::CONTROL.union(Modifiers::META);
 
 /// The keys that make a press a chord rather than typing: the command key and Option.
 pub(crate) const CHORD_KEYS: Modifiers = COMMAND_KEYS.union(Modifiers::ALT);
@@ -65,29 +63,25 @@ pub(super) fn press_of(
 /// The key pressed with at most Shift held: a chord with Ctrl, Alt or Command is the keymap's or
 /// nobody's. The menu key, and Shift+F10 on a keyboard without one, are the context menu.
 fn plain_key(platform: Platform, key: &Key, held: Modifiers) -> Option<Shortcut> {
-    if *key == Key::ContextMenu || (*key == Key::F10 && held == Modifiers::SHIFT) {
+    if *key == Key::Named(NamedKey::ContextMenu)
+        || (*key == Key::Named(NamedKey::F10) && held == Modifiers::SHIFT)
+    {
         return Some(Shortcut(vec![ShortcutKey::ContextMenu]));
     }
     let chord = chord_of(platform, key, held)?;
-    let command = [
-        Modifier::Ctrl,
-        Modifier::Alt,
-        Modifier::Super,
-        Modifier::Meta,
-    ];
-    if command
-        .iter()
-        .any(|modifier| chord.modifiers().contains(*modifier))
+    if chord
+        .modifiers()
+        .intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::META)
     {
         return None;
     }
-    Shortcut::from_default_chord(DefaultChord::new(PrimaryUse::Unused, chord))
+    Shortcut::from_default_chord(DefaultChord::new(false, chord))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chordkit::Desktop;
+    use keymap::Desktop;
 
     fn ours() -> Platform {
         Platform::Linux {
@@ -117,7 +111,7 @@ mod tests {
             (
                 "shift is kept",
                 ours(),
-                Key::ArrowLeft,
+                Key::Named(NamedKey::ArrowLeft),
                 Modifiers::SHIFT,
                 Some(vec![ShortcutKey::Shift, ShortcutKey::Left]),
             ),
@@ -131,14 +125,14 @@ mod tests {
             (
                 "the menu key",
                 ours(),
-                Key::ContextMenu,
+                Key::Named(NamedKey::ContextMenu),
                 Modifiers::empty(),
                 Some(vec![ShortcutKey::ContextMenu]),
             ),
             (
                 "shift f10 is the menu key",
                 ours(),
-                Key::F10,
+                Key::Named(NamedKey::F10),
                 Modifiers::SHIFT,
                 Some(vec![ShortcutKey::ContextMenu]),
             ),
@@ -146,7 +140,7 @@ mod tests {
                 "command is the keymap's",
                 ours(),
                 letter("k"),
-                Modifiers::SUPER,
+                Modifiers::META,
                 None,
             ),
             (
@@ -159,7 +153,7 @@ mod tests {
             (
                 "a modifier alone is no key",
                 ours(),
-                Key::Shift,
+                Key::Named(NamedKey::Shift),
                 Modifiers::SHIFT,
                 None,
             ),

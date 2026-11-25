@@ -1,7 +1,7 @@
 //! The viewer: the views that draw its state machines, and the effects that feed them.
 //!
 //! Every region of the viewer (chrome, panel, palette, sheet, navigation, presentation, loading,
-//! the stages) is a [`ds_core::machine::Machine`], and those live in `anyview-machines`, which has
+//! the stages) is a [`ui_core::machine::Machine`], and those live in `anyview-machines`, which has
 //! no Dioxus and no window: they take an input and the time it happened, and return their next
 //! state and the effects they want as data. This crate re-exports them, so a caller names
 //! `anyview_ui::Viewer` as ever. The effects are carried out by `io` (blocking work for a pool the
@@ -18,8 +18,6 @@ mod io;
 mod look;
 /// The names a host uses most, for `use anyview_ui::prelude::*;`.
 pub mod prelude;
-#[cfg(test)]
-mod testing;
 mod views;
 
 pub use anyview_machines::{
@@ -29,15 +27,15 @@ pub use anyview_machines::{
     ContextPick, ControlOffer, CropAspect, CropBox, CropGrip, CropLean, CropShape, DataEdits,
     Departure, Destination, Draft, EditCaution, EditDepth, EditLog, EditOffer, EditRequest,
     EditRevision, EditSessionIn, EditSessionOut, Editable, Edited, EndReason, ExportControl,
-    ExportDraft, ExportFacts, ExportFamily, ExportKindPick, ExportOption, FindHits, FindOut,
-    FrameCount, FrameDelays, FrameIndex, Freshness, Hand, HandIn, HelperEnd, HelperPhase, HitCount,
-    HitCursor, HitIndex, HitList, HitStep, KeyUnder, LineTotal, Load, LoadFailure, LoadFlow,
-    LoadIn, LoadOut, MAX_LONG_EDGE, MAX_RESIZED_SIDE, MIN_KEPT, MarkupCommand, MarkupIn, MarkupOut,
-    MediaAbilities, MediaError, MediaIn, MediaOffer, MediaOut, MediaParams, MediaStage, MediaTrim,
-    Motion, Navigate, NavigateIn, NavigateOut, NodeUnder, Noted, Outside, Pace, PageEdits,
-    PageLines, PageSpan, PageView, Palette, PaletteIn, PaletteIndex, PaletteMove, PaletteOut,
-    PaletteParams, PaletteScope, Panel, PanelIn, PanelOut, PanelParams, PanelSay, PanelTab,
-    PanelTabs, PdfIn, PdfMarkup, PdfOut, PdfParams, PdfStage, PeekFrame, PictureCommand,
+    ExportDraft, ExportFacts, ExportFamily, ExportKindPick, ExportOption, FindHits, FindOption,
+    FindOut, FrameCount, FrameDelays, FrameIndex, Freshness, Hand, HandIn, HelperEnd, HelperPhase,
+    HitCount, HitCursor, HitIndex, HitList, HitStep, KeyUnder, LineTotal, Load, LoadFailure,
+    LoadFlow, LoadIn, LoadOut, MAX_LONG_EDGE, MAX_RESIZED_SIDE, MIN_KEPT, MarkupCommand, MarkupIn,
+    MarkupOut, MediaAbilities, MediaError, MediaIn, MediaOffer, MediaOut, MediaParams, MediaStage,
+    MediaTrim, Motion, Navigate, NavigateIn, NavigateOut, NodeUnder, Noted, Outside, Pace,
+    PageEdits, PageLines, PageSpan, PageView, Palette, PaletteIn, PaletteIndex, PaletteMove,
+    PaletteOut, PaletteParams, PaletteScope, Panel, PanelIn, PanelOut, PanelParams, PanelSay,
+    PanelTab, PanelTabs, PdfIn, PdfMarkup, PdfOut, PdfParams, PdfStage, PeekFrame, PictureCommand,
     PictureEditIn, PictureEditing, PictureEdits, PictureSheet, PictureSheetIn, PictureSheetOut,
     PinReason, PinReasons, PlayerCommand, PlayerEvent, Playing, Presentation, PresentationIn,
     PresentationOut, PresentationParams, Press, REMEMBER_EVERY, RasterIn, RasterOut, RasterParams,

@@ -7,7 +7,7 @@ use crate::command::Command;
 use crate::palette::{Palette, PaletteIn, PaletteIndex, PaletteOut, PaletteScope, step_with_scope};
 use crate::presentation::Presentation;
 use crate::typed::TypedText;
-use ds_core::time::stamp::Stamp;
+use ui_core::time::stamp::Stamp;
 
 /// The palette's own transitions, then what it ran, then the find the palette stands for.
 pub(super) fn palette(viewer: Viewer, input: PaletteIn, at: Stamp, params: &ViewerParams) -> Step {

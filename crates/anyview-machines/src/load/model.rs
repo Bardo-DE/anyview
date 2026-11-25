@@ -1,7 +1,7 @@
 //! Load's states, inputs and outputs.
 
 use crate::stage::StageFamily;
-use ds_core::word::Word;
+use base_words::Word;
 
 pub use anyview_core::work::Ticket;
 
@@ -131,8 +131,8 @@ pub enum LoadIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for LoadIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for LoadIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         LoadIn::Elapsed
     }
 }

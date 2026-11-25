@@ -1,7 +1,7 @@
 //! How a task ended, and the program's one report of it.
 
 use anyview_core::{FilePath, Helper};
-use anyview_store::VersionId;
+use anyview_store_writer::VersionId;
 use anyview_ui::HelperEnd;
 
 /// A request the program has no way to carry out yet, named so the report says which.

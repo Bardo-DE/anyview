@@ -4,8 +4,8 @@ use super::parts::segments;
 use crate::{ExportDraft, ExportFacts, ExportOption, TrimSpan};
 use anyview_core::{AudioTarget, Bitrate, MediaExport};
 use dioxus::prelude::*;
-use ds::components::content::text_runs::TextLine;
-use ds::components::fields::field_row::{FieldRow, RowLayout};
+use ui_components::components::content::text_runs::TextLine;
+use ui_components::components::fields::field_row::{FieldRow, RowLayout};
 
 /// The bitrates on offer, in kilobits a second.
 const BITRATES: [u32; 5] = [96, 128, 192, 256, 320];

@@ -7,7 +7,7 @@ use crate::stage::row::{RowNo, RowStep};
 use crate::stage::text::Editable;
 use crate::stage::zoom::{ContentScale, ZoomDir};
 use crate::typed::TypedText;
-use ds_core::selection::{Pick, RowSelection};
+use ui_core::selection::{Pick, RowSelection};
 
 /// A sheet of the open file, zero-based. A delimited file has one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -60,7 +60,7 @@ pub enum CellStep {
 /// What the table stage is doing. The sort is only a way of looking at the rows: the rows the
 /// selection and the sort name are positions in the order the view shows, and the file is never
 /// reordered. A find that is up searches the sheet being read, and the hit it is on is the row
-/// under the cursor. The selection is quire's `RowSelection`: a few ranges however many rows are
+/// under the cursor. The selection is the toolkit's `RowSelection`: a few ranges however many rows are
 /// picked, with an anchor for Shift and the cursor the keys rest on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TableStage {
@@ -311,8 +311,8 @@ pub enum TableIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for TableIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for TableIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         TableIn::Elapsed
     }
 }

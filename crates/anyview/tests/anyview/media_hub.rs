@@ -11,8 +11,8 @@ use anyview::runtime::PoolSize;
 use anyview::seam::{NoticeWaker, Workforce};
 use anyview_core::{FilePath, MediaExport, MediaTime, Percent, RasterTarget, Resume, Volume};
 use anyview_media::AudioDriver;
-use anyview_platform::testing::{FakeMediaHandle, FakeMediaSession};
-use anyview_platform::{MediaControl, PlaybackStatus};
+use anyview_system::{MediaControl, PlaybackStatus};
+use anyview_system::{testing::FakeMediaHandle, testing::FakeMediaSession};
 use anyview_ui::{
     MediaHost, MediaLine, MediaNotice, MediaPlayback, MediaStart, MediaWake, Pace, PlayerEvent,
     SlotPixels,
@@ -61,7 +61,7 @@ fn rig() -> Option<Rig> {
     })
 }
 
-fn last_state(desk: &FakeMediaHandle) -> Option<anyview_platform::MediaState> {
+fn last_state(desk: &FakeMediaHandle) -> Option<anyview_system::MediaState> {
     desk.published().pop()
 }
 
@@ -70,12 +70,12 @@ struct Window {
     line: Arc<dyn MediaLine>,
     heard: Vec<MediaNotice>,
     wakes: std::sync::mpsc::Receiver<()>,
-    texture: ds_blitz::TextureHandle,
+    texture: ui_blitz::TextureHandle,
     started: anyview_ui::MediaStarted,
 }
 
 impl Window {
-    fn open(host: &PlayerHost, gpu: &ds_blitz::Gpu, file: &FilePath) -> Window {
+    fn open(host: &PlayerHost, gpu: &ui_blitz::Gpu, file: &FilePath) -> Window {
         let (tx, wakes) = channel();
         let texture = gpu.handle();
         let started = host

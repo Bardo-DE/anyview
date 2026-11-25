@@ -1,9 +1,9 @@
 //! Every kind of file is mapped to a view, and the registry agrees with the core's table of which
 //! kinds have a stage: a kind with no stage is shown as facts, never left out.
 
-use anyview_core::{FormatKind, OfficeFormat, StageSupport, stage_support};
+use anyview_core::{FormatKind, OfficeFormat, has_stage};
 use anyview_ui::{StageFamily, family_of};
-use ds_core::word::Word;
+use base_words::Word;
 
 #[test]
 fn every_kind_lands_on_its_family_and_the_registry_agrees_with_the_core() {
@@ -49,14 +49,14 @@ fn every_kind_lands_on_its_family_and_the_registry_agrees_with_the_core() {
     for (name, kind, family) in &cases {
         assert_eq!(family_of(*kind), *family, "row {name}: its family");
         let shown = match family_of(*kind) {
-            StageFamily::PeekOnly => StageSupport::PeekOnly,
+            StageFamily::PeekOnly => false,
             StageFamily::Raster
             | StageFamily::Pdf
             | StageFamily::Media
             | StageFamily::Text
             | StageFamily::Table
-            | StageFamily::Tree => StageSupport::Stage,
+            | StageFamily::Tree => true,
         };
-        assert_eq!(shown, stage_support(*kind), "row {name}: the core agrees");
+        assert_eq!(shown, has_stage(*kind), "row {name}: the core agrees");
     }
 }

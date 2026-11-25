@@ -8,8 +8,8 @@ use super::{AudioDriver, Idle, Loaded, MpvHost, Opening, Report};
 use crate::command::{Direction, Pace, PictureSlot, ShotContent};
 use crate::error::MediaError;
 use anyview_core::{
-    ChapterIndex, FilePath, MediaChapter, MediaLength, MediaTime, MediaTrack, Speed, StreamKind,
-    TrackChoice, VideoPresence, Volume,
+    FilePath, MediaChapter, MediaLength, MediaTime, MediaTrack, Speed, StreamKind, TrackChoice,
+    VideoPresence, Volume,
 };
 use std::convert::Infallible;
 
@@ -177,7 +177,7 @@ impl Session<Loaded> {
     }
 
     /// Jump to a chapter.
-    pub fn go_to_chapter(&self, _chapter: ChapterIndex) -> Result<(), MediaError> {
+    pub fn go_to_chapter(&self, _chapter: u32) -> Result<(), MediaError> {
         match self.never {}
     }
 

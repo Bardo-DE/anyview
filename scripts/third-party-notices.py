@@ -17,7 +17,8 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = "x86_64-unknown-linux-gnu"
-SYNTAXES = "crates/anyview-text/syntaxes"
+# The grammars anyview-text (in bardo) compiles in, found through its manifest in `cargo metadata`.
+SYNTAXES_OF = "anyview-text"
 LICENCE_NAMES = ("license", "licence", "copying", "notice", "unlicense")
 
 
@@ -112,14 +113,15 @@ def main():
     for label, licence in missing:
         for digest in by_expression.get(licence, []):
             texts[digest][1].append(label + " (standard text)")
-    syntaxes = pathlib.Path(ROOT / SYNTAXES)
+    text_crate = next(p for p in meta["packages"] if p["name"] == SYNTAXES_OF)
+    syntaxes = pathlib.Path(text_crate["manifest_path"]).parent / "syntaxes"
     sources = tomllib.loads((syntaxes / "sources.toml").read_text())["source"]
     lines += [
         "",
         f"## Syntax definitions ({len(sources)})",
         "",
-        "Sublime syntax files compiled into the viewer's highlighter (crates/anyview-text/syntaxes,",
-        "packed by dev/syntax-dump). Each is under the licence shown; the text follows with the",
+        "Sublime syntax files compiled into the viewer's highlighter (bardo's anyview-text, its",
+        "syntaxes folder, packed by its dev/syntax-dump). Each is under the licence shown; the text follows with the",
         "licence texts. Where a grammar was only published as .tmLanguage, the file is bat's",
         "conversion of it (bat is MIT OR Apache-2.0) and the licence is the original grammar's.",
         "",

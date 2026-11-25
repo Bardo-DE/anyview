@@ -6,12 +6,12 @@ use crate::host::{
     Appearances, HelperHost, HostedPanel, HostedResume, HostedVersions, Hosting, ImageHost, Watcher,
 };
 use anyview_peek::StillSource;
-use anyview_platform::WindowStacking;
+use anyview_system::WindowStacking;
 use anyview_ui::{
     ImagePlugins, MediaHost, PanelMemory, Presentation, ResumeSource, VersionSource, Workers,
 };
-use ds_blitz::Extent;
 use std::sync::Arc;
+use ui_blitz::Extent;
 
 /// The wiring all windows share: the workers their jobs run on and the host their requests go
 /// to.
@@ -50,11 +50,11 @@ pub struct Factory {
 /// without knowing the platform.
 pub trait StackingAsk: Send + Sync + 'static {
     /// Ask for `stacking` for the window just opened, and say what came of it.
-    fn ask(&self, stacking: anyview_platform::Stacking) -> anyview_platform::StackingOutcome;
+    fn ask(&self, stacking: anyview_system::Stacking) -> anyview_system::StackingOutcome;
 }
 
 impl<T: WindowStacking + Send + Sync + 'static> StackingAsk for T {
-    fn ask(&self, stacking: anyview_platform::Stacking) -> anyview_platform::StackingOutcome {
+    fn ask(&self, stacking: anyview_system::Stacking) -> anyview_system::StackingOutcome {
         self.request(stacking)
     }
 }

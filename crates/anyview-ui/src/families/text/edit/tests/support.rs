@@ -7,12 +7,12 @@ use crate::families::TEXT_CSS;
 use crate::families::text::edit::lines::EditLines;
 use anyview_text::{EditText, Session};
 use dioxus::prelude::*;
-use ds::edit::handle::{EditHandle, use_edit_handle};
-use ds::host::position::TextPosition;
-use ds::prelude::{Appearance, Ds, Material, Point, Px, Rect, ShortcutKey};
-use ds_harness::{Clock, Harness, HarnessConfig, Input, Viewport};
 use std::cell::RefCell;
 use std::time::Duration;
+use ui_components::edit::handle::{EditHandle, use_edit_handle};
+use ui_components::host::position::TextPosition;
+use ui_components::prelude::{Appearance, Ds, Material, Point, Px, Rect, ShortcutKey};
+use ui_harness::{Clock, Harness, HarnessConfig, Input, Viewport};
 
 #[derive(Clone)]
 struct Config {

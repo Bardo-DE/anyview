@@ -8,16 +8,16 @@ use crate::support;
 
 use anyview::host::{HelperHost, ImageHost, PluginRegistry};
 use anyview::media::MediaPlugins;
-use anyview_platform::PluginRunner;
 use anyview_plugin::{Candidate, Manifest, Origin, Plugins, Readiness};
-use ds_harness::Input;
-use ds_helpers::{Catalog, Environment, FakeInstaller, Outcome, StandIn};
+use anyview_system::PluginRunner;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use support::{Wired, open_wired, until};
+use ui_harness::Input;
+use ui_helpers::{Catalog, Environment, FakeInstaller, Outcome, StandIn};
 
 /// The manifest template the installer fills in, and the file of tools the viewer ships.
-const TEMPLATE: &str = include_str!("../../../../dist/extensions/org.quire.anyview.Heif.toml.in");
+const TEMPLATE: &str = include_str!("../../../../dist/extensions/org.bardo.anyview.Heif.toml.in");
 const HELPERS: &str = include_str!("../../../../dist/helpers/anyview.toml");
 
 /// The HEIF plugin built beside the test binaries, when this run built it (`cargo test

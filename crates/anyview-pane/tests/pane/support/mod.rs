@@ -9,20 +9,19 @@ use anyview_pane::{
     PlatformAbilities, Seams, Sequence, SequenceOrigin, ViewerPane, Work, WorkKind, Workers,
     use_pane_handle,
 };
-use anyview_store::Viewed;
 use dioxus::prelude::*;
-use ds::components::menus::palette::palette_group::{GroupEntries, PaletteGroup};
-use ds::prelude::{Appearance, Ds, Material};
-use ds_harness::{Backend, Clock, Harness, HarnessConfig, Input, Viewport};
 use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use futures_util::StreamExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use ui_components::components::menus::palette::palette_group::{GroupEntries, PaletteGroup};
+use ui_components::prelude::{Appearance, Ds, Material};
+use ui_harness::{Backend, Clock, Harness, HarnessConfig, Input, Viewport};
 
 /// The time a store-backed pane stamps each view with.
-pub const VIEWED_AT: Viewed = Viewed(1_700_000_000);
+pub const VIEWED_AT: u64 = 1_700_000_000;
 
 /// Runs each job on the thread that submitted it, so a result is in the mailbox by the time the
 /// harness looks, and counts them: panes that share a pool share the count.
@@ -401,10 +400,11 @@ pub fn text_file(dir: &Path, name: &str, word: &str, lines: u32) -> PathBuf {
     std::fs::canonicalize(path).unwrap()
 }
 
-/// A copy of one of the image crate's fixtures.
+/// A copy of one of `anyview-image`'s fixtures, which live in `<repo>/fixtures/<that crate>` as
+/// its reader moved to bardo.
 pub fn image_file(dir: &Path, name: &str, fixture: &str) -> PathBuf {
     let from = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../anyview-image/tests/fixtures")
+        .join("../../fixtures/anyview-image")
         .join(fixture);
     let path = dir.join(name);
     std::fs::copy(from, &path).unwrap();

@@ -3,8 +3,8 @@ use super::*;
 use crate::stage::{ContentScale, ZoomDir};
 use crate::typed::TypedText;
 use anyview_core::{LineIndex, Resume};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 const CAT: TypedText = TypedText::from_static("cat");
 const DOG: TypedText = TypedText::from_static("dog");

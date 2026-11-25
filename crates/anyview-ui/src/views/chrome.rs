@@ -1,18 +1,18 @@
 //! The chrome that comes and goes: the titlebar across the top and the capsule at the bottom, both
 //! shown while the chrome machine says so. The machine decides when (the pointer moved, idle for
-//! `hide_after`, a menu open); the views carry the fade out with `ds-motion`'s presence and tell
+//! `hide_after`, a menu open); the views carry the fade out with `ui-motion`'s presence and tell
 //! the machine where the pointer is.
 
 use crate::Command;
+use base_ids::Fraction;
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::ScrubEvent;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::components::chrome::capsule::view::Capsule;
-use ds::components::chrome::titlebar_parts::{DocumentState, TitleParts};
-use ds::components::chrome::window_frame::{TitleRoom, WindowTitlebar};
-use ds::prelude::{Material, Shown, Surface};
-use ds_core::vocab::Fraction;
-use ds_core::word::Word;
+use ui_components::components::chrome::capsule::model::ScrubEvent;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::components::chrome::capsule::view::Capsule;
+use ui_components::components::chrome::titlebar_parts::TitleParts;
+use ui_components::components::chrome::window_frame::{TitleRoom, WindowTitlebar};
+use ui_components::prelude::{Material, Surface};
+use ui_core::vocab::shown_word;
 
 /// How much of the titlebar the family's mode control takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -42,29 +42,28 @@ impl BarRoom {
 #[component]
 pub(super) fn Titlebar(
     title: String,
-    #[props(default)] edited: DocumentState,
     #[props(default)] room: BarRoom,
-    shown: Shown,
+    shown: bool,
     leading: Option<Element>,
     trailing: Option<Element>,
-    #[props(default)] document: DocumentState,
+    #[props(default)] edited: bool,
     onpointerenter: EventHandler<()>,
     onpointerleave: EventHandler<()>,
 ) -> Element {
     rsx! {
         div {
             class: "viewer-titlebar",
-            "data-shown": shown.slug(),
+            "data-shown": shown_word(shown),
             onpointerenter: move |_| onpointerenter.call(()),
             onpointerleave: move |_| onpointerleave.call(()),
             Surface { material: Material::Bar,
                 WindowTitlebar {
                     title,
                     parts: TitleParts {
-                        document,
+                        edited,
                         ..TitleParts::default()
                     },
-                    lights: Shown::Visible,
+                    lights: true,
                     title_room: room.title_room(),
                     // The sidebar's button, after the lights.
                     leading,
@@ -80,7 +79,7 @@ pub(super) fn Titlebar(
 #[component]
 pub(super) fn Controls(
     slots: Vec<RankedSlot<Command>>,
-    shown: Shown,
+    shown: bool,
     onpick: EventHandler<Command>,
     onscrub: EventHandler<ScrubEvent>,
     onlevel: EventHandler<Fraction>,

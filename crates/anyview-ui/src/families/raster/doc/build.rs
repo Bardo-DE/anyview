@@ -7,9 +7,9 @@ use anyview_core::{
     FactLabel, FactValue, Facts, FormatKind, PixelLen, PixelSize, Resize, Sniffed, Source,
 };
 use anyview_image::{Animation, Rgba8, picture_facts, resized};
-use ds_blitz::{PixelFormat, Pixels, TextureHandle};
 use std::sync::Arc;
 use std::time::Duration;
+use ui_blitz::{PixelFormat, Pixels, TextureHandle};
 
 /// The name of the file `src`, as the card of a picture that cannot be shown calls it.
 pub(super) fn name_of(src: &Source) -> String {

@@ -3,10 +3,10 @@
 
 use crate::support::{Host, text_file, walking};
 use anyview_pane::PaneRequest;
-use dioxus::prelude::Key;
-use ds::prelude::ShortcutKey;
-use ds_harness::{Input, Viewport};
+use dioxus::prelude::{Key, NamedKey};
 use std::path::PathBuf;
+use ui_components::prelude::ShortcutKey;
+use ui_harness::{Input, Viewport};
 
 fn in_a_corner() -> Viewport {
     Viewport {
@@ -79,7 +79,7 @@ fn the_hosts_chords_are_left_unconsumed_and_a_plain_key_is_taken() {
             .lock()
             .unwrap()
             .iter()
-            .any(|key| key.key == Key::ArrowRight && key.taken),
+            .any(|key| key.key == Key::Named(NamedKey::ArrowRight) && key.taken),
         "an arrow is the pane's"
     );
 }

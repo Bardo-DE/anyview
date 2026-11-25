@@ -1,4 +1,4 @@
-//! A sheet on screen: quire's `VirtualTable`, a header over the rows it mounts. Only the rows
+//! A sheet on screen: the toolkit's `VirtualTable`, a header over the rows it mounts. Only the rows
 //! near the viewport exist as elements and each is asked of the sheet by `(row, column)`, which
 //! parses the window of the file it is in, so a sheet of any size costs a screenful. A row-number gutter leads the columns;
 //! numeric columns sit at the trailing edge; the header's presses sort the rows for the eye

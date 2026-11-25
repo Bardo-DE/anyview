@@ -10,9 +10,9 @@ use anyview_core::{
     Resize,
 };
 use dioxus::prelude::*;
-use ds::components::content::text_runs::TextLine;
-use ds::components::fields::field_row::{FieldRow, RowLayout};
-use ds::prelude::{Fraction, Slider};
+use ui_components::components::content::text_runs::TextLine;
+use ui_components::components::fields::field_row::{FieldRow, RowLayout};
+use ui_components::prelude::{Fraction, Slider};
 
 /// The resolutions on offer for page images.
 const RESOLUTIONS: [Dpi; 3] = [Dpi::PAGE, Dpi::SCREEN, Dpi::PRINT];

@@ -9,9 +9,9 @@ use anyview_core::{FilePath, PixelSize};
 use anyview_fs::OnDisk;
 use anyview_peek::{is_audio, natural_size};
 use anyview_ui::{NaturalSize, SizeBasis, audio_window_size};
-use ds::window::tiled::Tiled;
-use ds::window::vocab::{Fullscreen, Maximized, WindowState};
-use ds_blitz::{Extent, Fit, Reserve, ScreenArea, WindowSize, WindowSizer, WorkBasis};
+use ui_blitz::{Extent, Fit, Reserve, ScreenArea, WindowSize, WindowSizer, WorkBasis};
+use ui_components::window::tiled::Tiled;
+use ui_components::window::vocab::WindowState;
 
 /// The window of a file with no natural size (text, code, a table, a book, a folder, a failure): 1000
 /// by 700 logical pixels.
@@ -46,7 +46,7 @@ const TOP_BAR: Reserve = Reserve {
 /// excludes its panels and docks and is used as it is, and so is one the app was given a reserve
 /// for (`WorkBasis::LessReserve`); the whole output (`WorkBasis::WholeOutput`) has the top bar
 /// guess taken off ([`TOP_BAR`]). `replaced` (the screen a test names) replaces any of them.
-/// quire caps a window to 85% of it (`Extent::fit_with`).
+/// the toolkit caps a window to 85% of it (`Extent::fit_with`).
 pub(crate) fn work_for(screen: Option<ScreenArea>, replaced: Option<Extent>) -> Extent {
     replaced
         .or_else(|| screen.map(work_of))
@@ -117,7 +117,7 @@ fn logical_of(natural: NaturalSize, screen: Option<ScreenArea>) -> Extent {
 }
 
 /// The window for content of `natural` logical size on a `work` area: that size, scaled down to
-/// quire's share of the area with its ratio kept, and never below `least` on either axis (an axis
+/// the toolkit's share of the area with its ratio kept, and never below `least` on either axis (an axis
 /// the ratio would push below it is held at it, and the content centres on the background). No
 /// natural size, or an empty one, is [`WINDOW`], held to the share per axis. Sizes are whole
 /// logical pixels.
@@ -175,7 +175,7 @@ impl WindowFit {
 
 /// Whether the desktop, not the app, decides the window's size now.
 fn holds_its_size(window: WindowState, tiled: Tiled) -> bool {
-    window.maximized == Maximized::On || window.fullscreen == Fullscreen::On || tiled.any()
+    window.maximized || window.fullscreen || tiled.any()
 }
 
 /// What to size a window to for `basis`: the document's own size, else what the header of `file`
@@ -206,10 +206,10 @@ async fn natural_with(
 mod tests {
     use super::*;
     use dioxus::prelude::*;
-    use ds::prelude::Scale;
-    use ds::window::tiled::TileEdge;
-    use ds_blitz::ScreenOf;
-    use ds_harness::{Clock, Harness, HarnessConfig, Viewport, WindowScreen};
+    use ui_blitz::ScreenOf;
+    use ui_components::prelude::Scale;
+    use ui_components::window::tiled::TileEdge;
+    use ui_harness::{Clock, Harness, HarnessConfig, Viewport, WindowScreen};
 
     /// A screen whose 85% is 1700 by 1020.
     const SCREEN: Extent = Extent::new(2000, 1200);
@@ -388,7 +388,7 @@ mod tests {
         std::fs::copy(
             concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../anyview-peek/tests/fixtures/audio/plain.mp3"
+                "/../../fixtures/anyview-peek/audio/plain.mp3"
             ),
             &song,
         )
@@ -491,11 +491,11 @@ mod tests {
     #[test]
     fn a_maximized_fullscreen_or_tiled_window_is_never_resized_by_a_new_file() {
         let maximized = WindowState {
-            maximized: Maximized::On,
+            maximized: true,
             ..WindowState::default()
         };
         let fullscreen = WindowState {
-            fullscreen: Fullscreen::On,
+            fullscreen: true,
             ..WindowState::default()
         };
         for (name, state, tiled) in [

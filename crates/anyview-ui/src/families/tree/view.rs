@@ -14,14 +14,14 @@ use crate::{
 };
 use anyview_text::{NodeKind, Openness, RowLabel, VisibleRow};
 use dioxus::prelude::*;
-use ds::components::lists::row::row::{Outline, Row};
-use ds::components::lists::row::size::RowSize;
-use ds::components::lists::virtual_list::{RowHeight, VirtualList};
-use ds::prelude::Px;
-use ds::root::common::Common;
-use ds::root::pass_through::ExtraClass;
-use ds_core::vocab::{RowState, Selection, Shown};
 use std::sync::Arc;
+use ui_components::components::lists::row::row::{Outline, Row};
+use ui_components::components::lists::row::size::RowSize;
+use ui_components::components::lists::virtual_list::{RowHeight, VirtualList};
+use ui_components::prelude::Px;
+use ui_components::root::common::Common;
+use ui_components::root::pass_through::ExtraClass;
+use ui_core::vocab::RowState;
 
 /// How many rows a page up or down moves by: the room's height in rows, less two, so the row the
 /// cursor left stays in view.
@@ -56,8 +56,8 @@ fn label_text(label: &RowLabel) -> String {
 fn outline(openness: Openness) -> Outline {
     match openness {
         Openness::Leaf => Outline::Leaf,
-        Openness::Closed => Outline::Branch(Shown::Hidden),
-        Openness::Open => Outline::Branch(Shown::Visible),
+        Openness::Closed => Outline::Branch(false),
+        Openness::Open => Outline::Branch(true),
     }
 }
 
@@ -182,11 +182,7 @@ pub(super) fn TreeContent(doc: Held<TreeDoc>, cx: StageCx) -> Element {
     let row = use_callback(move |index: u32| {
         let (_, typing): (EditRevision, TypingState) = drawn.read().clone();
         let state = RowState {
-            selection: if Some(index) == cursor {
-                Selection::Selected
-            } else {
-                Selection::Unselected
-            },
+            selection: Some(index) == cursor,
             ..RowState::default()
         };
         match held

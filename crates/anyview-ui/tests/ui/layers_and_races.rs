@@ -4,11 +4,11 @@
 use crate::support;
 
 use anyview_ui::{HostRequest, Presentation, Work, WorkKind, Workers};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use support::{Requests, Wiring, press, settle, text_file, wired};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 

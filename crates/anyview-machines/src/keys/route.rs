@@ -14,7 +14,7 @@ use crate::panel::{Panel, PanelIn, PanelTab};
 use crate::sheet::{Sheet, SheetIn};
 use crate::stage::Stage;
 use crate::typed::TypedText;
-use ds_core::vocab::ShortcutKey;
+use ui_core::vocab::ShortcutKey;
 
 /// Which region gets `press`, given the states of the regions that can claim it: a sheet, then the
 /// palette, then the context menu, then the global actions (the palette, Info, Close, Open, Save,

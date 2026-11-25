@@ -8,7 +8,7 @@ use anyview_core::{
 };
 use anyview_export::DocumentExport;
 use anyview_machines::Trail;
-use anyview_store::VersionId;
+use anyview_store_writer::VersionId;
 use anyview_ui::{
     EditRequest, ExportDraft, HostRequest, Opened, Presentation, SizeBasis, TextSave, VersionKey,
 };

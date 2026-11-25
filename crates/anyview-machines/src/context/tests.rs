@@ -2,8 +2,8 @@ use super::*;
 use crate::command::{Command, StageCommand};
 use crate::panel::{PanelTab, PanelTabs};
 use anyview_core::FileAction;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 const fn run(action: FileAction) -> Command {
     Command::File(action)

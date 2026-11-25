@@ -7,11 +7,11 @@ use crate::support;
 
 use anyview_core::{PageIndex, Permille, Resume, Zoom};
 use anyview_ui::HostRequest;
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::io::Write;
 use std::path::PathBuf;
 use support::{Memory, Requests, Wiring, fixture, press, settle, shot, wired};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 fn zip_at(dir: &std::path::Path, name: &str, entries: &[(&str, Vec<u8>)]) -> PathBuf {
     let path = dir.join(name);

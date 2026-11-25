@@ -10,12 +10,12 @@ use anyview_core::FileAction;
 use anyview_ui::{
     DesktopService, Edge, HostRequest, PlatformAbilities, Seams, WelcomeApp, Workers,
 };
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_core::press::PointerButton;
-use ds_harness::{Backend, Clock, Harness, HarnessConfig, Input};
 use std::sync::Arc;
 use std::time::Duration;
 use support::{Requests, VIEW, Wiring, folder, settle, wired};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_core::press::PointerButton;
+use ui_harness::{Backend, Clock, Harness, HarnessConfig, Input};
 
 /// The labels of the actions that need a desktop service, as the palette words them.
 const DESKTOP: &[&str] = &["Share", "Print", "Reveal in folder"];

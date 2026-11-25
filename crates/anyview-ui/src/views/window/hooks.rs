@@ -10,10 +10,10 @@ use crate::io::{HostRequest, MediaSupport};
 use crate::{Command, ContextIn, ContextMenu, Palette as PaletteState, TypedText, ViewerIn};
 use anyview_core::FormatKind;
 use dioxus::prelude::*;
-use ds::focus::soon::focus_soon;
-use ds::prelude::Size;
 use futures_util::StreamExt;
 use std::rc::Rc;
+use ui_components::focus::soon::focus_soon;
+use ui_components::prelude::Size;
 
 /// Whether a pane's host has given it the keyboard: a window, which has no seat, always has it.
 pub(super) fn host_has_focus(seat: Option<PaneSeat>) -> bool {
@@ -92,7 +92,7 @@ pub(super) fn use_mailbox(edge: &crate::Edge, carry: &Carry) {
 /// there is one).
 pub(super) fn use_focus_return(
     root: Signal<Option<Rc<MountedData>>>,
-    editor: ds::edit::handle::EditHandle,
+    editor: ui_components::edit::handle::EditHandle,
     dispatch: Dispatch,
     typing_now: bool,
     palette_open: bool,

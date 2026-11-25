@@ -1,7 +1,7 @@
 //! The viewer's pure state machines, with nothing to draw them.
 //!
 //! Every region of the viewer (chrome, panel, palette, sheet, navigation, presentation, loading,
-//! the stages, the root) is a [`ds_core::machine::Machine`]: it takes an input and the time it
+//! the stages, the root) is a [`ui_core::machine::Machine`]: it takes an input and the time it
 //! happened, and returns its next state and the effects it wants as data. These modules read no
 //! clock, touch no file, spawn no thread and draw nothing (`scripts/check-boundary.sh` holds the
 //! crate to it, and to having no Dioxus, no `ds` and no window in its dependency tree), so a host
@@ -41,7 +41,7 @@ mod viewer;
 
 pub use abilities::{DesktopService, PlatformAbilities};
 pub use chrome::{Chrome, ChromeIn, ChromeOut, ChromeParams, PinReason, PinReasons, Zone};
-pub use command::{Command, MarkupCommand, PictureCommand, StageCommand};
+pub use command::{Command, FindOption, MarkupCommand, PictureCommand, StageCommand};
 pub use context::{
     ContextEntry, ContextIn, ContextMenu, ContextOut, ContextParams, ContextPick, Spot,
 };

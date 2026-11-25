@@ -9,15 +9,15 @@ use dioxus::prelude::Modifiers;
 use anyview_core::{DocPoint, DocUnit, Permille, Resume, Zoom};
 use anyview_core::{PixelLen, PixelSize};
 use anyview_ui::{HostRequest, NaturalSize, SizeBasis};
-use ds::file_drop::drag::{FileDragInput, Offer};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use std::sync::Arc;
 use support::{
     KeptPanel, Memory, PanelStart, Requests, Wiring, pick_view, picked_view, settle,
     toggle_sidebar, wired,
 };
+use ui_components::file_drop::drag::{FileDragInput, Offer};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 
@@ -499,8 +499,8 @@ fn f9_toggles_the_sidebar_under_the_cua_keymap() {
     let (_dir, files) = pair("anyview-ui", "formats/multi.pdf", "pdf");
     let wiring = Wiring {
         panel: PanelStart::AsOpened,
-        keys: Some(chordkit::Platform::Linux {
-            desktop: chordkit::Desktop::Other,
+        keys: Some(keymap::Platform::Linux {
+            desktop: keymap::Desktop::Other,
         }),
         ..viewport(100)
     };

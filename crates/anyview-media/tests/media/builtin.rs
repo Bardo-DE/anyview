@@ -82,6 +82,17 @@ fn fixture(name: &str) -> PathBuf {
     .unwrap()
 }
 
+/// A fixture of `anyview-peek`, whose reader moved to bardo: such fixtures live in
+/// `<repo>/fixtures/<that crate>`.
+fn peek_fixture(name: &str) -> PathBuf {
+    std::fs::canonicalize(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/anyview-peek")
+            .join(name),
+    )
+    .unwrap()
+}
+
 /// A player of `path` on a card the test drains, and what has been heard and said so far.
 struct Rig {
     driver: BuiltinDriver,
@@ -591,7 +602,7 @@ fn opus_has_no_decoder_and_a_video_is_not_audio() {
         "{:?}",
         playable(&opus)
     );
-    let video = fixture("../../../anyview-peek/tests/fixtures/clip.mp4");
+    let video = peek_fixture("clip.mp4");
     assert!(
         matches!(playable(&video), Err(MediaError::NoDecoder(_))),
         "{:?}",

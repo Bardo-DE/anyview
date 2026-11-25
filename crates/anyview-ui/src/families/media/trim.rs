@@ -8,11 +8,11 @@ use crate::families::view::StageCx;
 use crate::{Command, MediaStage, Stage, StageCommand, TrimEdge, TrimIn, TrimWindow};
 use anyview_core::{MediaLength, MediaTime};
 use dioxus::prelude::*;
-use ds::components::controls::button::Button;
-use ds::components::controls::button_model::Answers;
-use ds::host::captured::{CapturedPointer, PointerPhase};
-use ds::host::measure::use_rect;
-use ds::host::pointer_capture::{PointerHold, use_pointer_capture};
+use ui_components::components::controls::button::Button;
+use ui_components::components::controls::button_model::Answers;
+use ui_components::host::captured::{CapturedPointer, PointerPhase};
+use ui_components::host::measure::use_rect;
+use ui_components::host::pointer_capture::{PointerHold, use_pointer_capture};
 
 /// The time under `x`, a place across a track that starts at `left` and is `width` wide, of a
 /// recording `whole` long; the start or the end for a place beyond the track.

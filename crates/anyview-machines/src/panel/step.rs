@@ -1,8 +1,8 @@
 //! The panel's transitions.
 
 use super::model::{Panel, PanelIn, PanelOut, PanelParams, PanelTab};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 type Step = (Panel, Vec<PanelOut>);
 

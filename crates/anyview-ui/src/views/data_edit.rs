@@ -17,7 +17,7 @@ use crate::{
 use anyview_core::{FilePath, FileStamp};
 use anyview_text::EditStamp;
 use dioxus::prelude::*;
-use ds::stack::toast_hub::ToastAction;
+use ui_components::stack::toast_hub::ToastAction;
 
 fn send(c: &Carry, input: ViewerIn) {
     if let Some(dispatch) = c.dispatch() {

@@ -7,7 +7,7 @@ use crate::support::{
 
 use anyview_core::{
     Dpi, FieldFill, Mark, MarkColor, MarkShape, MarkupSave, PageIndex, PagePoint, PageRect,
-    Permille, WidgetAccess, WidgetKind,
+    Permille, WidgetKind,
 };
 use anyview_pdf::{
     End, PdfDocument, PdfError, PdfJob, Priority, TILE_SIDE, Ticket, TileBatch, TileCoord,
@@ -52,16 +52,16 @@ fn save(fills: Vec<FieldFill>, marks: Vec<Mark>) -> MarkupSave {
 fn the_widgets_are_read_with_their_kinds_in_the_documents_order() {
     let doc = PdfDocument::from_bytes(form_bytes()).unwrap();
     let widgets = form_widgets(&doc);
-    let got: Vec<(&str, WidgetKind, WidgetAccess, &str)> = widgets
+    let got: Vec<(&str, WidgetKind, bool, &str)> = widgets
         .iter()
-        .map(|w| (w.name.as_str(), w.kind, w.access, w.value.as_str()))
+        .map(|w| (w.name.as_str(), w.kind, w.read_only, w.value.as_str()))
         .collect();
     assert_eq!(
         got,
         [
-            ("name", WidgetKind::Text, WidgetAccess::Editable, ""),
-            ("agree", WidgetKind::Check, WidgetAccess::Editable, "Off"),
-            ("colour", WidgetKind::Choice, WidgetAccess::Editable, "Red"),
+            ("name", WidgetKind::Text, false, ""),
+            ("agree", WidgetKind::Check, false, "Off"),
+            ("colour", WidgetKind::Choice, false, "Red"),
         ]
     );
     assert_eq!(widgets[1].on, "Yes");

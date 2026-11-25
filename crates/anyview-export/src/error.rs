@@ -24,7 +24,7 @@ pub enum ExportError {
     /// The page could not be printed to a PDF.
     #[cfg(feature = "print")]
     #[error("cannot lay the page out: {0}")]
-    Layout(#[from] ds_blitz::PdfError),
+    Layout(#[from] ui_blitz::PdfError),
     /// This build has no page renderer (the `print` feature is off), so a text document cannot be
     /// printed to a PDF.
     #[error("this build cannot print a text document")]

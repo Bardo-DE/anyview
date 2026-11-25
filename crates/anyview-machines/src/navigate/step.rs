@@ -2,8 +2,8 @@
 
 use super::model::{Navigate, NavigateIn, NavigateOut};
 use anyview_core::{Heading, Sequence, SequenceMove, moved, neighbours, without_current};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 type Step = (Navigate, Vec<NavigateOut>);
 
@@ -95,7 +95,7 @@ fn walk(sequence: Sequence, movement: SequenceMove, heading: Heading) -> Step {
 /// The file the walk is on is gone: it leaves the list and the walk opens the file the person
 /// was heading for. The last file has nothing to move on to, so the walk stays on it.
 fn gone(sequence: Sequence, heading: Heading) -> Step {
-    match without_current(sequence.clone(), heading) {
+    match without_current(&sequence, heading) {
         Some(rest) => {
             let outs = vec![
                 NavigateOut::Open(rest.current().clone()),

@@ -11,18 +11,18 @@ publish.workspace = true
 [features]
 # `print` prints a text document to a PDF through `ds-blitz`, the renderer; without it image, PDF and
 # plain text export need none, and a printout of a text document is refused.
-print = ["dep:ds-blitz"]
+print = ["dep:ui-blitz"]
 
 [dependencies]
 anyview-core = { workspace = true }
 anyview-image = { workspace = true, features = ["encode"] }
 anyview-pdf = { workspace = true }
-anyview-store = { workspace = true }
+anyview-store-writer = { workspace = true }
 anyview-text = { workspace = true }
-ds-core = { workspace = true }
+base-words = { workspace = true }
 log = { workspace = true }
 # The renderer of `print`: a Markdown, code or text document laid out on paper as a vector PDF.
-ds-blitz = { workspace = true, features = ["pdf"], optional = true }
+ui-blitz = { workspace = true, features = ["pdf"], optional = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]

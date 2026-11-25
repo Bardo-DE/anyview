@@ -1,25 +1,25 @@
 //! The real `MprisSession` on a private session bus, with the hub and a real player behind it,
 //! read the way the control center reads an MPRIS player: a session with no window plays and the
 //! entry says so on the bus, a Pause call over the bus pauses it, and Stop ends it. Sound is off.
-//! A machine without `dbus-daemon` or a graphics adapter skips it, saying so.
+//! A machine without a graphics adapter skips it, saying so.
 
-#![cfg(feature = "quire-desktop")]
+#![cfg(feature = "desktop")]
 
 use crate::support;
 
 use anyview::media::{MediaHub, NowPlaying};
 use anyview_core::Resume;
 use anyview_media::AudioDriver;
-use anyview_platform::testing::{MprisClient, PrivateBus};
+use anyview_platform::BusRoute;
+use anyview_system::SystemEnv;
+use anyview_system::testing::MprisClient;
+use base_testkit::PrivateBus;
 use std::time::Duration;
 use support::{eventually, media_fixture, probed};
 
 #[test]
 fn the_control_center_sees_a_background_session_pauses_it_and_stops_it() {
-    let Some(bus) = PrivateBus::start() else {
-        crate::skip::skipped("no private session bus");
-        return;
-    };
+    let bus = PrivateBus::start();
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -28,7 +28,8 @@ fn the_control_center_sees_a_background_session_pauses_it_and_stops_it() {
     let Some(plugins) = support::plugins(true, false) else {
         return;
     };
-    let env = bus.env();
+    let env = SystemEnv::isolated(bus.scratch())
+        .with_session(BusRoute::Address(bus.address().to_owned()));
     let hub = MediaHub::start(
         runtime.handle(),
         move || async move { NowPlaying::register(&env).await },

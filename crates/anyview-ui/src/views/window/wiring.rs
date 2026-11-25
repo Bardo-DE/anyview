@@ -8,12 +8,12 @@ use super::super::press::use_viewer_keys;
 use super::super::shelf::{Dispatch, Shelf, use_area, viewer_params};
 use crate::families::Area;
 use crate::{Chords, Launch, PaneChrome, Panel, PanelTab, Presentation, Viewer, ViewerIn};
-use anyview_core::{PanelKept, PanelOpen};
+use anyview_core::PanelKept;
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::machine::{use_machine_in, use_machine_state};
-use ds::prelude::*;
-use ds_blitz::{CloseAnswer, use_close_request, use_gpu};
-use ds_core::word::Word;
+use ui_blitz::{use_close_request, use_gpu};
+use ui_components::machine::{use_machine_in, use_machine_state};
+use ui_components::prelude::*;
 
 /// The parts of a window every other part reads.
 pub(super) struct Wiring {
@@ -36,11 +36,11 @@ pub(super) struct Wiring {
     /// The stage's area.
     pub area: Memo<Option<Area>>,
     /// What measures the stage's area.
-    pub measured: ds::host::measure::RectProbe,
+    pub measured: ui_components::host::measure::RectProbe,
     /// The whole window's area.
     pub whole: Memo<Option<Area>>,
     /// What measures the whole window.
-    pub whole_probe: ds::host::measure::RectProbe,
+    pub whole_probe: ui_components::host::measure::RectProbe,
     /// What carrying out an output needs.
     pub carry: Carry,
     /// Sends inputs to the root machine.
@@ -74,7 +74,7 @@ pub(super) fn use_wiring(launch: &Launch) -> Wiring {
         shelf,
         edge: edge.clone(),
         gpu: gpu.clone(),
-        toasts: ds::prelude::use_toasts(),
+        toasts: ui_components::prelude::use_toasts(),
         machine: slot,
         seat,
     };
@@ -102,12 +102,11 @@ pub(super) fn use_wiring(launch: &Launch) -> Wiring {
     // A pane has no window of its own to close: the handler would take the host's.
     if !hosted {
         use_close_request(move || {
-            if dispatch.machine.state().peek().unsaved() {
+            let unsaved = dispatch.machine.state().peek().unsaved();
+            if unsaved {
                 dispatch.send(ViewerIn::CloseRequested);
-                CloseAnswer::Keep
-            } else {
-                CloseAnswer::Close
             }
+            !unsaved
         });
     }
     Wiring {
@@ -142,11 +141,12 @@ fn start_of(presentation: Presentation, kept: Option<PanelKept>) -> Viewer {
         return viewer;
     };
     let last = view.as_deref().and_then(PanelTab::parse);
-    let panel = match open {
-        PanelOpen::Open => Panel::Shown {
+    let panel = if open {
+        Panel::Shown {
             tab: last.unwrap_or(PanelTab::Info),
-        },
-        PanelOpen::Closed => Panel::Hidden,
+        }
+    } else {
+        Panel::Hidden
     };
     viewer.with_panel(panel, last)
 }

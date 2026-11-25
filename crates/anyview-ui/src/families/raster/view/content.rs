@@ -10,14 +10,14 @@ use super::layout::{CROP_REACH, laid_out, over, rotation, sampling_at, under};
 use crate::families::view::{Held, StageCx, WHEEL_ZOOM};
 use crate::families::{UnavailableCard, listed, note_of};
 use crate::{PictureEditIn, RasterIn, RasterStage, Stage, StageIn};
-use anyview_core::{DocPoint, DocUnit, FormatKind, Permille, QuarterTurn, Reflection, Zoom};
+use anyview_core::{DocPoint, DocUnit, FormatKind, Permille, QuarterTurn, Zoom};
 use dioxus::prelude::*;
-use ds::host::captured::{CapturedPointer, PointerPhase};
-use ds::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
-use ds::host::pointer_capture::{PointerHold, use_pointer_capture};
-use ds::prelude::{Point, use_platform};
-use ds_blitz::{TexelRect, TextureFit, TextureLayer};
-use ds_core::command::holds_primary;
+use ui_blitz::{TexelRect, TextureFit, TextureLayer};
+use ui_components::host::captured::{CapturedPointer, PointerPhase};
+use ui_components::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
+use ui_components::host::pointer_capture::{PointerHold, use_pointer_capture};
+use ui_components::prelude::{Point, use_platform};
+use ui_core::command::holds_primary;
 
 /// The stage: the picture, or the card of a file whose plugin is not installed.
 #[component]
@@ -127,7 +127,7 @@ fn PictureContent(doc: Held<RasterDoc>, cx: StageCx) -> Element {
                 if let RasterStage::Zoomed { centre, .. } = stage {
                     // The content follows the fingers: the pointer moved by `by`.
                     let moved = pointer_delta(shown, area, (by.x.0, by.y.0));
-                    // A share stops at the picture's edge, so a glide ends flush with it (quire
+                    // A share stops at the picture's edge, so a glide ends flush with it (the toolkit
                     // sends it on until it has run out).
                     let moved = limited_pan(kept, turn, shown, *centre, area, moved);
                     if moved
@@ -279,10 +279,7 @@ fn PictureContent(doc: Held<RasterDoc>, cx: StageCx) -> Element {
                     };
                     // The picture is mirrored before it is turned; the transform list reads
                     // right to left.
-                    let mirror = match adjust.reflection {
-                        Reflection::Kept => "",
-                        Reflection::Mirrored => " scaleX(-1)",
-                    };
+                    let mirror = if adjust.mirrored { " scaleX(-1)" } else { "" };
                     let style = format!(
                         "left:{}px; top:{}px; width:{w}px; height:{h}px; transform:rotate({}deg){mirror}",
                         mid_x - w / 2.0,
@@ -292,7 +289,7 @@ fn PictureContent(doc: Held<RasterDoc>, cx: StageCx) -> Element {
                     let in_the_file = in_file(
                         placed.source,
                         kept,
-                        adjust.reflection,
+                        adjust.mirrored,
                         (origin.left.0, origin.top.0),
                     );
                     let (x, y, sw, sh) = held_source(in_the_file, doc_size, doc.0.held);

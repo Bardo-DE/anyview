@@ -1,5 +1,4 @@
 use super::support::*;
-use crate::Command;
 use crate::SaveEnd;
 use crate::chrome::*;
 use crate::hand::{HandIn, Tool};
@@ -14,10 +13,11 @@ use crate::stage::*;
 use crate::testing::settle;
 use crate::typed::TypedText;
 use crate::viewer::*;
+use crate::{Command, FindOption};
 use anyview_core::*;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey, Shown};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn path(text: &str) -> FilePath {
     FilePath::new(text).unwrap()
@@ -221,8 +221,8 @@ fn a_find_option_is_kept_for_the_window_and_searches_the_find_again_with_the_pal
     };
     assert_eq!(viewer.find_options, FindOptions::default());
     let (viewer, outs) = viewer.step(key(&[ShortcutKey::Enter]), Stamp(0), &(), &params);
-    assert!(viewer.find_options.has(FindOption::MatchCase));
-    assert!(!viewer.find_options.has(FindOption::WholeWords));
+    assert!(FindOption::MatchCase.is_on(viewer.find_options));
+    assert!(!FindOption::WholeWords.is_on(viewer.find_options));
     assert!(
         matches!(viewer.palette, Palette::Open { .. }),
         "it stays up"
@@ -360,7 +360,7 @@ fn the_chrome_hides_through_the_root_at_exactly_the_idle_deadline() {
     let (rest, log) = settle(viewer, &(), &params, 10);
     assert_eq!(rest, Viewer::default());
     let fade_out = ViewerOut::Chrome(ChromeOut::Fade {
-        to: Shown::Hidden,
+        shown: false,
         over: QUICK,
     });
     assert_eq!(log, vec![(Stamp(3150), fade_out)]);
@@ -679,7 +679,7 @@ fn table_with(log: EditLog) -> Viewer {
     Viewer {
         stage: Stage::Table(TableStage::Selected {
             sheet: SheetNo(0),
-            rows: ds_core::selection::RowSelection::single(1),
+            rows: ui_core::selection::RowSelection::single(1),
             sort: None,
             find: None,
             scale: crate::stage::ContentScale::ACTUAL,

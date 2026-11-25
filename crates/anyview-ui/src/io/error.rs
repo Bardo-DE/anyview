@@ -2,8 +2,8 @@
 
 use crate::LoadFailure;
 use crate::families::PdfFailure;
-use ds_blitz::GpuError;
 use std::io::ErrorKind;
+use ui_blitz::GpuError;
 
 /// Why a file could not be probed or opened.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]

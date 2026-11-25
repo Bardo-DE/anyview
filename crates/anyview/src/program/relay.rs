@@ -10,7 +10,6 @@ use anyview_core::{
 use anyview_media::MediaError;
 use anyview_platform::{Handoff, Primary, Request};
 use anyview_ui::Presentation;
-use ds_blitz::AppHandle;
 use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender};
 use futures_util::StreamExt;
 use std::io::Read;
@@ -18,6 +17,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+use ui_blitz::AppHandle;
 
 /// How long the thread that hears other launches waits for one before it looks whether the
 /// program is ending.

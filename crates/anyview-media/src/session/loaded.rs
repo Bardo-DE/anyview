@@ -7,8 +7,8 @@ use crate::command::{Direction, Pace, ShotContent};
 use crate::error::MediaError;
 use crate::event::MediaEvent;
 use anyview_core::{
-    ChapterIndex, FilePath, MediaChapter, MediaLength, MediaTime, MediaTrack, Speed, StreamKind,
-    TrackChoice, VideoPresence, Volume,
+    FilePath, MediaChapter, MediaLength, MediaTime, MediaTrack, Speed, StreamKind, TrackChoice,
+    VideoPresence, Volume,
 };
 use mpv_wgpu_player as mpv;
 
@@ -125,9 +125,7 @@ impl Session<Loaded> {
     pub fn cycle_track(&self, kind: StreamKind) -> Result<(), MediaError> {
         let tracks = self.tracks();
         let of_kind: Vec<&MediaTrack> = tracks.iter().filter(|track| track.kind == kind).collect();
-        let playing = of_kind
-            .iter()
-            .position(|track| track.play == anyview_core::TrackPlay::Playing);
+        let playing = of_kind.iter().position(|track| track.playing);
         let next = match (playing, kind) {
             (None, _) => of_kind.first().map(|track| TrackChoice::Track(track.id)),
             (Some(at), StreamKind::Subtitles) if at + 1 == of_kind.len() => Some(TrackChoice::Off),
@@ -154,17 +152,15 @@ impl Session<Loaded> {
             Direction::Backward => current.saturating_sub(1),
         };
         match u32::try_from(target) {
-            Ok(index) if target < count && target != current => {
-                self.go_to_chapter(ChapterIndex(index))
-            }
+            Ok(index) if target < count && target != current => self.go_to_chapter(index),
             Ok(_) | Err(_) => Ok(()),
         }
     }
 
     /// Jump to a chapter.
-    pub fn go_to_chapter(&self, chapter: ChapterIndex) -> Result<(), MediaError> {
+    pub fn go_to_chapter(&self, chapter: u32) -> Result<(), MediaError> {
         self.player
-            .set_chapter(mpv::ChapterIndex::new(chapter.0))
+            .set_chapter(mpv::ChapterIndex::new(chapter))
             .map_err(fault)
     }
 

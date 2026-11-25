@@ -11,14 +11,14 @@ publish.workspace = true
 # `audio` is the built-in audio player (anyview-media's feature of the same name): audio plays with no mpv.
 # Off, only the person's mpv plays.
 #
-# `quire-desktop` is the Linux desktop's services (anyview-platform's feature of the same name): D-Bus single
+# `desktop` is the Linux desktop's services (anyview-platform's feature of the same name): D-Bus single
 # instance with bus activation, the now-playing entry, the file chooser and print portals, the file manager,
 # Open With, mail sharing. The viewer turns it on by default (Cargo has no per-target default);
 # `--no-default-features` is the portable build, whose single instance is a per-user socket and whose desktop abilities are absent.
 [features]
-default = ["audio", "quire-desktop"]
+default = ["audio", "desktop"]
 audio = ["anyview-media/audio", "anyview-media-host/audio"]
-quire-desktop = ["anyview-platform/quire-desktop", "ds-desktop/dbus"]
+desktop = ["anyview-platform/desktop", "anyview-system/desktop", "ui-desktop/dbus"]
 
 [dependencies]
 anyview-core = { workspace = true }
@@ -38,14 +38,20 @@ anyview-plugin = { workspace = true }
 anyview-plugin-protocol = { workspace = true }
 anyview-runtime = { workspace = true }
 anyview-store = { workspace = true }
+anyview-store-writer = { workspace = true }
+anyview-system = { workspace = true }
 anyview-ui = { workspace = true }
 dioxus = { workspace = true }
-ds = { workspace = true }
-ds-blitz = { workspace = true }
-ds-desktop = { workspace = true }
-ds-extensions = { workspace = true }
-ds-helpers = { workspace = true, features = ["quire-desktop"] }
-ds-settings = { workspace = true, features = ["dioxus", "tokio"] }
+ui-components = { workspace = true }
+ui-blitz = { workspace = true }
+ui-desktop = { workspace = true }
+ui-extensions = { workspace = true }
+ui-helpers = { workspace = true, features = ["desktop"] }
+ui-settings = { workspace = true, features = ["dioxus", "tokio"] }
+ui-host-hooks = { workspace = true }
+settings-store = { workspace = true }
+settings-store-fs = { workspace = true }
+settings-types = { workspace = true }
 futures-channel = { workspace = true }
 futures-util = { workspace = true }
 log = { workspace = true }
@@ -60,12 +66,14 @@ trash = { workspace = true }
 workspace = true
 
 [dev-dependencies]
-ds-blitz = { workspace = true, features = ["testing"] }
+ui-blitz = { workspace = true, features = ["testing"] }
 anyview-platform = { workspace = true, features = ["testing"] }
-ds-harness = { workspace = true }
+anyview-system = { workspace = true, features = ["testing"] }
+base-testkit = { workspace = true, features = ["dbus"] }
+ui-harness = { workspace = true }
 image = { workspace = true }
 tempfile = { workspace = true }
 pollster = { workspace = true }
 wgpu = { workspace = true }
 # The desktop's wgpu opening lock, which the tests that open their own GPU take.
-blitz-kit = { workspace = true, features = ["adapter"] }
+blitz-embed = { workspace = true, features = ["adapter"] }

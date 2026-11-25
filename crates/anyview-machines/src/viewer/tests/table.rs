@@ -10,8 +10,8 @@ use crate::sheet::*;
 use crate::stage::*;
 use crate::viewer::*;
 use anyview_core::*;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 /// Name, state before, input, time, state after, outputs.
 type Case = (

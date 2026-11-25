@@ -1,7 +1,7 @@
 //! Navigation's states, inputs and outputs.
 
 use anyview_core::{FilePath, Heading, Neighbours, Sequence};
-use ds_core::vocab::ShortcutKey;
+use ui_core::vocab::ShortcutKey;
 
 /// Whether there is a list to walk.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -41,8 +41,8 @@ pub enum NavigateIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for NavigateIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for NavigateIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         NavigateIn::Elapsed
     }
 }

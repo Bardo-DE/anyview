@@ -7,11 +7,11 @@
 use crate::pdf_fixture;
 use crate::support;
 
-use ds::host::gesture::GesturePhase;
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::time::Duration;
 use support::{VIEW, folder, window};
+use ui_components::host::gesture::GesturePhase;
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 /// One frame, as the window's 120 Hz at its slowest.
 const FRAME: Duration = Duration::from_millis(8);

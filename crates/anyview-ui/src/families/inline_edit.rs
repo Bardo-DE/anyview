@@ -1,5 +1,5 @@
 //! A value typed into where it is read: the cell of a table or the value or key of a node. It is
-//! quire's plain text field (no box, the font of the row), started with the text it is given and
+//! the toolkit's plain text field (no box, the font of the row), started with the text it is given and
 //! focused as it appears. Return takes the text, Tab takes it and goes on when the family has a next
 //! place, Esc lets it go, and the caret leaving takes it where it is. The keys that mean something
 //! to the field stay with it: the window does not hear them.
@@ -8,7 +8,7 @@ use crate::views::press::{CHORD_KEYS, COMMAND_KEYS};
 use crate::{AfterTyping, TypedText, TypingIn};
 use dioxus::html::ModifiersInteraction as _;
 use dioxus::prelude::*;
-use ds::prelude::{FieldBezel, FieldFocus, TextField};
+use ui_components::prelude::{FieldFocus, TextField};
 
 /// Where the typing stands: still going, or ended by a key (so the caret leaving afterwards adds
 /// nothing).
@@ -41,7 +41,7 @@ pub(crate) fn InlineEdit(
             TextField {
                 label: "Edit",
                 value: draft(),
-                bezel: FieldBezel::Plain,
+                bezeled: false,
                 focus: FieldFocus::OnMount,
                 oninput: move |text: String| draft.set(text),
                 onkey: move |event: KeyboardEvent| {
@@ -57,17 +57,17 @@ pub(crate) fn InlineEdit(
                         event.prevent_default();
                         event.stop_propagation();
                         draft.set(start.clone());
-                    } else if plain && key == Key::Enter {
+                    } else if plain && key == Key::Named(NamedKey::Enter) {
                         event.prevent_default();
                         event.stop_propagation();
                         end(take(on_return));
-                    } else if plain && key == Key::Tab && on_tab.is_some() {
+                    } else if plain && key == Key::Named(NamedKey::Tab) && on_tab.is_some() {
                         if let Some(then) = on_tab {
                             event.prevent_default();
                             event.stop_propagation();
                             end(take(then));
                         }
-                    } else if key == Key::Escape {
+                    } else if key == Key::Named(NamedKey::Escape) {
                         event.prevent_default();
                         event.stop_propagation();
                         end(TypingIn::Cancel);

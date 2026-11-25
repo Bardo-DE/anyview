@@ -4,7 +4,7 @@ use crate::command::{Direction, Pace, PictureSlot, ShotContent};
 use crate::event::EndReason;
 use anyview_core::{
     MediaChapter, MediaLength, MediaTime, MediaTrack, Percent, Speed, StreamKind, TrackChoice,
-    TrackId, TrackPlay, VideoPresence, Volume,
+    VideoPresence, Volume,
 };
 use mpv_wgpu_player as mpv;
 
@@ -27,14 +27,14 @@ fn kind_of(kind: mpv::TrackKind) -> StreamKind {
 /// The track as the viewer holds it.
 pub(super) fn track_of(track: &mpv::Track) -> MediaTrack {
     MediaTrack {
-        id: TrackId(track.id.get()),
+        id: track.id.get(),
         kind: kind_of(track.kind),
         title: track.title.clone(),
         language: track.lang.clone(),
         codec: track.codec.clone(),
-        play: match track.selected {
-            mpv::TrackSelection::Selected => TrackPlay::Playing,
-            mpv::TrackSelection::Unselected => TrackPlay::Idle,
+        playing: match track.selected {
+            mpv::TrackSelection::Selected => true,
+            mpv::TrackSelection::Unselected => false,
         },
     }
 }
@@ -46,7 +46,7 @@ pub(super) fn choice(choice: TrackChoice) -> mpv::TrackChoice {
         TrackChoice::Auto => mpv::TrackChoice::Auto,
         TrackChoice::Off => mpv::TrackChoice::Off,
         TrackChoice::Track(id) => {
-            mpv::TrackId::new(id.0).map_or(mpv::TrackChoice::Auto, mpv::TrackChoice::Id)
+            mpv::TrackId::new(id).map_or(mpv::TrackChoice::Auto, mpv::TrackChoice::Id)
         }
     }
 }

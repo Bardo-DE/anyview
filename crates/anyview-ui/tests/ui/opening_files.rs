@@ -6,12 +6,12 @@ use dioxus::prelude::Modifiers;
 
 use anyview_core::FilePath;
 use anyview_ui::HostRequest;
-use ds::file_drop::drag::{FileDragInput, Offer};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_core::press::PointerButton;
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use support::{Requests, Wiring, middle, press, settle, text_file, title, wired};
+use ui_components::file_drop::drag::{FileDragInput, Offer};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_core::press::PointerButton;
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 

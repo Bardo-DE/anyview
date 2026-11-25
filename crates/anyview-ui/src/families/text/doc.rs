@@ -10,8 +10,8 @@ use anyview_core::{
     LineIndex, Sniffed, Source,
 };
 use anyview_text::{
-    CodeLines, DiskFiles, EDIT_BYTES, EditRefusal, EditText, FileBytes, Highlighter, LineCount,
-    Needle, RenderEnv, Rendered, Session, SyntaxId, TextLines, TokenLine, page_hits, render,
+    CodeLines, DiskFiles, EDIT_BYTES, EditError, EditText, FileBytes, Highlighter, Needle,
+    RenderEnv, Rendered, Session, SyntaxId, TextLines, TokenLine, page_hits, render,
 };
 use std::ops::Range;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -48,7 +48,7 @@ pub struct TextDoc {
     /// The same lines, for a search that must not hold up a window of lines being read.
     text: TextLines<FileBytes>,
     highlighter: Arc<Highlighter>,
-    count: LineCount,
+    count: u32,
     /// The page, for a Markdown file small enough to lay out.
     pub rendered: Option<Rendered>,
     /// The rows of the Info tab.
@@ -95,7 +95,7 @@ impl LineWindow {
 impl TextDoc {
     /// How many lines the file has.
     #[must_use]
-    pub fn line_count(&self) -> LineCount {
+    pub fn line_count(&self) -> u32 {
         self.count
     }
 
@@ -115,7 +115,7 @@ impl TextDoc {
     }
 
     /// The file read whole for editing, or why it is not edited. Blocking.
-    pub(crate) fn read_for_edit(&self) -> Result<EditText, EditRefusal> {
+    pub(crate) fn read_for_edit(&self) -> Result<EditText, EditError> {
         EditText::read(self.path.as_path())
     }
 
@@ -214,7 +214,7 @@ pub(crate) fn open(
     let facts = Facts::empty()
         .with(FactLabel::Kind, crate::families::kind_row(src, sniffed))
         .with(FactLabel::Size, FactValue::size(src.stamp().len))
-        .with(FactLabel::Lines, FactValue::text(count.0.to_string()))
+        .with(FactLabel::Lines, FactValue::text(count.to_string()))
         .with(FactLabel::Encoding, FactValue::text(encoding));
     Ok(TextDoc {
         text: text.clone(),
@@ -242,13 +242,13 @@ fn markdown(
     src: &Source,
     sniffed: &Sniffed,
     text: &TextLines<FileBytes>,
-    count: LineCount,
+    count: u32,
     highlighter: &Highlighter,
 ) -> Result<Option<Rendered>, OpenError> {
     if sniffed.kind() != FormatKind::Markdown || src.stamp().len.0 > RENDER_LIMIT {
         return Ok(None);
     }
-    let lines = text.lines(LineIndex(0)..LineIndex(count.0))?;
+    let lines = text.lines(LineIndex(0)..LineIndex(count))?;
     let base = src.path().parent();
     let env = RenderEnv {
         base: base.as_ref(),

@@ -1,8 +1,8 @@
 //! The name an export is written under: beside the original, never one that exists.
 
 use anyview_core::{ExportExtension, ExportJob, PageSelection, PdfPages, PixelSource};
-use anyview_store::free_beside;
-use ds_core::word::Word;
+use anyview_store_writer::free_beside;
+use base_words::Word;
 use std::path::{Path, PathBuf};
 
 /// What `job` adds to the original's name so the files of one export tell each other apart: the

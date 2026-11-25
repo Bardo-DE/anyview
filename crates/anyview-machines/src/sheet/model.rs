@@ -12,7 +12,7 @@ use crate::edits::{EditCaution, EditOffer, EditRequest};
 use crate::keys::{Act, Press};
 use crate::typed::TypedText;
 use anyview_core::{Fact, FileAction, Helper};
-use ds_core::vocab::ShortcutKey;
+use ui_core::vocab::ShortcutKey;
 
 /// What opening a sheet reads besides its input: what the host can write.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -149,8 +149,8 @@ pub enum SheetIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for SheetIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for SheetIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         SheetIn::Elapsed
     }
 }

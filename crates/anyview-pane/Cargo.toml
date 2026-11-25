@@ -1,6 +1,6 @@
 [package]
 name = "anyview-pane"
-description = "The viewer as a pane another quire app hosts in its own window: ViewerPane, the edge it runs over, the requests it makes of its host and the commands it lends the host's palette."
+description = "The viewer as a pane another Bardo app hosts in its own window: ViewerPane, the edge it runs over, the requests it makes of its host and the commands it lends the host's palette."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -24,17 +24,18 @@ anyview-media-host = { workspace = true, optional = true }
 anyview-peek = { workspace = true }
 # The viewer's memory on disk, which `PaneEdge::with_store` opens (Unix only, like the store).
 anyview-store = { workspace = true }
+anyview-store-writer = { workspace = true }
 anyview-ui = { workspace = true }
 dioxus = { workspace = true }
 # The palette's group and row, which the pane's commands are handed over as.
-ds = { workspace = true }
+ui-components = { workspace = true }
 futures-channel = { workspace = true }
 futures-util = { workspace = true }
 log = { workspace = true }
 
 [dev-dependencies]
-ds-blitz = { workspace = true }
-ds-harness = { workspace = true }
+ui-blitz = { workspace = true }
+ui-harness = { workspace = true }
 tempfile = { workspace = true }
 # The runtime a hub serves its desktop entry on, for the tests that play with the real mpv (feature `player`).
 tokio = { workspace = true }

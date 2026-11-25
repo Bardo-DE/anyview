@@ -1,9 +1,7 @@
 use super::aspect::{CropAspect, CropLean, CropShape};
 use super::crop::{CropBox, CropGrip};
 use super::{PictureEditIn, PictureEditing, PictureEdits};
-use anyview_core::{
-    Adjust, Axis, DocPoint, DocUnit, PixelLen, PixelRect, PixelSize, QuarterTurn, Reflection,
-};
+use anyview_core::{Adjust, Axis, DocPoint, DocUnit, PixelLen, PixelRect, PixelSize, QuarterTurn};
 
 const SHOWN: PixelSize = PixelSize {
     width: PixelLen(400),
@@ -437,7 +435,7 @@ const fn rectangle(left: u32, top: u32, width: u32, height: u32) -> PixelRect {
 
 const ONLY_TURNED: Adjust = Adjust {
     crop: None,
-    reflection: Reflection::Kept,
+    mirrored: false,
     turn: QuarterTurn::Quarter,
     size: None,
 };
@@ -475,7 +473,7 @@ fn edits_fold_into_one_adjustment_that_can_be_taken_back_and_done_again() {
             "a new edit after one taken back forgets it",
             &[Turn(QuarterTurn::Quarter), Undo, Flip(Axis::Horizontal)],
             Adjust {
-                reflection: Reflection::Mirrored,
+                mirrored: true,
                 ..Adjust::NONE
             },
             true,

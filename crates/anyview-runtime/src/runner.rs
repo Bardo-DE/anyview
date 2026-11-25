@@ -2,7 +2,7 @@
 
 use super::mailbox::Outbox;
 use super::pool::{Lane, Scratch, Spawner};
-use anyview_core::work::{Backend, Stop, StopState, Ticket, Ticketed};
+use anyview_core::work::{Backend, Stop, Ticket, Ticketed};
 use std::any::Any;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
@@ -140,9 +140,8 @@ where
     B: Backend,
     B::Worker: 'static,
 {
-    match stop.stopped_at(Instant::now()) {
-        StopState::Stopped => return JobOutcome::Skipped,
-        StopState::Running => {}
+    if stop.stopped_at(Instant::now()) {
+        return JobOutcome::Skipped;
     }
     let ran = catch_unwind(AssertUnwindSafe(|| {
         B::run(doc, scratch.worker::<B>(make_worker), job, stop)

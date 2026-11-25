@@ -7,8 +7,8 @@ use anyview_core::work::{Backend, Stop, Ticket, Ticketed};
 use anyview_core::{MediaLength, MediaTime};
 use anyview_media::{ExportProgress, ExportReport, ExportRequest, MediaError, ask_of};
 use anyview_media_host::ExportTool;
-use anyview_platform::PlatformError;
 use anyview_plugin_protocol::{ExportRequest as PluginRequest, MicroRange};
+use anyview_system::SystemError;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -165,8 +165,8 @@ impl Backend for PluginExport {
 
 /// A plugin's failure as the crate that plans exports reports it: a stopped export is stopped,
 /// anything else carries the plugin's own words.
-fn failure(error: PlatformError) -> MediaError {
-    if matches!(error, PlatformError::PluginCancelled { .. }) {
+fn failure(error: SystemError) -> MediaError {
+    if matches!(error, SystemError::PluginCancelled { .. }) {
         MediaError::Stopped
     } else {
         MediaError::Export(error.to_string())

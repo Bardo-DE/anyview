@@ -8,9 +8,9 @@ use anyview_ui::{
     MediaLine, MediaNotice, MediaOffer, MediaPlayback, MediaStart, MediaStarted, OpenError,
     PlayerCommand, SlotPixels,
 };
-use ds_harness::Viewport;
 use std::path::Path;
 use std::sync::Arc;
+use ui_harness::Viewport;
 
 /// A player that starts and says nothing: enough for a pane to show the stage of a playing file.
 #[derive(Debug)]
@@ -87,10 +87,10 @@ mod real_mpv {
         MediaHost, MediaLine, MediaNotice, MediaPlayback, MediaStart, MediaStarted, OpenError,
         Pace, PlayerCommand, PlayerEvent, SlotPixels,
     };
-    use ds_blitz::TextureHandle;
-    use ds_harness::Viewport;
     use std::sync::{Arc, Mutex, PoisonError};
     use std::time::{Duration, Instant};
+    use ui_blitz::TextureHandle;
+    use ui_harness::Viewport;
 
     /// How long a step may take on a machine with a software GPU.
     const STEP: Duration = Duration::from_secs(30);

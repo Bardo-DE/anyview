@@ -12,10 +12,10 @@ use crate::{
 use anyview_core::{Facts, FindOptions, LineIndex, Resume};
 use anyview_text::EditStamp;
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds_core::selection::RowSelection;
 use std::fmt::Debug;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_core::selection::RowSelection;
 
 /// A loaded document of any family: shared, immutable, handed from the worker that opened it to
 /// the window. Equality is identity, so a prop holding one re-renders only when the document does.

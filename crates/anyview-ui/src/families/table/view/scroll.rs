@@ -1,17 +1,17 @@
 //! Bringing the current hit of a find into view across the held rows and the scrolling ones.
 
 use super::content::{CURRENT_HELD_HIT, CURRENT_HIT, HELD, LOOKS, ROOM, TABLE_ID};
-use ds::components::lists::virtual_table::columns_id;
-use ds::host::document::DocumentHost;
-use ds::host::found::Found;
-use ds::host::measure::client_rect;
-use ds::host::reveal::{ScrollSpan, nearest_scroll};
-use ds::style::busy::wait_out_busy;
-use ds_blitz::{ElementId, ScrollAnimate, ScrollAxis, ScrollCmd, ScrollHandle};
 use std::rc::Rc;
+use ui_blitz::{ElementId, ScrollAnimate, ScrollAxis, ScrollCmd, ScrollHandle};
+use ui_components::components::lists::virtual_table::columns_id;
+use ui_components::host::document::DocumentHost;
+use ui_components::host::found::Found;
+use ui_components::host::measure::client_rect;
+use ui_components::host::reveal::{ScrollSpan, nearest_scroll};
+use ui_components::style::busy::wait_out_busy;
 
 /// Scroll the table sideways the least that shows the cell of the current hit, clear of the
-/// columns that are held in place. Quire's scroller moves the rows up and down; the columns wider
+/// columns that are held in place. The toolkit's scroller moves the rows up and down; the columns wider
 /// than the room are the table's own box, which is moved by a command. A hit in a held column
 /// needs no scroll. Call it from a task.
 pub(super) async fn show_across(host: Rc<dyn DocumentHost>, scroll: ScrollHandle) {

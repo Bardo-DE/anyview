@@ -16,24 +16,29 @@ use crate::seam::{NoticeWaker, Workforce};
 use crate::window::{Factory, WINDOW};
 use anyview_core::FilePath;
 use anyview_media::AudioDriver;
-use anyview_platform::portable::{FreedesktopThumbnails, NoStacking};
-use anyview_platform::{Env, Instance, PluginRunner, Rejected, Request, discover};
-use anyview_store::{STORE_FOLDER, Versions};
-use ds_blitz::{
-    AppConfig, AppHandle, AppId, Decorations, LastWindowClosed, TokioSpawner, launch_idle,
-};
-use ds_settings::{AppName, ConfigRoot, SystemPrefsSource};
+use anyview_platform::portable::FreedesktopThumbnails;
+use anyview_platform::{Instance, Request};
+use anyview_store::STORE_FOLDER;
+use anyview_store_writer::Versions;
+use anyview_system::SystemEnv;
+use anyview_system::portable::NoStacking;
+use anyview_system::{PluginRunner, Rejected, discover};
 use futures_channel::mpsc::unbounded;
+use settings_store_fs::{ConfigRoot, Store as SettingsStore};
+use settings_types::AppName;
 use std::ffi::{OsStr, OsString};
 use std::num::NonZeroUsize;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::runtime::{Builder, Runtime};
+use ui_blitz::{AppConfig, AppHandle, AppId, Decorations, LastWindowClosed, launch_idle};
+use ui_host_hooks::TokioSpawner;
+use ui_settings::SystemSettingsSource;
 
 /// How long the viewer stays running with no window after the last one closes (`viewer.warm_for`'s
 /// default), so the next open finds the device, the fonts and the instance warm. A constant until
-/// quire's settings have the key (FINDINGS).
+/// the desktop's settings have the key (FINDINGS).
 pub const WARM_FOR: Duration = Duration::from_secs(10 * 60);
 
 /// How long a launch with no file waits for the request the bus may be about to deliver before it
@@ -41,10 +46,10 @@ pub const WARM_FOR: Duration = Duration::from_secs(10 * 60);
 const WELCOME_AFTER: Duration = Duration::from_millis(400);
 
 /// The desktop application id the windows carry.
-const APP_ID: &str = "org.quire.Anyview";
+const APP_ID: &str = "org.bardo.Anyview";
 
 /// Run the viewer as `args` (the command line without the program name) in `cwd`, in `env`.
-pub fn run(args: &[OsString], cwd: &FilePath, env: Env) -> ExitCode {
+pub fn run(args: &[OsString], cwd: &FilePath, env: SystemEnv) -> ExitCode {
     match parse(args, cwd) {
         Ok(Invocation::Help) => {
             println!("{USAGE}");
@@ -58,7 +63,7 @@ pub fn run(args: &[OsString], cwd: &FilePath, env: Env) -> ExitCode {
             crash::install(
                 crash::crash_dir(&env.dirs.state),
                 env!("CARGO_PKG_VERSION"),
-                || anyview_store::system_clock()().0,
+                || anyview_store_writer::system_clock()(),
             );
             launch_viewer(request, env)
         }
@@ -71,7 +76,7 @@ fn usage_error(error: &CliError) -> ExitCode {
     ExitCode::from(2)
 }
 
-fn launch_viewer(request: Request, env: Env) -> ExitCode {
+fn launch_viewer(request: Request, env: SystemEnv) -> ExitCode {
     let runtime = match platform_runtime() {
         Ok(runtime) => runtime,
         Err(error) => {
@@ -113,15 +118,15 @@ fn launch_viewer(request: Request, env: Env) -> ExitCode {
 
 /// The single-instance claim of this build: the session bus (with bus activation) on the Linux
 /// desktop, the per-user socket everywhere else.
-#[cfg(all(feature = "quire-desktop", target_os = "linux"))]
-fn instance_of(env: &Env) -> impl Instance {
-    anyview_platform::linux::DbusInstance::new(env.clone())
+#[cfg(all(feature = "desktop", target_os = "linux"))]
+fn instance_of(env: &SystemEnv) -> impl Instance {
+    anyview_platform::linux::DbusInstance::new(env.env.clone())
 }
 
 /// The single-instance claim of this build: the per-user socket.
-#[cfg(not(all(feature = "quire-desktop", target_os = "linux")))]
-fn instance_of(_env: &Env) -> impl Instance {
-    anyview_platform::portable::LatchkeyInstance::new()
+#[cfg(not(all(feature = "desktop", target_os = "linux")))]
+fn instance_of(_env: &SystemEnv) -> impl Instance {
+    anyview_platform::portable::SingleInstance::new()
 }
 
 /// The tokio runtime the platform's async calls run on: one worker, owned here.
@@ -135,7 +140,7 @@ fn platform_runtime() -> std::io::Result<Runtime> {
 
 fn show(
     runtime: Runtime,
-    env: Env,
+    env: SystemEnv,
     inbox: futures_channel::mpsc::UnboundedReceiver<Arrival>,
     doorway: Option<Doorway>,
 ) -> ExitCode {
@@ -196,7 +201,7 @@ fn show(
     let sweeping = scratch.clone();
     runtime.spawn_blocking(move || {
         for prefix in ["trim", "frame"] {
-            anyview_store::sweep_scratch(&sweeping, prefix);
+            anyview_store_writer::sweep_scratch(&sweeping, prefix);
         }
     });
     let media = Media {
@@ -206,7 +211,7 @@ fn show(
     };
     let store = Store::new(
         &env.dirs.data.join(STORE_FOLDER),
-        anyview_store::system_clock(),
+        anyview_store_writer::system_clock(),
     );
     let hosting = Arc::new(PlatformDesktop::platform(
         runtime.handle().clone(),
@@ -229,14 +234,14 @@ fn show(
         .map(Arc::new);
     let config_root = ConfigRoot::Scratch(env.dirs.config.clone());
     let styling = Styling::new(
-        ds_settings::Store::new(config_root.clone(), AppName("anyview")),
-        ds_extensions::Search::new(&env.dirs.data, &env.dirs.data_dirs),
-        env.dirs.state.join("quire"),
+        SettingsStore::new(config_root.clone(), AppName::foreign("anyview")),
+        ui_extensions::Search::new(&env.dirs.data, &env.dirs.data_dirs),
+        env.dirs.state.join("bardo"),
     );
     let appearances = runtime.block_on(Appearances::follow(
-        ds_settings::Store::new(config_root, AppName::QUIRE),
+        SettingsStore::new(config_root, AppName::BARDO),
         styling,
-        SystemPrefsSource::Portal,
+        SystemSettingsSource::Portal,
         Arc::new(TokioSpawner::on(runtime.handle().clone())),
     ));
     let factory = Factory::new(
@@ -329,18 +334,22 @@ fn report_rejected(rejected: &[Rejected]) {
 }
 
 /// The tools the plugins run and what installs them, from the file the viewer ships
-/// (`<data dir>/quire/helpers/anyview.toml`, the person's own data directory first). Without the
+/// (`<data dir>/bardo/helpers/anyview.toml`, the person's own data directory first). Without the
 /// file nothing is offered and a missing tool stays a row that names it.
-fn helper_host(env: &Env, registry: &PluginRegistry, installable: bool) -> Option<Arc<HelperHost>> {
+fn helper_host(
+    env: &SystemEnv,
+    registry: &PluginRegistry,
+    installable: bool,
+) -> Option<Arc<HelperHost>> {
     let dirs: Vec<std::path::PathBuf> = std::iter::once(env.dirs.data.clone())
         .chain(env.dirs.data_dirs.iter().cloned())
         .collect();
-    match ds_helpers::Catalog::load("anyview", &dirs) {
+    match ui_helpers::Catalog::load("anyview", &dirs) {
         Ok(catalog) => Some(Arc::new(
             HelperHost::new(
                 catalog,
-                ds_helpers::Environment::system(),
-                ds_helpers::PackageKit::system(),
+                ui_helpers::Environment::system(),
+                ui_helpers::PackageKit::system(),
                 registry.clone(),
             )
             .installing_where(installable),
@@ -352,13 +361,13 @@ fn helper_host(env: &Env, registry: &PluginRegistry, installable: bool) -> Optio
     }
 }
 
-/// Whether the system can install a package for a missing tool: quire's `Helpers` capability, which
+/// Whether the system can install a package for a missing tool: the toolkit's `Helpers` capability, which
 /// asks the system bus whether PackageKit answers. Asked once, as the program starts. Without
-/// `quire-desktop` the probe has no bus to ask and says no, so no Install... is offered.
+/// `desktop` the probe has no bus to ask and says no, so no Install... is offered.
 fn can_install(runtime: &Runtime) -> bool {
     runtime
-        .block_on(ds_desktop::Desktop::probe())
-        .here(ds_desktop::Capability::Helpers)
+        .block_on(ui_desktop::Desktop::probe())
+        .here(ui_desktop::Capability::Helpers)
 }
 
 /// Follow the tools: the windows are told when one appears, and the folders programs are found in

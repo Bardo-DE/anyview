@@ -1,6 +1,6 @@
 //! The stage registry: the one exhaustive match over `FormatKind` for the full tier. Adding a kind
 //! is a compile error here until it names the view that shows it, and every kind without its own
-//! view is mapped to [`PeekOnlyStageView`], never left out. `anyview_core::stage_support` says the same
+//! view is mapped to [`PeekOnlyStageView`], never left out. `anyview_core::has_stage` says the same
 //! thing in `anyview-core`'s own table; a test holds the two equal.
 
 use super::media::MediaStageView;
@@ -16,7 +16,7 @@ use crate::{LoadFlow, StageFamily, Ticket};
 use anyview_core::work::Stop;
 use anyview_core::{Facts, FormatKind, Sniffed, Source};
 use anyview_fs::OnDisk;
-use anyview_store::general_facts as general_of;
+use anyview_store_writer::general_facts as general_of;
 
 /// Something done with the view that shows a kind, without naming it.
 pub trait FamilyVisitor {

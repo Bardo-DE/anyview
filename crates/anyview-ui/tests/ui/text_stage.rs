@@ -3,11 +3,11 @@
 
 use crate::support;
 
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use support::{VIEW, Wiring, shot, window, wired};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 fn middle() -> Point {
     Point {

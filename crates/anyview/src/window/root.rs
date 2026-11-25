@@ -11,28 +11,29 @@ use crate::host::{
     WindowWatch, route, subject_of, tell, tell_declined, tell_problem,
 };
 use anyview_core::{FilePath, Resume};
-use anyview_platform::{Stacking, StackingOutcome};
+use anyview_system::{Stacking, StackingOutcome};
 use anyview_ui::{
     Edge, HelperSource, HostRequest, Launch, Notice, Presentation, ResumeSource, SaveEnd, Seams,
     ViewerApp,
 };
 use dioxus::prelude::*;
-use ds::prelude::WindowHost;
-use ds_blitz::{
-    AppEnded, AppHandle, Decorations, Extent, ScreenArea, WindowHandle, WindowSize, WindowSizer,
-    WindowSpec, clipboard, use_window_handle, use_window_sizer,
-};
 use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use futures_util::StreamExt;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_blitz::{
+    AppHandle, Decorations, Extent, ScreenArea, WindowHandle, WindowSize, WindowSizer, WindowSpec,
+    use_window_handle, use_window_sizer,
+};
+use ui_components::prelude::WindowHost;
+use ui_host_hooks::{AppEndedError, clipboard};
 
 /// The small window of a recording: 480 by 270, a sixteenth by nine picture.
 const MINI: WindowSize = WindowSize::new(480, 270);
 
 /// The root of a window given its [`Seed`] as a context
-/// (`ds_blitz::AppConfig::with_context`, or a harness's).
+/// (`ui_blitz::AppConfig::with_context`, or a harness's).
 pub fn seeded_root() -> Element {
     let seed = use_hook(consume_context::<Seed>);
     rsx! { Window { seed } }
@@ -45,7 +46,7 @@ fn window_root(seed: Seed) -> Element {
 
 /// Open a window on `seed`'s file, from any thread: the way a request that arrives on the
 /// program's runtime reaches the event loop. It fails once the app has ended.
-pub fn open_in_window(app: &AppHandle, seed: Seed) -> Result<(), AppEnded> {
+pub fn open_in_window(app: &AppHandle, seed: Seed) -> Result<(), AppEndedError> {
     let spec = spec_for(&seed, app.screen_area());
     app.open_window_with(spec, window_root, seed)
 }
@@ -180,7 +181,7 @@ fn Window(seed: Seed) -> Element {
     use_context_provider(|| looks);
     let window = use_hook(try_consume_context::<WindowHost>);
     let closer = Closer::of_this_window(window.clone());
-    let app = ds_blitz::use_app_handle();
+    let app = ui_blitz::use_app_handle();
     let sizer = use_window_sizer();
     let fit = use_hook(|| fit_of(seed.presentation, sizer, seed.factory.window_screen));
     let shown = use_hook(|| Rc::new(RefCell::new(Shown::default())));
@@ -300,7 +301,7 @@ fn Window(seed: Seed) -> Element {
     rsx! { ViewerApp {} }
 }
 
-/// The window's resize after load, through quire's sizer. The small window is never resized.
+/// The window's resize after load, through the toolkit's sizer. The small window is never resized.
 fn fit_of(
     presentation: Presentation,
     sizer: Option<WindowSizer>,

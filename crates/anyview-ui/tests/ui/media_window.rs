@@ -7,21 +7,21 @@
 use crate::support;
 
 use anyview_core::{
-    ChapterIndex, Edit, Fact, FactLabel, FactValue, MediaChapter, MediaExport, MediaExportKind,
-    MediaLength, MediaTags, MediaTime, MediaTrack, Percent, Resume, Speed, StreamKind, TimeRange,
-    TrackChoice, TrackId, TrackPlay, VideoPresence, Volume,
+    Edit, Fact, FactLabel, FactValue, MediaChapter, MediaExport, MediaExportKind, MediaLength,
+    MediaTags, MediaTime, MediaTrack, Percent, Resume, Speed, StreamKind, TimeRange, TrackChoice,
+    VideoPresence, Volume,
 };
 use anyview_ui::{
     EditRequest, ExportDraft, HostRequest, MediaError, MediaNotice, MediaOffer, Pace,
     PlayerCommand, PlayerEvent, Presentation, StepDirection, TrackKind,
 };
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use std::sync::Arc;
 use support::{
     Answer, FakeLine, FakePlayer, Memory, Requests, Wiring, folder, settle, shot, wired,
 };
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const FILES: &[(&str, &str, &str)] = &[
     ("anyview-media", "clip.mkv", "1-clip.mkv"),
@@ -88,14 +88,14 @@ fn readouts(harness: &Harness) -> String {
     harness.text_of(".ds-capsule").unwrap_or_default()
 }
 
-fn track(kind: StreamKind, id: u32, title: &str, play: TrackPlay) -> MediaTrack {
+fn track(kind: StreamKind, id: u32, title: &str, playing: bool) -> MediaTrack {
     MediaTrack {
-        id: TrackId(id),
+        id,
         kind,
         title: Some(title.to_owned()),
         language: None,
         codec: None,
-        play,
+        playing,
     }
 }
 
@@ -264,7 +264,7 @@ fn a_place_left_is_put_back_and_the_place_the_person_is_at_is_kept() {
     let place = Resume::Media {
         at: MediaTime::from_secs(25),
         volume: Volume::clamped(Percent(80)),
-        audio: TrackChoice::Track(TrackId(2)),
+        audio: TrackChoice::Track(2),
         subtitles: TrackChoice::Off,
     };
     let Opened {
@@ -285,7 +285,7 @@ fn a_place_left_is_put_back_and_the_place_the_person_is_at_is_kept() {
             PlayerCommand::SetVolume(Volume::clamped(Percent(80))),
             PlayerCommand::SelectTrack {
                 kind: TrackKind::Audio,
-                choice: TrackChoice::Track(TrackId(2)),
+                choice: TrackChoice::Track(2),
             },
             PlayerCommand::SelectTrack {
                 kind: TrackKind::Subtitles,
@@ -300,9 +300,9 @@ fn a_place_left_is_put_back_and_the_place_the_person_is_at_is_kept() {
         MediaNotice::Player(PlayerEvent::Loaded { length: LENGTH }),
         MediaNotice::Player(PlayerEvent::VolumeChanged(Volume::clamped(Percent(80)))),
         MediaNotice::Tracks(vec![
-            track(StreamKind::Audio, 1, "Main", TrackPlay::Idle),
-            track(StreamKind::Audio, 2, "Commentary", TrackPlay::Playing),
-            track(StreamKind::Subtitles, 1, "English", TrackPlay::Idle),
+            track(StreamKind::Audio, 1, "Main", false),
+            track(StreamKind::Audio, 2, "Commentary", true),
+            track(StreamKind::Subtitles, 1, "English", false),
         ]),
         MediaNotice::Position(MediaTime::from_secs(25)),
     ]);
@@ -314,7 +314,7 @@ fn a_place_left_is_put_back_and_the_place_the_person_is_at_is_kept() {
         Some(Resume::Media {
             at: MediaTime::from_secs(42),
             volume: Volume::clamped(Percent(80)),
-            audio: TrackChoice::Track(TrackId(2)),
+            audio: TrackChoice::Track(2),
             subtitles: TrackChoice::Off,
         }),
         "the position, the volume and the tracks"
@@ -491,9 +491,9 @@ fn the_panel_lists_the_tracks_and_the_chapters_and_each_row_tells_the_player() {
     playing(&line, 30);
     line.say(&[
         MediaNotice::Tracks(vec![
-            track(StreamKind::Audio, 1, "Main", TrackPlay::Playing),
-            track(StreamKind::Audio, 2, "Commentary", TrackPlay::Idle),
-            track(StreamKind::Subtitles, 1, "English", TrackPlay::Idle),
+            track(StreamKind::Audio, 1, "Main", true),
+            track(StreamKind::Audio, 2, "Commentary", false),
+            track(StreamKind::Subtitles, 1, "English", false),
         ]),
         MediaNotice::Chapters(vec![
             MediaChapter {
@@ -538,7 +538,7 @@ fn the_panel_lists_the_tracks_and_the_chapters_and_each_row_tells_the_player() {
             command,
             PlayerCommand::SelectTrack {
                 kind: TrackKind::Audio,
-                choice: TrackChoice::Track(TrackId(2)),
+                choice: TrackChoice::Track(2),
             }
         )),
         "the second audio row picks that track: {:?}",
@@ -563,10 +563,7 @@ fn the_panel_lists_the_tracks_and_the_chapters_and_each_row_tells_the_player() {
             .unwrap(),
     ));
     settle(&mut harness);
-    assert!(
-        line.sent()
-            .contains(&PlayerCommand::GoToChapter(ChapterIndex(1)))
-    );
+    assert!(line.sent().contains(&PlayerCommand::GoToChapter(1)));
 }
 
 #[test]
@@ -855,7 +852,7 @@ fn a_cover_or_a_video_is_the_players_picture_and_a_file_with_none_is_a_card() {
 #[test]
 fn an_audio_file_with_a_cover_shows_it_and_a_window_of_its_own_size() {
     let (_dir, paths) = folder(FILES);
-    let cover = ds::components::content::image_source::ImageSource::png(b"cover");
+    let cover = ui_components::components::content::image_source::ImageSource::png(b"cover");
     let player = FakePlayer::answering(Answer::Plays).covered(cover.clone());
     let (mut harness, _, _) = wired(
         &paths,
@@ -1069,7 +1066,7 @@ fn a_recording_no_plugin_plays_opens_as_its_facts_and_names_the_package_that_wou
 
 #[test]
 fn a_recording_no_plugin_plays_shows_the_frame_a_decoder_made_above_its_facts() {
-    let frame = ds::components::content::image_source::ImageSource::png(b"frame");
+    let frame = ui_components::components::content::image_source::ImageSource::png(b"frame");
     let Opened { harness, .. } =
         open_player(FakePlayer::answering(Answer::Missing).covered(frame), None);
     assert_eq!(
@@ -1257,7 +1254,7 @@ fn a_capsule_in_a_wide_window_shows_all_it_has_room_for() {
 }
 
 #[test]
-fn the_capsule_thins_out_at_quires_thresholds_as_the_window_narrows() {
+fn the_capsule_thins_out_at_the_toolkits_thresholds_as_the_window_narrows() {
     // Buttons (back, play, forward, then slower, faster, export), the level, and the readouts.
     /// A width, the buttons and the level the capsule shows there, and the readouts it shows and drops.
     type Case = (

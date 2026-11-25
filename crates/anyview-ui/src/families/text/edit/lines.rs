@@ -11,19 +11,19 @@ use crate::families::text::view::{hits_on, piece_class};
 use crate::{Changes, HitIndex, Wrap};
 use anyview_core::LineIndex;
 use anyview_text::{Revision, Session, TokenClass, TokenLine, TokenSpan};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::edit::caret::use_caret_rect;
-use ds::edit::handle::EditHandle;
-use ds::edit::pointer::EditFocus;
-use ds::edit::selection::use_selection_rects;
-use ds::focus::soon::focus_soon;
-use ds::host::position::{TextPosition, TextRange};
-use ds::prelude::{EditSurface, Point, Px, Rect, Size, use_keys};
-use ds::root::common::Common;
-use ds::root::pass_through::ExtraClass;
-use ds_core::word::Word;
 use std::cell::RefCell;
 use std::rc::Rc;
+use ui_components::edit::caret::use_caret_rect;
+use ui_components::edit::handle::EditHandle;
+use ui_components::edit::pointer::EditFocus;
+use ui_components::edit::selection::use_selection_rects;
+use ui_components::focus::soon::focus_soon;
+use ui_components::host::position::{TextPosition, TextRange};
+use ui_components::prelude::{EditSurface, Point, Px, Rect, Size, use_keys};
+use ui_components::root::common::Common;
+use ui_components::root::pass_through::ExtraClass;
 
 /// The most text before the room that is highlighted along with it: a file past this is shown
 /// plain while it is edited, rather than parsed again after every key.

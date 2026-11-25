@@ -5,10 +5,12 @@ use anyview_core::{
     RasterTarget, Resize, Resume, TextExport, TextExportKind, TextFlavour,
 };
 use anyview_export::DocumentExport;
-use anyview_platform::ShareTarget;
-use anyview_platform::portable::{NoPicker, NoPrinter, NoSettings, NoShare};
-use anyview_platform::testing::FakeReveal;
 use anyview_store::{HistoryRead, read_history};
+use anyview_system::ShareTarget;
+use anyview_system::testing::FakeReveal;
+use anyview_system::{
+    portable::NoPicker, portable::NoPrinter, portable::NoSettings, portable::NoShare,
+};
 use anyview_ui::{DesktopService, PlatformAbilities};
 use std::sync::Arc;
 
@@ -270,14 +272,14 @@ async fn the_file_dialog_answers_what_was_chosen_and_nothing_when_it_was_closed(
     let chosen = vec![path("/tmp/somewhere/a.png"), path("/tmp/somewhere/b.png")];
     let (desktop, _) = desktop_choosing(
         dir.path(),
-        anyview_platform::PickOutcome::Chosen(chosen.clone()),
+        anyview_system::PickOutcome::Chosen(chosen.clone()),
     );
     assert_eq!(
         desktop.carry_out(Task::PickFile).await.unwrap(),
         Outcome::Picked(chosen)
     );
 
-    let (desktop, _) = desktop_choosing(dir.path(), anyview_platform::PickOutcome::NoDialog);
+    let (desktop, _) = desktop_choosing(dir.path(), anyview_system::PickOutcome::NoDialog);
     assert!(matches!(
         desktop.carry_out(Task::PickFile).await.unwrap(),
         Outcome::Nothing(_)
@@ -289,7 +291,7 @@ async fn turn_on_opens_settings_at_the_extension() {
     let dir = tempfile::tempdir().unwrap();
     let (desktop, fakes) = desktop(dir.path());
     let outcome = desktop
-        .carry_out(Task::TurnOn("org.quire.anyview.Heif".to_owned()))
+        .carry_out(Task::TurnOn("org.bardo.anyview.Heif".to_owned()))
         .await
         .unwrap();
     assert_eq!(outcome, Outcome::Done);
@@ -299,7 +301,7 @@ async fn turn_on_opens_settings_at_the_extension() {
         .iter()
         .map(ToString::to_string)
         .collect();
-    assert_eq!(opened, ["extension:org.quire.anyview.Heif"]);
+    assert_eq!(opened, ["extension:org.bardo.anyview.Heif"]);
 }
 
 #[tokio::test]
@@ -323,11 +325,11 @@ async fn rename_never_replaces_a_dangling_symlink_and_its_versions_follow() {
     let image = probed(dir.path(), "a.png", PNG);
     let file = image.source.path().clone();
     std::os::unix::fs::symlink(dir.path().join("nowhere"), dir.path().join("link.png")).unwrap();
-    let versions = anyview_store::Versions::under_state(&dir.path().join("state"));
+    let versions = anyview_store_writer::Versions::under_state(&dir.path().join("state"));
     versions
         .back_up(
-            anyview_store::Pending::new(file.as_path(), b"edited".to_vec()),
-            anyview_store::SavedAt(7),
+            anyview_store_writer::Pending::new(file.as_path(), b"edited".to_vec()),
+            anyview_store_writer::SavedAt(7),
         )
         .unwrap()
         .write_in_place()

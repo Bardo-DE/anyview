@@ -3,8 +3,8 @@
 //! so it knows nothing of what the changes are.
 
 use dioxus::prelude::*;
-use ds::components::overlays::alert_model::{AlertButton, AlertRole};
-use ds::prelude::Alert;
+use ui_components::components::overlays::alert_model::{AlertButton, AlertRole};
+use ui_components::prelude::Alert;
 
 /// "Do you want to save the changes made to “name”?": Save is the default (Return), Cancel
 /// answers Escape, and Don't Save is never the default, so a reflexive Return loses nothing.

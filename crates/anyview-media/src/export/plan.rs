@@ -1,7 +1,7 @@
 //! A person's choice of media export as the jobs that carry it out. Pure: the planner reads no
 //! file, so every choice has a row in the tests.
 
-use anyview_core::{ExportJob, FilePath, MediaExport, StreamPick, Subtitles, TimeRange};
+use anyview_core::{ExportJob, FilePath, MediaExport, StreamPick, TimeRange};
 
 /// The jobs `choice` makes of the recording `source`. A frame is the player's to take (the binary
 /// carries `MpvScreenshot` out through it); a trim and an audio export are the FFmpeg plugin's.
@@ -16,7 +16,7 @@ pub fn plan_export(source: &FilePath, choice: MediaExport) -> Vec<ExportJob> {
     match choice {
         MediaExport::CurrentFrame(target) => vec![ExportJob::MpvScreenshot {
             target,
-            subtitles: Subtitles::Omit,
+            subtitles: false,
         }],
         MediaExport::Trim(range) => vec![transcode(
             range,
@@ -58,7 +58,7 @@ mod tests {
                 MediaExport::CurrentFrame(RasterTarget::Png),
                 ExportJob::MpvScreenshot {
                     target: RasterTarget::Png,
-                    subtitles: Subtitles::Omit,
+                    subtitles: false,
                 },
             ),
             (

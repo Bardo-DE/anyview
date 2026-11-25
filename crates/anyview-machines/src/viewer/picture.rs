@@ -17,8 +17,8 @@ use crate::sheet::{
 use crate::stage::{RasterIn, Stage, StageIn};
 use crate::trim::MediaTrim;
 use anyview_core::{DocPoint, Edit, RasterExport, RasterTarget, Zoom};
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::ShortcutKey;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::ShortcutKey;
 
 /// An input of the picture edits. When the file has been read again after a save, where the
 /// person was going when they chose to save first is where they go now.

@@ -52,9 +52,9 @@ fn host() -> anyview_media::MpvHost {
 
 /// The window's device, as far as a player is concerned.
 fn open_device() -> (wgpu::Device, wgpu::Queue, String) {
-    // One opening at a time in this process (the desktop's lock, quire's harness's too): the Vulkan
+    // One opening at a time in this process (the desktop's lock, the toolkit's harness's too): the Vulkan
     // loader crashes on two at once.
-    let _one_at_a_time = blitz_kit::adapter::opening();
+    let _one_at_a_time = blitz_embed::adapter::opening();
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
     for fallback in [false, true] {
@@ -63,6 +63,7 @@ fn open_device() -> (wgpu::Device, wgpu::Queue, String) {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 compatible_surface: None,
                 force_fallback_adapter: fallback,
+                apply_limit_buckets: false,
             }))
         else {
             continue;
@@ -339,7 +340,12 @@ impl Readback {
             .poll(wgpu::PollType::wait_indefinitely())
             .expect("poll device");
         mapped.recv().expect("map callback").expect("map");
-        let pixels = self.buffer.slice(..).get_mapped_range().to_vec();
+        let pixels = self
+            .buffer
+            .slice(..)
+            .get_mapped_range()
+            .expect("mapped range")
+            .to_vec();
         self.buffer.unmap();
         pixels
     }

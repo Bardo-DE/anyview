@@ -21,7 +21,7 @@
 .viewer[*|data-hosting=pane] .viewer-scrolls{ top:0; }
 /* The window is a split view: the sidebar's pane, then the stage. The titlebar lies over both. */
 .viewer-split{ flex:1 1 auto; min-width:0; }
-/* The sidebar: quire's `Sidebar` in a pane of the split view. Its first rows are the views, its
+/* The sidebar: the toolkit's `Sidebar` in a pane of the split view. Its first rows are the views, its
    second section the chosen view's content. The titlebar lies over the pane, so the sidebar's header is
    a gap as tall as the bar, and the content under the rows fills the sidebar's width. */
 .viewer-panel{ display:flex; flex-direction:column; box-sizing:border-box; height:100%; background:var(--surface-2); }

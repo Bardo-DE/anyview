@@ -1,7 +1,7 @@
 use super::*;
-use anyview_core::{FilePath, NonEmpty, ResultsId, Resume, Sequence, SequenceOrigin};
-use anyview_platform::testing::{FakeInstance, FakeRole};
+use anyview_core::{FilePath, NonEmpty, Resume, Sequence, SequenceOrigin};
 use anyview_platform::{Handoff, Request};
+use anyview_platform::{testing::FakeInstance, testing::FakeRole};
 use futures_channel::mpsc::unbounded;
 use futures_util::StreamExt;
 use std::time::Duration;
@@ -15,7 +15,7 @@ fn a_request_is_what_is_wanted_of_each_file() {
     let results = Sequence::starting_at(
         NonEmpty::from_vec(vec![path("/a/1.pdf"), path("/a/2.pdf")]).unwrap(),
         &path("/a/2.pdf"),
-        SequenceOrigin::Results(ResultsId(5)),
+        SequenceOrigin::Results(5),
     )
     .unwrap();
     let handed = Handoff {
@@ -74,7 +74,7 @@ async fn the_first_launch_is_the_viewer_and_the_second_forwards_its_request_and_
     );
 }
 
-#[cfg(all(feature = "quire-desktop", target_os = "linux"))]
+#[cfg(all(feature = "desktop", target_os = "linux"))]
 #[tokio::test]
 async fn with_no_bus_the_launch_runs_alone_rather_than_dropping_its_request() {
     let scratch = tempfile::tempdir().unwrap();
@@ -89,15 +89,15 @@ async fn with_no_bus_the_launch_runs_alone_rather_than_dropping_its_request() {
 
 #[tokio::test]
 async fn over_the_per_user_socket_the_second_launch_forwards_and_the_first_receives() {
-    use anyview_platform::portable::LatchkeyInstance;
+    use anyview_platform::portable::SingleInstance;
     let scratch = tempfile::tempdir().unwrap();
     let request = Request::Open(vec![path("/a/1.png")]);
 
-    let first = LatchkeyInstance::under(scratch.path().to_owned());
+    let first = SingleInstance::under(scratch.path().to_owned());
     let Role::Primary(mut primary) = claim_role(&first, &Request::Open(vec![])).await else {
         panic!("the first launch is the viewer");
     };
-    let second = LatchkeyInstance::under(scratch.path().to_owned());
+    let second = SingleInstance::under(scratch.path().to_owned());
     let role = claim_role(&second, &request).await;
     assert!(matches!(role, Role::Forwarded), "{role:?}");
     let arrived = primary.next_within(Duration::from_secs(10));
@@ -168,7 +168,7 @@ async fn a_handoff_forwarded_to_the_viewer_opens_the_results_it_names_not_the_fo
     let results = Sequence::starting_at(
         NonEmpty::from_vec(vec![files[2].clone(), files[0].clone()]).unwrap(),
         &files[0],
-        SequenceOrigin::Results(ResultsId(9)),
+        SequenceOrigin::Results(9),
     )
     .unwrap();
     let instance = FakeInstance::new(FakeRole::FirstLaunch);

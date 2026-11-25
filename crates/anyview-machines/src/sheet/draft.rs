@@ -12,7 +12,7 @@ use anyview_core::{
     ExportChoice, MediaExport, MediaExportKind, PdfExport, PdfExportKind, RasterExport,
     RasterExportKind, TextExport, TextExportKind,
 };
-use ds_core::word::Word;
+use base_words::Word;
 
 /// An export being chosen, of whichever format the file is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

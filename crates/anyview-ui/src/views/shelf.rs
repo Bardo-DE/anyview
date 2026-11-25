@@ -15,11 +15,11 @@ use crate::{
 use anyview_core::{FilePath, Resume};
 use anyview_machines::seam::WrapChoices;
 use dioxus::prelude::*;
-use ds::host::measure::use_rect;
-use ds::machine::MachineRef;
-use ds::motion::detail::level::{Level, use_level};
-use ds::motion::detail::operation::Operation;
-use ds::prelude::{Scale, Shown};
+use ui_components::host::measure::use_rect;
+use ui_components::machine::MachineRef;
+use ui_components::motion::detail::level::{Level, use_level};
+use ui_components::motion::detail::operation::Operation;
+use ui_components::prelude::Scale;
 
 /// The window's held results.
 #[derive(Clone, Copy)]
@@ -54,7 +54,7 @@ pub(super) struct Shelf {
     /// What the spinner shows while loading.
     pub operation: Signal<Operation>,
     /// Whether the chrome is faded in.
-    pub chrome: Signal<Shown>,
+    pub chrome: Signal<bool>,
     /// The window's motion level: what the desktop asks for, read when a step needs it.
     pub level: Level,
     /// The load of a different file whose landing sizes the window; a reload is not one.
@@ -100,7 +100,7 @@ pub(super) struct EditShelf {
     /// The text, once read.
     pub session: Signal<Option<anyview_text::Session>>,
     /// The handle on the edit surface.
-    pub handle: ds::edit::handle::EditHandle,
+    pub handle: ui_components::edit::handle::EditHandle,
     /// Where a save stands.
     pub settle: Signal<Settle>,
     /// The text the host is writing: its stamp, so the save marks that text and no later one.
@@ -130,14 +130,14 @@ impl Shelf {
             wanted: use_signal(|| None),
             folder: use_signal(|| None),
             operation: use_signal(|| Operation::Idle),
-            chrome: use_signal(|| Shown::Hidden),
+            chrome: use_signal(|| false),
             level: use_level(),
             sizing: use_signal(|| None),
             left_at: use_signal(|| Resume::Nothing),
             wraps: use_signal(WrapChoices::default),
             edit: EditShelf {
                 session: use_signal(|| None),
-                handle: ds::edit::handle::use_edit_handle(),
+                handle: ui_components::edit::handle::use_edit_handle(),
                 settle: use_signal(|| Settle::Idle),
                 writing: use_signal(|| None),
                 doc: use_signal(|| Doc::Current),
@@ -254,7 +254,9 @@ impl Dispatch {
 }
 
 /// The room the content has, measured, in the window's scale.
-pub(super) fn use_area(scale: Scale) -> (Memo<Option<Area>>, ds::host::measure::RectProbe) {
+pub(super) fn use_area(
+    scale: Scale,
+) -> (Memo<Option<Area>>, ui_components::host::measure::RectProbe) {
     let measured = use_rect();
     let area = use_memo(move || {
         measured.rect().map(|rect| Area {

@@ -9,12 +9,12 @@ use crate::support;
 use anyview_core::{PageIndex, Permille, Resume, Zoom};
 use anyview_ui::{HostRequest, NaturalSize, SizeBasis};
 use dioxus::prelude::Modifiers;
-use ds::host::gesture::{Gesture, GesturePhase, Magnification, ScrollSource};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::path::PathBuf;
 use std::time::Duration;
 use support::{Memory, Requests, VIEW, Wiring, shot, window, wired};
+use ui_components::host::gesture::{Gesture, GesturePhase, Magnification, ScrollSource};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 /// The fixture written to a scratch folder: three pages, a find target on two of them, links.
 fn fixture() -> (tempfile::TempDir, Vec<PathBuf>) {
@@ -217,7 +217,7 @@ fn a_pinch_and_the_wheel_under_control_zoom_and_the_wheel_alone_scrolls() {
             y: Px(40.0),
         },
         at,
-        held: Modifiers::SUPER,
+        held: Modifiers::META,
     }));
     settle(&mut harness);
     assert_ne!(pinched, capsule(&harness), "the wheel under Command zooms");
@@ -360,11 +360,15 @@ fn the_markup_of_a_pdf_with_the_find_palette_open_lints_clean() {
     let (_dir, mut harness, _) = opened();
     harness.send(Input::chord(&[ShortcutKey::Super], ShortcutKey::Char('f')));
     settle(&mut harness);
-    let css = format!("{}\n{}", ds::stylesheet(), anyview_ui::stylesheet());
-    let config = ds_lint::LintConfig::new(&ds::kits());
-    // quire's `TextureLayer` styles itself inline and its class has no rule (FINDINGS, open item
-    // for quire), so the lint flags quire's own component and that one selector is let through.
-    let offences: Vec<_> = ds_lint::markup(&harness.html(), &css, &config)
+    let css = format!(
+        "{}\n{}",
+        ui_components::stylesheet(),
+        anyview_ui::stylesheet()
+    );
+    let config = ui_lint::LintConfig::new(&ui_components::kits());
+    // the toolkit's `TextureLayer` styles itself inline and its class has no rule (FINDINGS, open item
+    // for the toolkit), so the lint flags the toolkit's own component and that one selector is let through.
+    let offences: Vec<_> = ui_lint::markup(&harness.html(), &css, &config)
         .into_iter()
         .filter(|offence| offence.selector != "object.ds-texture-layer")
         .collect();
@@ -430,7 +434,7 @@ fn a_pdf_capsule_fits_a_window_at_its_least_width() {
         0,
         Appearance::default(),
         Wiring {
-            viewport: Some(ds_harness::Viewport {
+            viewport: Some(ui_harness::Viewport {
                 width: 480,
                 height: 320,
                 scale_percent: 100,

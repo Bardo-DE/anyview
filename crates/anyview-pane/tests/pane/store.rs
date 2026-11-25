@@ -3,12 +3,13 @@
 
 use crate::support::{Host, VIEWED_AT, hosted_over, text_file};
 use anyview_core::Resume;
-use anyview_store::{HistoryCap, StoreWriter, read_history};
+use anyview_store::read_history;
+use anyview_store_writer::{HistoryCap, StoreWriter};
 use anyview_ui::REMEMBER_EVERY;
-use ds::prelude::ShortcutKey;
-use ds_harness::{Input, Viewport};
 use std::path::PathBuf;
 use std::time::Duration;
+use ui_components::prelude::ShortcutKey;
+use ui_harness::{Input, Viewport};
 
 fn in_a_corner() -> Viewport {
     Viewport {

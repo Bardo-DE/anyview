@@ -1,8 +1,8 @@
 use super::super::*;
 use crate::stage::zoom::{Viewport, ZoomDir};
 use anyview_core::{DocPoint, DocUnit, Permille, QuarterTurn, Resume, Zoom};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 const fn pt(x: i32, y: i32) -> DocPoint {
     DocPoint {

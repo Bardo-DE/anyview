@@ -77,15 +77,12 @@ fn decoded(target: &RasterOpen, bytes: &[u8]) -> Result<RasterDoc, OpenError> {
         Ok(Decoded::HeldStill { picture, frames }) => {
             let held = upload(&target.texture, &picture)?;
             let mut doc = holding(
-                doc_of(target, bytes, picture.size(), frames.0, None, Runs::Forever),
+                doc_of(target, bytes, picture.size(), frames, None, Runs::Forever),
                 held,
             );
             doc.facts = doc.facts.with(
                 FactLabel::Frames,
-                FactValue::text(format!(
-                    "{} (too large to play; showing the first)",
-                    frames.0
-                )),
+                FactValue::text(format!("{} (too large to play; showing the first)", frames)),
             );
             Ok(doc)
         }

@@ -12,12 +12,12 @@ use anyview_core::{
 use anyview_ui::{
     EditRequest, ExportDraft, HostRequest, Rewind, TypedText, VersionKey, VersionRow,
 };
-use ds::prelude::{Appearance, ShortcutKey};
-use ds::prelude::{Point, Px};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use std::sync::Arc;
 use support::{Requests, Versions, Wiring, folder, is, rgb, settle, window, wired};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_components::prelude::{Point, Px};
+use ui_harness::{Harness, Input, Viewport};
 
 const RED: [u8; 3] = [255, 0, 0];
 const GREEN: [u8; 3] = [0, 255, 0];

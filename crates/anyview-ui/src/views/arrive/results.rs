@@ -14,8 +14,8 @@ use crate::{
 };
 use anyview_core::{FilePath, Helper};
 use dioxus::prelude::*;
-use ds::stack::toast_hub::ToastAction;
 use std::sync::Arc;
+use ui_components::stack::toast_hub::ToastAction;
 
 /// Feed the result `done` to the window's machines.
 pub(in crate::views) fn arrived(done: Done, c: &Carry) {

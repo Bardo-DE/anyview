@@ -1,6 +1,6 @@
 use super::*;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 /// A trail state written so a table can hold it: the versions are small numbers.
 #[derive(Debug, Clone, Copy)]

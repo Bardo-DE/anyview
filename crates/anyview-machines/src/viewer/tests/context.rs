@@ -13,9 +13,9 @@ use crate::panel::{Panel, PanelTab};
 use crate::sheet::Sheet;
 use crate::viewer::{Viewer, ViewerIn, ViewerOut, ViewerParams};
 use anyview_core::{Adjust, FileAction, QuarterTurn};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const HERE: Spot = Spot { x: 40, y: 50 };
 const ROTATE: ContextPick = ContextPick::Run(Command::File(FileAction::RotateLeft));

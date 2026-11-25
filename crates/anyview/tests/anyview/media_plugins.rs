@@ -14,7 +14,7 @@ use anyview_core::{
     StreamPick, TimeRange,
 };
 use anyview_media::{AudioDriver, ExportProgress, ExportRequest};
-use anyview_platform::testing::FakeMediaSession;
+use anyview_system::testing::FakeMediaSession;
 use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};

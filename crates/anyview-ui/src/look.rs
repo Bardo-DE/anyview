@@ -2,12 +2,12 @@
 //! while the window is open. The window never reads a settings file itself; the program does, and
 //! hands every window the same feed.
 
-use ds::prelude::{Appearance, SystemPrefs};
-use ds::style::kit::{CustomStyles, Styles};
-use ds_blitz::StylesGuard;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Waker};
+use ui_components::prelude::{Appearance, SystemSettings};
+use ui_components::style::kit::Styles;
+use ui_host_hooks::StylesGuard;
 
 /// The desktop's look: theme, accent and motion, and the system's scheme and contrast. The
 /// material's values and the typeface are stylesheet tokens, set by a look's sheet.
@@ -16,13 +16,13 @@ pub struct Look {
     /// Theme, accent, motion.
     pub appearance: Appearance,
     /// The system's scheme, contrast and reduced-motion answers.
-    pub system: SystemPrefs,
-    /// The chosen look's sheet and the person's two (`~/.config/quire/style.css`,
+    pub system: SystemSettings,
+    /// The chosen look's sheet and the person's two (`~/.config/bardo/style.css`,
     /// `~/.config/anyview/style.css`), as the host read them. Blank by default.
     pub styles: Styles,
     /// Whether `styles` are drawn: the host's answer from `appearance.custom_styles` and the crash
     /// guard.
-    pub custom_styles: CustomStyles,
+    pub custom_styles: bool,
     /// The crash guard of `styles`, when the host keeps one.
     pub rescue: Option<StylesRescue>,
 }

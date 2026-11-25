@@ -1,7 +1,7 @@
 //! Where the player's picture goes: the window's texture handle, which any thread may update.
 
 use anyview_media::{FrameSink, TextureView};
-use ds_blitz::TextureHandle;
+use ui_blitz::TextureHandle;
 
 /// Shows the player's texture through a window's [`TextureHandle`] and asks its windows to
 /// repaint when a frame is drawn. The media thread calls this, so it only hands the news on.

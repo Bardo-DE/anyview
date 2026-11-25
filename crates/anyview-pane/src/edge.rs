@@ -3,7 +3,7 @@
 use crate::store::PaneStore;
 #[cfg(feature = "player")]
 use anyview_media_host::PlayerHost;
-use anyview_store::Clock;
+use anyview_store_writer::Clock;
 use anyview_ui::{PlatformAbilities, Seams, Workers};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -72,7 +72,7 @@ impl PaneEdge {
             workers,
             seams: Arc::new(seams),
             store: None,
-            clock: anyview_store::system_clock(),
+            clock: anyview_store_writer::system_clock(),
         }
     }
 

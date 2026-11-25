@@ -1,7 +1,7 @@
 //! A font's specimen on the stage, laid out as Font Book does: the family name large, the pangram,
 //! the alphabet and digits, and a short line at a ramp of sizes. Every line is the face's own
 //! outlines as an inline SVG filled with the window's ink (`currentColor`), so it follows light and
-//! dark, and no font has to be loaded to draw it. The `data-ds-svg` marker is quire's word for a
+//! dark, and no font has to be loaded to draw it. The `data-ds-svg` marker is the toolkit's word for a
 //! component that draws its own vector, which its markup lint then allows.
 
 use anyview_font::{EM, Specimen, SpecimenLine};

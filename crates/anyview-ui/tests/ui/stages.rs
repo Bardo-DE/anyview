@@ -6,12 +6,12 @@ use crate::support;
 
 use anyview_core::FileAction;
 use anyview_ui::HostRequest;
-use ds::host::gesture::{Gesture, GesturePhase, Magnification};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey, Theme};
-use ds_harness::{Harness, Input};
 use image::RgbaImage;
 use std::time::Duration;
 use support::{VIEW, folder, shot, window};
+use ui_components::host::gesture::{Gesture, GesturePhase, Magnification};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey, Theme};
+use ui_harness::{Harness, Input};
 
 fn centre() -> Point {
     Point {

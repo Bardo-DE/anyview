@@ -12,7 +12,7 @@ use crate::{
 };
 use anyview_core::FindOptions;
 use dioxus::prelude::*;
-use ds_core::selection::RowSelection;
+use ui_core::selection::RowSelection;
 
 /// What a stage asks of the window: where the person is, and its search.
 pub(super) fn staged(c: &Carry, out: &StageOut) {
@@ -82,7 +82,7 @@ fn copy_rows(c: &Carry, rows: &RowSelection) {
     let sorted = c.shelf.sorted.peek().clone();
     let order = sorted.as_ref().map(|held| held.0.as_ref());
     if let Some(text) = doc.view().copy_text(&stage, rows, order)
-        && let Err(error) = ds_blitz::clipboard::write_text(&text)
+        && let Err(error) = ui_host_hooks::clipboard::write_text(&text)
     {
         log::warn!("the rows could not be copied: {error}");
         c.toasts

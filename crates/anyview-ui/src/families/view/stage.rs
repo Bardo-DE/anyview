@@ -12,9 +12,9 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FindOptions, LineIndex, Resume, Sniffed, Source};
 use anyview_text::EditStamp;
 use dioxus::prelude::*;
-use ds_core::selection::RowSelection;
 use std::fmt::Debug;
 use std::sync::Arc;
+use ui_core::selection::RowSelection;
 
 /// One family of formats in the viewer's full tier.
 pub trait StageView: 'static {
@@ -85,7 +85,7 @@ pub trait StageView: 'static {
     fn slots(
         doc: &Self::Doc,
         cx: &StageCx,
-    ) -> Vec<ds::components::chrome::capsule::priority::RankedSlot<Command>>;
+    ) -> Vec<ui_components::components::chrome::capsule::priority::RankedSlot<Command>>;
     /// The panel's body for `tab`, when this family has something for it beyond the facts.
     fn panel(doc: &Arc<Self::Doc>, tab: PanelTab, cx: &StageCx) -> Option<Element>;
     /// The controls on the titlebar's trailing side, for a family with a mode to choose (a

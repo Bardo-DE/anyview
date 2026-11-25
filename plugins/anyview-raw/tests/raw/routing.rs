@@ -22,7 +22,7 @@ fn raw_is_served_by_the_plugin_when_it_is_installed() {
     for capability in [Capability::Decode, Capability::Thumbnail] {
         match plugins.route(capability, &subject(&raw)) {
             Route::Served(plugin) => {
-                assert_eq!(plugin.manifest.id.as_str(), "org.quire.anyview.Raw")
+                assert_eq!(plugin.manifest.id.as_str(), "org.bardo.anyview.Raw")
             }
             Route::Off(_) | Route::Missing(_) | Route::Unserved => {
                 panic!("{capability:?} is not served")

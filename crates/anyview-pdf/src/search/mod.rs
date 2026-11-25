@@ -14,8 +14,8 @@ use crate::error::PdfError;
 use crate::geometry::displayed;
 use crate::halt::Halt;
 use crate::render::{End, PdfWorker};
+use anyview_core::FindOptions;
 use anyview_core::work::Stop;
-use anyview_core::{CaseMatch, FindOptions, WordMatch};
 use anyview_core::{PageIndex, PageRect};
 use pdfrum::{CharIndex, FindOptions as PageFind, Rect, Rotation, TextIndex, TextPage};
 use std::ops::Range;
@@ -48,8 +48,8 @@ impl SearchQuery {
 
     fn page_find(&self) -> PageFind {
         PageFind {
-            match_case: matches!(self.options.case, CaseMatch::Exact),
-            match_whole_word: matches!(self.options.words, WordMatch::Whole),
+            match_case: self.options.match_case,
+            match_whole_word: self.options.whole_words,
             consecutive: false,
         }
     }

@@ -3,8 +3,8 @@
 //! a default chord and registered once per window, so a person's own change to one wins.
 
 use anyview_core::{FileAction, file_action_of, own_keys, shortcut};
-use chordkit::{Action, AppAction, AppId, DefaultChord, Registration, StandardAction};
-use ds_core::vocab::Shortcut;
+use keymap::{Action, AppAction, AppId, DefaultChord, Registration, StandardAction};
+use ui_core::vocab::Shortcut;
 
 /// The viewer's name as the owner of its actions.
 const APP: &str = "anyview";
@@ -118,7 +118,6 @@ impl Act {
                 .find(|(_, id, _)| *id == app.id())
                 .map(|(act, _, _)| *act)
                 .or_else(|| file_action_of(action).map(Act::File)),
-            _ => None,
         }
     }
 
@@ -207,7 +206,7 @@ pub fn rows() -> Vec<(AppAction, DefaultChord)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chordkit::{Desktop, Keymap, Platform};
+    use keymap::{Desktop, Keymap, Platform};
 
     #[test]
     fn every_declared_action_reads_and_is_the_act_it_was_declared_for() {

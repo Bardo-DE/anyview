@@ -7,9 +7,9 @@ use anyview_ui::{
     MediaHost, MediaLine, MediaNotice, MediaOffer, MediaPlayback, MediaStart, MediaStarted,
     MediaWake, Need, OpenError, PlayerCommand, SlotPixels,
 };
-use ds_blitz::{PixelFormat, Pixels};
-use ds_core::word::Word;
+use base_words::Word;
 use std::sync::{Arc, Mutex, Weak};
+use ui_blitz::{PixelFormat, Pixels};
 
 /// One started player.
 #[derive(Debug)]
@@ -74,7 +74,7 @@ pub struct FakePlayer {
     answer: Mutex<Answer>,
     tags: Mutex<MediaTags>,
     offer: Mutex<Option<MediaOffer>>,
-    cover: Mutex<Option<ds::components::content::image_source::ImageSource>>,
+    cover: Mutex<Option<ui_components::components::content::image_source::ImageSource>>,
 }
 
 impl FakePlayer {
@@ -98,7 +98,7 @@ impl FakePlayer {
     /// The cover the next player says its file carries.
     pub fn covered(
         self: &Arc<Self>,
-        cover: ds::components::content::image_source::ImageSource,
+        cover: ui_components::components::content::image_source::ImageSource,
     ) -> Arc<FakePlayer> {
         *self.cover.lock().unwrap() = Some(cover);
         Arc::clone(self)

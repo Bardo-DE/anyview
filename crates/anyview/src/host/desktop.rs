@@ -14,25 +14,30 @@ use super::trash::Trash;
 use anyview_core::{
     Edit, FileName, FilePath, PanelKept, Resume, Source, claimed_mimes, opened_globs,
 };
-#[cfg(all(feature = "quire-desktop", target_os = "linux"))]
-use anyview_platform::linux::{
-    FileManagerReveal, MailShare, PortalPicker, PortalPrinter, SettingsApp,
+use anyview_store_writer::Versions;
+use anyview_system::SystemEnv;
+use anyview_system::portable::SystemOpen;
+use anyview_system::{
+    ExtensionId, FileKinds, JobTitle, OpenLink, OpenSettings, PickOutcome, Picker, PrintOutcome,
+    Printer, Reveal, SettingsTarget, Share,
 };
-use anyview_platform::portable::SystemOpen;
-#[cfg(not(all(feature = "quire-desktop", target_os = "linux")))]
-use anyview_platform::portable::{NoPicker, NoPrinter, NoSettings, NoShare, SystemReveal};
-use anyview_platform::{
-    Env, ExtensionId, FileKinds, JobTitle, OpenLink, OpenSettings, PickOutcome, Picker,
-    PrintOutcome, Printer, Reveal, SettingsTarget, Share,
+#[cfg(all(feature = "desktop", target_os = "linux"))]
+use anyview_system::{
+    linux::FileManagerReveal, linux::MailShare, linux::PortalPicker, linux::PortalPrinter,
+    linux::SettingsApp,
 };
-use anyview_store::Versions;
+#[cfg(not(all(feature = "desktop", target_os = "linux")))]
+use anyview_system::{
+    portable::NoPicker, portable::NoPrinter, portable::NoSettings, portable::NoShare,
+    portable::SystemReveal,
+};
 use anyview_ui::{DesktopService, EditRequest, HelperEnd, PlatformAbilities, VersionRow};
-use ds::prelude::Word;
 use std::fmt::Display;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
+use ui_components::prelude::Word;
 
 use super::trash::SystemTrash;
 
@@ -78,16 +83,16 @@ pub trait Hosting: Send + Sync + 'static {
     fn flush(&self);
 }
 
-/// The desktop this build runs on: the Linux desktop's services (`quire-desktop`), each over D-Bus or
+/// The desktop this build runs on: the Linux desktop's services (`desktop`), each over D-Bus or
 /// the freedesktop files.
-#[cfg(all(feature = "quire-desktop", target_os = "linux"))]
+#[cfg(all(feature = "desktop", target_os = "linux"))]
 pub type PlatformDesktop =
     Desktop<FileManagerReveal, MailShare, PortalPrinter, SystemTrash, PortalPicker, SystemOpen>;
 
 /// The desktop this build runs on: the portable one. Links and Show in Folder go through the
 /// platform's opener and the trash is the system's; sharing, printing and the file
 /// chooser are absent, and each answers "not available".
-#[cfg(not(all(feature = "quire-desktop", target_os = "linux")))]
+#[cfg(not(all(feature = "desktop", target_os = "linux")))]
 pub type PlatformDesktop =
     Desktop<SystemReveal, NoShare, NoPrinter, SystemTrash, NoPicker, SystemOpen>;
 
@@ -193,17 +198,17 @@ impl<R, S, P, T, F, L> Desktop<R, S, P, T, F, L> {
     }
 }
 
-#[cfg(all(feature = "quire-desktop", target_os = "linux"))]
+#[cfg(all(feature = "desktop", target_os = "linux"))]
 impl PlatformDesktop {
     /// The Settings this platform opens a place in: the desktop's, over `env`'s session bus.
     #[must_use]
-    pub fn settings(env: &Env) -> Arc<dyn OpenSettings> {
+    pub fn settings(env: &SystemEnv) -> Arc<dyn OpenSettings> {
         Arc::new(SettingsApp::new(env.clone()))
     }
 
     /// The Linux desktop of `env`, its store under `store`.
     #[must_use]
-    pub fn platform(runtime: Handle, env: &Env, services: Services) -> PlatformDesktop {
+    pub fn platform(runtime: Handle, env: &SystemEnv, services: Services) -> PlatformDesktop {
         Desktop::new(
             runtime,
             FileManagerReveal::new(env.clone()),
@@ -217,17 +222,17 @@ impl PlatformDesktop {
     }
 }
 
-#[cfg(not(all(feature = "quire-desktop", target_os = "linux")))]
+#[cfg(not(all(feature = "desktop", target_os = "linux")))]
 impl PlatformDesktop {
     /// The Settings this platform opens a place in: none, so Turn On… is never offered.
     #[must_use]
-    pub fn settings(_env: &Env) -> Arc<dyn OpenSettings> {
+    pub fn settings(_env: &SystemEnv) -> Arc<dyn OpenSettings> {
         Arc::new(NoSettings)
     }
 
     /// The portable desktop of `env`, its store under `store`.
     #[must_use]
-    pub fn platform(runtime: Handle, env: &Env, services: Services) -> PlatformDesktop {
+    pub fn platform(runtime: Handle, env: &SystemEnv, services: Services) -> PlatformDesktop {
         Desktop::new(
             runtime,
             SystemReveal::new(env.clone()),
@@ -570,7 +575,7 @@ fn rename(versions: &Versions, file: &FilePath, to: &FileName) -> Outcome {
     }
     // A symlink is renamed alone: its target, and so its versions, stay where they are.
     let real = std::fs::canonicalize(file.as_path()).ok();
-    match anyview_store::rename_noreplace(file.as_path(), &target) {
+    match anyview_store_writer::rename_noreplace(file.as_path(), &target) {
         Ok(()) => {
             follow(versions, real.as_deref(), &target);
             match FilePath::new(&target) {
@@ -578,7 +583,7 @@ fn rename(versions: &Versions, file: &FilePath, to: &FileName) -> Outcome {
                 Err(error) => Outcome::Failed(format!("cannot name the renamed file: {error}")),
             }
         }
-        Err(error) if anyview_store::is_taken(&error) => Outcome::Taken,
+        Err(error) if anyview_store_writer::is_taken(&error) => Outcome::Taken,
         Err(error) => Outcome::Failed(format!("cannot rename the file: {error}")),
     }
 }
@@ -608,13 +613,14 @@ fn duplicate(file: &FilePath) -> Outcome {
         .map(|extension| extension.to_string_lossy().into_owned())
         .unwrap_or_default();
     for _ in 0..DUPLICATE_TRIES {
-        let Some(copy) = anyview_store::free_beside(file.as_path(), " copy", &extension) else {
+        let Some(copy) = anyview_store_writer::free_beside(file.as_path(), " copy", &extension)
+        else {
             return Outcome::Failed("cannot find a free name for the copy".to_owned());
         };
-        match anyview_store::copy_new(file.as_path(), &copy) {
+        match anyview_store_writer::copy_new(file.as_path(), &copy) {
             Ok(()) => return FilePath::new(&copy).map_or(Outcome::Done, Outcome::Wrote),
             // Someone took the name a moment ago: ask for the next one.
-            Err(error) if anyview_store::is_taken(&error) => {}
+            Err(error) if anyview_store_writer::is_taken(&error) => {}
             Err(error) => return Outcome::Failed(format!("cannot copy the file: {error}")),
         }
     }

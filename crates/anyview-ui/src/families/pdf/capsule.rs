@@ -5,11 +5,11 @@ use super::live::page_view;
 use super::scene::{Frame, fits, scale_of};
 use crate::families::view::StageCx;
 use crate::{Command, StageCommand};
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::prelude::Icon;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::prelude::Icon;
 
-/// How soon each control goes when the capsule is too wide for the stage (quire's capsule).
+/// How soon each control goes when the capsule is too wide for the stage (the toolkit's capsule).
 const RANK_FIND: u8 = 3;
 const RANK_FIT: u8 = 2;
 const RANK_ZOOM: u8 = 1;

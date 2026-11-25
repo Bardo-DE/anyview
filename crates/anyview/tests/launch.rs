@@ -25,12 +25,12 @@ mod support;
 #[path = "../../../dev/skip.rs"]
 mod skip;
 
-use ds::prelude::ShortcutKey;
-use ds_harness::Input;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 use support::{Rig, Wired, fixture, open, open_wired, until};
+use ui_components::prelude::ShortcutKey;
+use ui_harness::Input;
 
 /// The most the cold open may take, in milliseconds. A ratchet: lower it when a run beats it, and
 /// never raise it (FINDINGS, "The launch budget"). The target is 150; the window's own start-up
@@ -59,7 +59,7 @@ fn folder() -> (tempfile::TempDir, PathBuf, PathBuf) {
 }
 
 /// The picture is in the document: the stage made its texture layer.
-fn picture_is_up(harness: &mut ds_harness::Harness) -> bool {
+fn picture_is_up(harness: &mut ui_harness::Harness) -> bool {
     harness.count(".viewer-raster-picture") > 0
 }
 
@@ -97,7 +97,7 @@ fn cold_first_content_of_a_jpeg_is_within_the_budget() {
 #[ignore = "a release build on a quiet machine; see the module documentation"]
 fn a_window_with_nothing_in_it_is_the_floor_of_the_cold_figure() {
     use dioxus::prelude::*;
-    use ds_harness::{Backend, Clock, Harness, HarnessConfig};
+    use ui_harness::{Backend, Clock, Harness, HarnessConfig};
     fn nothing() -> Element {
         rsx! {}
     }

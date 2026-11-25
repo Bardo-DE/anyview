@@ -4,7 +4,7 @@
 use super::super::job::{Done, Job, Replaces, WorkLane};
 use super::super::seams::{FileLocks, ResumeSource, VersionSource};
 use crate::Ticket;
-use anyview_core::work::{Stop, StopState};
+use anyview_core::work::Stop;
 use futures_channel::mpsc::UnboundedSender;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
@@ -102,7 +102,7 @@ impl Work {
             versions,
             stop,
         } = self;
-        if stop.stopped() == StopState::Stopped {
+        if stop.stopped() {
             return;
         }
         let failure = job.crashed();
@@ -112,7 +112,7 @@ impl Work {
         }));
         // A search that was replaced while it read has only some of the hits, and a window of
         // lines that was replaced has been scrolled past: nobody waits on either.
-        if replaceable && stop.stopped() == StopState::Stopped {
+        if replaceable && stop.stopped() {
             return;
         }
         let done = ran.unwrap_or_else(|payload| {
@@ -129,7 +129,7 @@ impl Work {
     /// it: a pool that queues work can drop it unstarted.
     #[must_use]
     pub fn replaced(&self) -> bool {
-        self.stop.stopped() == StopState::Stopped
+        self.stop.stopped()
     }
 
     /// What the work does.

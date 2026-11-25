@@ -14,7 +14,7 @@ use crate::{
 };
 use anyview_core::{Adjust, FindOptions, FormatKind};
 use anyview_machines::seam::{WrapChoices, entries};
-use ds::prelude::MotionLevel;
+use ui_components::prelude::MotionLevel;
 
 /// What the window's settings and its player say right now.
 #[derive(Debug, Clone, Copy)]

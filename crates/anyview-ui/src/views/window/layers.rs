@@ -10,10 +10,8 @@ use crate::{
     Chords, Command, ContextEntry, ContextIn, ContextMenu, HitLine, Palette as PaletteState,
     PaletteIn, Presentation, TypedText, Viewer, ViewerIn, Zone,
 };
-use chordkit::Context;
 use dioxus::prelude::*;
-use ds::components::chrome::titlebar_parts::DocumentState;
-use ds::prelude::*;
+use keymap::Context;
 
 /// The titlebar, over the panel's pane and the stage alike. The small borderless window and a pane
 /// have none: the picture is what is dragged. The pointer over the bar is the capsule's zone. The
@@ -22,9 +20,9 @@ pub(super) fn titlebar_view(
     presentation: Presentation,
     title: String,
     room: BarRoom,
-    shown: Shown,
+    shown: bool,
     sides: (Option<Element>, Option<Element>),
-    document: DocumentState,
+    edited: bool,
     mut zone: Signal<Zone>,
 ) -> Element {
     let (leading, trailing) = sides;
@@ -37,7 +35,7 @@ pub(super) fn titlebar_view(
                 shown,
                 leading,
                 trailing,
-                document,
+                edited,
                 onpointerenter: move |()| zone.set(Zone::Capsule),
                 onpointerleave: move |()| zone.set(Zone::Content),
             }
@@ -52,7 +50,7 @@ pub(super) fn palette_view(
     rows: Vec<Command>,
     hits: Vec<HitLine>,
     found: u32,
-    keys: (ds::prelude::Keys, Chords),
+    keys: (ui_components::prelude::Keys, Chords),
     dispatch: Dispatch,
 ) -> Element {
     let (keymap, chords) = keys;

@@ -1,17 +1,16 @@
-//! The sheets above the viewer's own in the cascade (quire customization design section 7): the
+//! The sheets above the viewer's own in the cascade (the customization design, section 7): the
 //! chosen look Extension's, the person's desktop-wide `style.css` and their `style.css` for this
 //! program, and the crash guard that turns them off for a start that follows two starts which
 //! never got going. One value per program, read by the host; every window gets the result in its
 //! [`Look`](anyview_ui::Look).
 
-use ds::style::kit::{CustomStyles, LookStyle, StyleHomes, Styles, UserStyle};
-use ds_blitz::StylesGuard;
-use ds_blitz::styles_guard::Load;
-use ds_extensions::look::{LookSheet, stylesheet_for};
-use ds_extensions::{Capability, ExtensionsFile, Search};
-use ds_settings::Store;
-use ds_settings::schema::Provided;
+use settings_store_fs::Store;
+use settings_types::schema::Provided;
 use std::path::PathBuf;
+use ui_components::style::kit::{LookStyle, StyleHomes, Styles, UserStyle};
+use ui_extensions::look::{LookSheet, stylesheet_for};
+use ui_extensions::{Capability, ExtensionsFile, Search};
+use ui_host_hooks::StylesGuard;
 
 /// The name the crash guard keeps this program's record under.
 const PROGRAM: &str = "anyview";
@@ -28,7 +27,7 @@ pub struct Styling {
 
 impl Styling {
     /// The program's styling: its settings `app` (holding `style.css`), the `search` that finds
-    /// look Extensions, and the `state` directory of the crash guard (`$XDG_STATE_HOME/quire`).
+    /// look Extensions, and the `state` directory of the crash guard (`$XDG_STATE_HOME/bardo`).
     #[must_use]
     pub fn new(app: Store, search: Search, state: PathBuf) -> Styling {
         Styling { app, search, state }
@@ -47,8 +46,8 @@ struct Looked {
 pub(super) struct Drawn {
     /// The three sheets and the folders they may read files from.
     pub(super) styles: Styles,
-    /// Whether they are drawn: `Off` when the person turned them off or the guard did.
-    pub(super) custom: CustomStyles,
+    /// Whether they are drawn: false when the person turned them off or the guard did.
+    pub(super) custom: bool,
     /// The guard, when there are sheets and the person has not turned them off.
     pub(super) guard: Option<StylesGuard>,
 }
@@ -59,7 +58,7 @@ pub(super) struct Sheets {
     styling: Styling,
     /// The desktop's settings, where `style.css` and `extensions.toml` are.
     desktop_store: Store,
-    /// `~/.config/quire/style.css`, kept current by the host's watch.
+    /// `~/.config/bardo/style.css`, kept current by the host's watch.
     pub(super) desktop: UserStyle,
     /// `~/.config/anyview/style.css`, kept current by the host's watch.
     pub(super) app: UserStyle,
@@ -82,7 +81,7 @@ impl Sheets {
 
     /// What to draw for the look `choice` and the switch `custom`. The look's sheet is read again
     /// only when `choice` is not the one it was last read for.
-    pub(super) fn draw(&mut self, choice: &Provided, custom: CustomStyles) -> Drawn {
+    pub(super) fn draw(&mut self, choice: &Provided, custom: bool) -> Drawn {
         self.keep_look(choice);
         let styles = self.styles();
         let (custom, guard) = self.guarded(&styles, custom);
@@ -142,27 +141,19 @@ impl Sheets {
 
     /// The crash guard's answer for `styles`: there is none to ask when the person turned the
     /// styles off or there are none, and the first start of these sheets begins a record.
-    fn guarded(
-        &mut self,
-        styles: &Styles,
-        custom: CustomStyles,
-    ) -> (CustomStyles, Option<StylesGuard>) {
-        if custom == CustomStyles::Off {
-            return (CustomStyles::Off, None);
+    fn guarded(&mut self, styles: &Styles, custom: bool) -> (bool, Option<StylesGuard>) {
+        if !custom {
+            return (false, None);
         }
         if styles.is_blank() {
             self.guard = None;
-            return (CustomStyles::Use, None);
+            return (true, None);
         }
         let guard = match self.guard.take() {
             Some(guard) => guard.changed(styles),
             None => StylesGuard::begin(&self.styling.state, PROGRAM, styles),
         };
         self.guard = Some(guard.clone());
-        let custom = match guard.load() {
-            Load::WithStyles => CustomStyles::Use,
-            Load::Without => CustomStyles::Off,
-        };
-        (custom, Some(guard))
+        (guard.load(), Some(guard))
     }
 }

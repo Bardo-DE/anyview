@@ -7,7 +7,7 @@ use super::view::title;
 use crate::families::places::CellHit;
 use crate::families::{FoundHits, HitLine, Snippet, SortedOrder, clip};
 use crate::{HitIndex, RowNo, SheetNo, Stage, StageIn, TableIn, TypedText};
-use anyview_core::work::{Stop, StopState};
+use anyview_core::work::Stop;
 use anyview_core::{FindOptions, LineIndex};
 use anyview_text::{MAX_HITS, Needle, RowIndex};
 
@@ -45,11 +45,11 @@ pub(crate) fn search_sheet(
     ) else {
         return FoundHits::default();
     };
-    let total = one.table.row_count().0;
+    let total = one.table.row_count();
     let mut hits: Vec<CellHit> = Vec::new();
     let mut snippets: Vec<Snippet> = Vec::new();
     let mut first = 0_u32;
-    while first < total && hits.len() < MAX_HITS && stop.stopped() == StopState::Running {
+    while first < total && hits.len() < MAX_HITS && !stop.stopped() {
         let end = first.saturating_add(BATCH).min(total);
         let rows = one
             .table

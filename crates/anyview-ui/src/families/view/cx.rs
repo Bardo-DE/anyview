@@ -8,8 +8,8 @@ use crate::io::{HostRequest, Job};
 use crate::{Command, Stage, StageIn, Ticket};
 use anyview_core::LineIndex;
 use dioxus::prelude::*;
-use ds::prelude::{Point, Size};
 use std::fmt::Debug;
+use ui_components::prelude::{Point, Size};
 
 /// Thousandths of zoom a logical pixel of a wheel turn under Control makes.
 pub(crate) const WHEEL_ZOOM: f32 = 5.0;
@@ -78,7 +78,7 @@ pub struct StageCx {
     /// the title bar's edited dot all see the one text.
     pub text_edit: Signal<Option<anyview_text::Session>>,
     /// The handle on the edit surface, so the window can give it the keyboard back.
-    pub text_editor: ds::edit::handle::EditHandle,
+    pub text_editor: ui_components::edit::handle::EditHandle,
 }
 /// One place a find found, as the palette lists it under "In This File": the words around the match
 /// with the match marked, and where it is.

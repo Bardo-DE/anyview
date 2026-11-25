@@ -74,6 +74,6 @@ fn cheap_picture(
         }
         _ => return Ok(None),
     };
-    let frames = peeked.frames.0;
+    let frames = peeked.frames;
     Ok(Some((peeked.picture, peeked.source_size, frames, facts)))
 }

@@ -5,8 +5,9 @@
 #![allow(dead_code)]
 
 use anyview_core::FilePath;
-use anyview_platform::{Env, discover};
+use anyview_platform::Env;
 use anyview_plugin::{Installed, Plugins};
+use anyview_system::discover;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
@@ -16,7 +17,7 @@ pub const PLUGIN: &str = env!("CARGO_BIN_EXE_anyview-heif");
 
 /// The manifest template the installer fills in.
 const TEMPLATE: &str =
-    include_str!("../../../../../dist/extensions/org.quire.anyview.Heif.toml.in");
+    include_str!("../../../../../dist/extensions/org.bardo.anyview.Heif.toml.in");
 
 pub fn file(path: &Path) -> FilePath {
     FilePath::new(path).unwrap()
@@ -40,7 +41,7 @@ impl Scratch {
         found
             .installed()
             .iter()
-            .find(|plugin| plugin.manifest.id.as_str() == "org.quire.anyview.Heif")
+            .find(|plugin| plugin.manifest.id.as_str() == "org.bardo.anyview.Heif")
             .cloned()
             .expect("the manifest is discovered")
     }
@@ -51,7 +52,7 @@ impl Scratch {
             .env
             .dirs
             .data
-            .join("quire/extensions/org.quire.anyview.Heif");
+            .join("bardo/extensions/org.bardo.anyview.Heif");
         fs::create_dir_all(&folder).unwrap();
         let args: Vec<String> = args.iter().map(|arg| format!("{arg:?}")).collect();
         let text = TEMPLATE

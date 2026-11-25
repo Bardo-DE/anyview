@@ -8,10 +8,7 @@
 
 use crate::support;
 
-use anyview_core::{
-    ChapterIndex, MediaTime, Speed, StreamKind, TrackChoice, TrackId, TrackPlay, VideoPresence,
-    Volume,
-};
+use anyview_core::{MediaTime, Speed, StreamKind, TrackChoice, VideoPresence, Volume};
 use anyview_media::{
     AudioDriver, Direction, Idle, Loaded, MediaEvent, Opened, Pace, PictureSlot, Session,
 };
@@ -75,8 +72,8 @@ fn an_idle_session_opens_a_file_and_becomes_a_loaded_one_that_answers_about_it()
     );
     let playing: Vec<u32> = tracks
         .iter()
-        .filter(|track| track.kind == StreamKind::Audio && track.play == TrackPlay::Playing)
-        .map(|track| track.id.0)
+        .filter(|track| track.kind == StreamKind::Audio && track.playing)
+        .map(|track| track.id)
         .collect();
     assert_eq!(playing, vec![1], "the first audio track plays by default");
     assert!(!session.chapters().is_empty());
@@ -139,10 +136,10 @@ fn the_calls_a_loaded_recording_has_change_what_it_reports() {
         "a step goes to the next preset"
     );
     session
-        .select_track(StreamKind::Audio, TrackChoice::Track(TrackId(2)))
+        .select_track(StreamKind::Audio, TrackChoice::Track(2))
         .unwrap();
     session.cycle_track(StreamKind::Subtitles).unwrap();
-    session.go_to_chapter(ChapterIndex(0)).unwrap();
+    session.go_to_chapter(0).unwrap();
     session.seek(MediaTime::from_secs(1)).unwrap();
 
     // What the player reports follows once it has been polled.
@@ -150,15 +147,14 @@ fn the_calls_a_loaded_recording_has_change_what_it_reports() {
     let mut heard = Vec::new();
     while started.elapsed() < support::TIMEOUT {
         heard.extend(session.poll().events);
-        let second_audio = session.tracks().iter().any(|track| {
-            track.kind == StreamKind::Audio
-                && track.id == TrackId(2)
-                && track.play == TrackPlay::Playing
-        });
+        let second_audio = session
+            .tracks()
+            .iter()
+            .any(|track| track.kind == StreamKind::Audio && track.id == 2 && track.playing);
         let subtitles_on = session
             .tracks()
             .iter()
-            .any(|track| track.kind == StreamKind::Subtitles && track.play == TrackPlay::Playing);
+            .any(|track| track.kind == StreamKind::Subtitles && track.playing);
         if second_audio && subtitles_on && session.volume() == Volume::SILENT {
             assert_eq!(session.pace(), Pace::Paused);
             return;

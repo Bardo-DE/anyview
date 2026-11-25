@@ -14,22 +14,23 @@ use anyview::seam::{NoticeWaker, Workforce};
 use anyview::window::{Factory, Opening, Seed, seeded_root};
 use anyview_core::FilePath;
 use anyview_media::AudioDriver;
-use anyview_platform::testing::{
-    FakeLinks, FakeMediaHandle, FakeMediaSession, FakePicker, FakePrinter, FakeReveal,
-    FakeSettings, FakeShare, FakeStacking, FakeThumbnails, PluginSet, StackingSupport,
-    plugins_with,
+use anyview_platform::testing::FakeThumbnails;
+use anyview_store_writer::Clock;
+use anyview_system::{PickOutcome, PluginRunner, PrintOutcome};
+use anyview_system::{
+    testing::FakeLinks, testing::FakeMediaHandle, testing::FakeMediaSession, testing::FakePicker,
+    testing::FakePrinter, testing::FakeReveal, testing::FakeSettings, testing::FakeShare,
+    testing::FakeStacking, testing::PluginSet, testing::StackingSupport, testing::plugins_with,
 };
-use anyview_platform::{PickOutcome, PluginRunner, PrintOutcome};
-use anyview_store::{Clock, Viewed};
 use anyview_ui::Look;
-use ds_harness::{
-    Backend, Clock as HarnessClock, Harness, HarnessConfig, SizerAck, Viewport, WindowScreen,
-};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::runtime::Runtime;
+use ui_harness::{
+    Backend, Clock as HarnessClock, Harness, HarnessConfig, SizerAck, Viewport, WindowScreen,
+};
 
 pub const VIEW: Viewport = Viewport {
     width: 900,
@@ -46,13 +47,17 @@ impl Trash for NoTrash {
     }
 }
 
-/// A fixture of another crate of the workspace.
+/// A fixture of `crate_dir`. One rule: the fixtures of a format whose reader moved to bardo
+/// (`anyview-image`, `anyview-peek`, `anyview-text`) live in `<repo>/fixtures/<that crate>`; every
+/// other crate keeps its own in `crates/<crate>/tests/fixtures`.
 pub fn fixture(crate_dir: &str, name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(crate_dir)
-        .join("tests/fixtures")
-        .join(name)
+    const MOVED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    if MOVED.contains(&crate_dir) {
+        root.join("../fixtures").join(crate_dir).join(name)
+    } else {
+        root.join(crate_dir).join("tests/fixtures").join(name)
+    }
 }
 
 /// Everything a window needs, kept alive for the test.
@@ -118,7 +123,7 @@ pub fn open_wired(file: &Path, scratch: &Path, plugins: Arc<MediaPlugins>, wired
         .unwrap(),
     );
     let store = scratch.join("store");
-    let now: Clock = Arc::new(|| Viewed(1_700_000_000));
+    let now: Clock = Arc::new(|| 1_700_000_000);
     let session = FakeMediaSession::new();
     let now_playing = session.handle();
     let hub = MediaHub::start(
@@ -142,7 +147,7 @@ pub fn open_wired(file: &Path, scratch: &Path, plugins: Arc<MediaPlugins>, wired
         FakePicker::answering(PickOutcome::Cancelled),
         FakeLinks::default(),
         Services {
-            versions: anyview_store::Versions::under_state(&scratch.join("state")),
+            versions: anyview_store_writer::Versions::under_state(&scratch.join("state")),
             store: Store::new(&store, now),
             media,
             helpers: wired.helpers.clone(),
@@ -220,10 +225,10 @@ pub fn media_fixture(name: &str) -> FilePath {
 
 /// A window's GPU as far as a player is concerned, made on a device with no window, or `None`
 /// with a note where the machine has no adapter.
-pub fn gpu() -> Option<ds_blitz::Gpu> {
+pub fn gpu() -> Option<ui_blitz::Gpu> {
     // Opened once and kept: a device torn down while another test opens one crashes the Vulkan
-    // loader, as quire's harness found; a `Gpu` is cheap to clone and safe across threads.
-    static SHARED: std::sync::OnceLock<Option<ds_blitz::Gpu>> = std::sync::OnceLock::new();
+    // loader, as the toolkit's harness found; a `Gpu` is cheap to clone and safe across threads.
+    static SHARED: std::sync::OnceLock<Option<ui_blitz::Gpu>> = std::sync::OnceLock::new();
     let gpu = SHARED.get_or_init(open_gpu).clone();
     if gpu.is_none() {
         skipped("no graphics adapter");
@@ -232,10 +237,10 @@ pub fn gpu() -> Option<ds_blitz::Gpu> {
 }
 
 /// A new instance and device for the tests, opened under the process's GPU lock.
-fn open_gpu() -> Option<ds_blitz::Gpu> {
-    // One opening at a time in this process (the desktop's lock, quire's harness's too): the Vulkan
+fn open_gpu() -> Option<ui_blitz::Gpu> {
+    // One opening at a time in this process (the desktop's lock, the toolkit's harness's too): the Vulkan
     // loader crashes on two at once.
-    let _one_at_a_time = blitz_kit::adapter::opening();
+    let _one_at_a_time = blitz_embed::adapter::opening();
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
     for fallback in [false, true] {
@@ -244,6 +249,7 @@ fn open_gpu() -> Option<ds_blitz::Gpu> {
                 power_preference: wgpu::PowerPreference::LowPower,
                 compatible_surface: None,
                 force_fallback_adapter: fallback,
+                apply_limit_buckets: false,
             }))
         else {
             continue;
@@ -254,7 +260,7 @@ fn open_gpu() -> Option<ds_blitz::Gpu> {
                 ..Default::default()
             }))
         {
-            return Some(ds_blitz::seam::attached_gpu(
+            return Some(ui_blitz::seam::attached_gpu(
                 instance, adapter, device, queue,
             ));
         }
@@ -368,7 +374,7 @@ pub fn desktop(
     workforce: &Workforce,
     scratch: &Path,
 ) -> Arc<dyn anyview::host::Hosting> {
-    let now: Clock = Arc::new(|| Viewed(1_700_000_000));
+    let now: Clock = Arc::new(|| 1_700_000_000);
     Arc::new(Desktop::new(
         runtime.handle().clone(),
         FakeReveal::default(),
@@ -378,7 +384,7 @@ pub fn desktop(
         FakePicker::answering(PickOutcome::Cancelled),
         FakeLinks::default(),
         Services {
-            versions: anyview_store::Versions::under_state(&scratch.join("state")),
+            versions: anyview_store_writer::Versions::under_state(&scratch.join("state")),
             store: Store::new(&scratch.join("store"), now),
             media: Media {
                 hub: hub.clone(),

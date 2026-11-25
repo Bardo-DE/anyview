@@ -3,7 +3,7 @@
 
 use anyview_core::MediaTime;
 use anyview_media::{MediaCommand, Pace};
-use anyview_platform::{MediaControl, MediaState, PlaybackStatus, SeekDirection};
+use anyview_system::{MediaControl, MediaState, PlaybackStatus, SeekDirection};
 
 /// Where a player lives, which decides what Stop means.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

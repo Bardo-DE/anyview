@@ -23,10 +23,10 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FindOptions, Resume, Sniffed, Source};
 use anyview_text::{Coverage, EditStamp, NodeKind, RowLabel};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::{RankedSlot, essentials};
-use ds::prelude::Icon;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
+use ui_components::prelude::Icon;
 
 /// JSON and JSON Lines files, shown as a tree that opens node by node.
 #[derive(Debug, Clone, Copy)]

@@ -5,7 +5,7 @@
 use crate::{MediaAbilities, MediaNotice, PlayerEvent};
 use anyview_core::{
     MediaChapter, MediaTime, MediaTrack, Percent, Resume, Speed, StreamKind, TimeRange,
-    TrackChoice, TrackPlay, VideoPresence, Volume,
+    TrackChoice, VideoPresence, Volume,
 };
 
 /// The panel's tabs once what the player cannot do is taken out: the tracks tab holds the tracks
@@ -205,7 +205,7 @@ impl MediaLive {
             return TrackChoice::Auto;
         }
         tracks
-            .find(|track| track.play == TrackPlay::Playing)
+            .find(|track| track.playing)
             .map_or(TrackChoice::Off, |track| TrackChoice::Track(track.id))
     }
 

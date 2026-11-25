@@ -1,5 +1,5 @@
 use super::*;
-use anyview_core::work::{Backend, Stop, StopState, Ticket, Ticketed};
+use anyview_core::work::{Backend, Stop, Ticket, Ticketed};
 use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -69,7 +69,7 @@ impl Backend for Counting {
             }
             TestJob::UntilStopped => {
                 let started = Instant::now();
-                while stop.stopped_at(Instant::now()) == StopState::Running {
+                while !stop.stopped_at(Instant::now()) {
                     assert!(started.elapsed() < WAIT, "never stopped");
                     std::thread::yield_now();
                 }

@@ -237,7 +237,7 @@ mod tests {
         let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../anyview-media/tests/fixtures");
         let peek =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../anyview-peek/tests/fixtures");
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/anyview-peek");
         /// Name, the kind, the file, what it can do with the sound output silent.
         type Case = (&'static str, FormatKind, std::path::PathBuf, BuiltinAbility);
         let cases: Vec<Case> = vec![

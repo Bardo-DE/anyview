@@ -6,18 +6,21 @@
 //! root as they arrive, so the machine is the one place they mean anything.
 
 use super::press::press_of;
-use crate::{Act, Chords, Command, HitLine, PaletteIn, PaletteIndex, PaletteScope, TypedText};
-use anyview_core::{FindOption, FindOptions};
+use crate::{
+    Act, Chords, Command, FindOption, HitLine, PaletteIn, PaletteIndex, PaletteScope, TypedText,
+};
+use anyview_core::FindOptions;
 use anyview_text::MAX_HITS;
-use chordkit::Context;
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::lists::row::chord::RowChord;
-use ds::components::menus::palette::palette_claim::{Claim, FieldKey};
-use ds::components::menus::palette::palette_group::{PaletteGroup, PaletteRow};
-use ds::focus::request::use_focus_request;
-use ds::host::caret::InitialCaret;
-use ds::prelude::{
-    Accessory, AfterPick, Check, CommandPalette, PaletteClose, RunTone, TextLine, TextRun, use_keys,
+use keymap::Context;
+use ui_components::components::lists::row::chord::RowChord;
+use ui_components::components::menus::palette::palette_claim::FieldKey;
+use ui_components::components::menus::palette::palette_group::{PaletteGroup, PaletteRow};
+use ui_components::focus::request::use_focus_request;
+use ui_components::host::caret::InitialCaret;
+use ui_components::prelude::{
+    Accessory, Check, CommandPalette, PaletteClose, RunTone, TextLine, TextRun, use_keys,
 };
 
 /// The row of one hit: the words around it with the match marked, and where it is. A hit whose
@@ -64,14 +67,14 @@ pub(super) fn hit_row<T>(value: T, index: usize, line: Option<&HitLine>) -> Pale
 /// up, so the find can be refined and its hits watched change. The name is drawn as given: the text
 /// typed is the find's, and marks nothing here.
 fn option_row(index: usize, option: FindOption, options: FindOptions) -> PaletteRow<usize> {
-    let check = if options.has(option) {
+    let check = if option.is_on(options) {
         Check::On
     } else {
         Check::Off
     };
     PaletteRow {
         accessory: Accessory::Check(check),
-        after: AfterPick::KeepOpen,
+        keep_open: true,
         ..PaletteRow::new(
             index,
             TextLine::Runs(vec![TextRun::new(option.label(), RunTone::Plain)]),
@@ -190,9 +193,9 @@ pub(super) fn Palette(
                         field.request();
                     }
                     onkey.call(key.event);
-                    Claim::Take
+                    true
                 } else {
-                    Claim::Pass
+                    false
                 }
             }),
         }

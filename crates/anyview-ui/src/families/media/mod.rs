@@ -28,8 +28,8 @@ use crate::{
 use anyview_core::work::Stop;
 use anyview_core::{Facts, FormatKind, Resume, Sniffed, Source};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::priority::RankedSlot;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// Video and audio.
 #[derive(Debug, Clone, Copy)]

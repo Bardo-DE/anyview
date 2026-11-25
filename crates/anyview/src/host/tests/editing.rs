@@ -8,15 +8,15 @@ use anyview_core::{
 };
 use anyview_image::ExifFacts;
 use anyview_pdf::PdfDocument;
-use anyview_store::{SavedAt, VersionId, Versions};
+use anyview_store_writer::{SavedAt, VersionId, Versions};
 use anyview_ui::{EditRequest, HostRequest, Opened, Rewind, TextSave, TypedText};
 
 #[path = "../../../../anyview-pdf/tests/pdf/support/mod.rs"]
 #[allow(clippy::unwrap_used)]
 mod pdf_fixture;
 
-const JPEG: &[u8] = include_bytes!("../../../../anyview-image/tests/fixtures/rotated.jpg");
-const QUADRANTS: &[u8] = include_bytes!("../../../../anyview-image/tests/fixtures/quadrants.png");
+const JPEG: &[u8] = include_bytes!("../../../../../fixtures/anyview-image/rotated.jpg");
+const QUADRANTS: &[u8] = include_bytes!("../../../../../fixtures/anyview-image/quadrants.png");
 
 fn tag(bytes: &[u8]) -> u16 {
     ExifFacts::read(bytes).orientation.tag()
@@ -38,7 +38,7 @@ fn bytes_of(file: &Opened) -> Vec<u8> {
 }
 
 /// The versions the scratch dir's store holds for `file`, newest first.
-fn versions_of(scratch: &std::path::Path, file: &Opened) -> Vec<anyview_store::Version> {
+fn versions_of(scratch: &std::path::Path, file: &Opened) -> Vec<anyview_store_writer::Version> {
     Versions::under_state(&scratch.join("state"))
         .list(file.source.path().as_path())
         .unwrap()
@@ -456,7 +456,7 @@ fn versions_older_than_the_keep_period_are_pruned_and_newer_ones_stay() {
     let versions = Versions::under_state(&dir.path().join("state"));
     let day = 86_400;
     for at in [1_000, 1_000 + 40 * day] {
-        let pending = anyview_store::Pending::new(&file, b"two".to_vec());
+        let pending = anyview_store_writer::Pending::new(&file, b"two".to_vec());
         versions
             .back_up(pending, SavedAt(at))
             .unwrap()

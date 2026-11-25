@@ -4,9 +4,9 @@
 use super::super::press::{CHORD_KEYS, press_of};
 use super::super::shelf::Dispatch;
 use crate::{Chords, SheetIn, StageIn, TypedText, ViewerIn};
-use chordkit::Context;
 use dioxus::prelude::*;
-use ds::prelude::Keys;
+use keymap::Context;
+use ui_components::prelude::Keys;
 
 /// What holds the keyboard as a key goes down.
 #[derive(Clone, Copy)]

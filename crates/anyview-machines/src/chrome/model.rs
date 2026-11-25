@@ -1,9 +1,8 @@
 //! The chrome's states, inputs and outputs, and its timing.
 
 use super::pins::{PinReason, PinReasons};
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::Shown;
 use std::time::Duration;
+use ui_core::time::stamp::Stamp;
 
 /// Whether the chrome is on screen, and what will change that.
 ///
@@ -67,8 +66,8 @@ pub enum ChromeIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for ChromeIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for ChromeIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         ChromeIn::Elapsed
     }
 }
@@ -76,10 +75,10 @@ impl From<ds_core::machine::Elapsed> for ChromeIn {
 /// What the chrome wants done.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChromeOut {
-    /// Fade to `to` over `over`; carried out by the view with `ds-motion`.
+    /// Fade to shown or hidden, as `shown` says, over `over`; carried out by the view with `ui-motion`.
     Fade {
-        /// The state to fade to.
-        to: Shown,
+        /// Whether the chrome fades in (`true`) or out.
+        shown: bool,
         /// How long the fade lasts.
         over: Duration,
     },
@@ -89,17 +88,17 @@ pub enum ChromeOut {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ChromeParams {
-    /// Idle time before the chrome hides (setting `viewer.chrome.hide_after`; quire
+    /// Idle time before the chrome hides (setting `viewer.chrome.hide_after`; the toolkit
     /// design/20 section 2.6 proposes 2000 ms).
     pub hide_after: Duration,
-    /// The fade in: quire's motion token `--t-quick`, 150 ms.
+    /// The fade in: the toolkit's motion token `--t-quick`, 150 ms.
     pub reveal: Duration,
     /// The fade out: `--t-quick`, 150 ms.
     pub hide: Duration,
 }
 
 impl ChromeParams {
-    /// The idle delay quire's design/20 section 2.6 proposes.
+    /// The idle delay the toolkit's design/20 section 2.6 proposes.
     pub const HIDE_AFTER: Duration = Duration::from_millis(2000);
     /// `--t-quick`.
     pub const QUICK: Duration = Duration::from_millis(150);

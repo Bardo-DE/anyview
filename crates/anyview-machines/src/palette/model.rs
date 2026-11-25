@@ -1,15 +1,15 @@
-//! The palette's states, inputs and outputs: quire's machine, which names rows by index, over
+//! The palette's states, inputs and outputs: the toolkit's machine, which names rows by index, over
 //! [`Command`] rows, and the scope that anyview keeps beside it.
 
 use crate::command::Command;
 use crate::keys::{Act, Press};
 use crate::typed::TypedText;
-use ds_core::palette::model as base;
-use ds_core::vocab::ShortcutKey;
+use ui_core::palette::model as base;
+use ui_core::vocab::ShortcutKey;
 
 pub use base::{PaletteIndex, PaletteMove};
 
-/// Whether the palette is open, and its query and highlight: quire's palette. What it lists (its
+/// Whether the palette is open, and its query and highlight: the toolkit's palette. What it lists (its
 /// [`PaletteScope`]) is the viewer's, beside it.
 pub type Palette = base::PaletteState;
 
@@ -54,7 +54,7 @@ pub enum PaletteScope {
     Find(HitList),
 }
 
-/// What moves the palette: quire's inputs, and the two that make it a find.
+/// What moves the palette: the toolkit's inputs, and the two that make it a find.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PaletteIn {
     /// Open with an empty query.
@@ -77,8 +77,8 @@ pub enum PaletteIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for PaletteIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for PaletteIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         PaletteIn::Elapsed
     }
 }

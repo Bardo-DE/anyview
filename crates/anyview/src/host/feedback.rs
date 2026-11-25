@@ -6,7 +6,7 @@ use super::outcome::{Declined, Outcome};
 use super::route::Task;
 use anyview_core::FilePath;
 use anyview_ui::{Edge, HelperEnd, Notice};
-use ds::prelude::Word;
+use ui_components::prelude::Word;
 
 /// What a task was doing, as the person would name it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

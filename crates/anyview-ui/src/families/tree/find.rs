@@ -7,7 +7,7 @@ use super::doc::TreeDoc;
 use crate::families::places::{NodeHit, NodePart};
 use crate::families::{FoundHits, HitLine, Snippet, clip};
 use crate::{HitIndex, RowNo, Stage, StageIn, TreeIn, TypedText};
-use anyview_core::work::{Stop, StopState};
+use anyview_core::work::Stop;
 use anyview_core::{FindOptions, LineIndex, TreePath};
 use anyview_text::{MAX_HITS, Needle, NodeKind, RowLabel, Tree, TreeRow};
 
@@ -193,8 +193,8 @@ pub(crate) fn search_tree(
     };
     let mut found = Found::default();
     look(&needle, &root, (&root_path, ""), &mut found);
-    let mut stack = vec![Frame::new(root_path, String::new(), root.children.0)];
-    while found.hits.len() < MAX_HITS && stop.stopped() == StopState::Running {
+    let mut stack = vec![Frame::new(root_path, String::new(), root.children)];
+    while found.hits.len() < MAX_HITS && !stop.stopped() {
         let Some(frame) = stack.last_mut() else {
             break;
         };
@@ -203,9 +203,9 @@ pub(crate) fn search_tree(
             continue;
         };
         look(&needle, &row, (&path, &trail), &mut found);
-        if row.children.0 > 0 {
+        if row.children > 0 {
             let inside = below(&trail, &label_of(&row.label));
-            stack.push(Frame::new(path, inside, row.children.0));
+            stack.push(Frame::new(path, inside, row.children));
         }
     }
     FoundHits::nodes(found.hits).with_snippets(found.snippets)

@@ -7,10 +7,10 @@ use super::palette::hit_row;
 use super::session::{BRIEF_HITS, WHOLE_HITS};
 use crate::{Command, HitIndex, HitLine, HitList, TypedText};
 use dioxus::prelude::*;
-use ds::components::menus::palette::palette_group::PaletteRow;
 use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
+use ui_components::components::menus::palette::palette_group::PaletteRow;
 
 /// How much of the viewer's own chrome a pane draws. The pane never draws a titlebar, traffic
 /// lights, a palette, sheets or a welcome window, whatever this says: those are the host's.

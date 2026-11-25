@@ -7,13 +7,13 @@ use crate::support;
 
 use anyview_core::{Edit, FileAction, QuarterTurn};
 use anyview_ui::{Command, EditRequest, HostRequest, StageCommand};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_core::press::PointerButton;
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use support::{
     Answer, FakeLine, FakePlayer, Requests, VIEW, Wiring, folder, settle, text_file, window, wired,
 };
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_core::press::PointerButton;
+use ui_harness::{Harness, Input, Viewport};
 
 const RULE: &str = "---";
 
@@ -529,7 +529,7 @@ fn an_open_menu_closes_when_the_window_is_resized() {
     harness.send(Input::key(ShortcutKey::ContextMenu));
     settle(&mut harness);
     assert_eq!(harness.count(".ds-menu"), 1, "the menu is open");
-    harness.resize_window(ds_blitz::Extent::new(500, 360));
+    harness.resize_window(ui_blitz::Extent::new(500, 360));
     settle(&mut harness);
     assert_eq!(harness.count(".ds-menu"), 0, "the resize closed it");
     // And the menu opens again at the new size.

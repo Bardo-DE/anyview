@@ -40,7 +40,7 @@ pub fn target_of(kind: MediaExportKind) -> Option<&'static str> {
 /// The kinds of export a file of `file` offers, whoever can write them: a frame is a video's,
 /// and the rest are of any recording.
 pub fn offered_kinds(file: FormatKind) -> Vec<MediaExportKind> {
-    use ds_core::word::Word;
+    use base_words::Word;
     MediaExportKind::ALL
         .iter()
         .copied()
@@ -198,14 +198,14 @@ mod tests {
     fn a_frame_is_not_a_plugin_job() {
         let shot = ExportJob::MpvScreenshot {
             target: anyview_core::RasterTarget::Png,
-            subtitles: anyview_core::Subtitles::Omit,
+            subtitles: false,
         };
         assert_eq!(ask_of(&shot), Err(MediaError::NotMedia));
     }
 
     #[test]
     fn every_kind_that_is_not_a_frame_names_a_target_and_a_frame_is_only_a_videos() {
-        use ds_core::word::Word;
+        use base_words::Word;
         let audio = offered_kinds(FormatKind::Audio);
         let video = offered_kinds(FormatKind::Video);
         assert!(

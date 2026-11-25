@@ -11,11 +11,11 @@ use crate::{
     ChromeOut, EditRequest, LoadOut, PaletteOut, Panel, PanelOut, PresentationOut, SheetIn,
     SheetOut, TypedText, ViewerIn, ViewerOut,
 };
-use anyview_core::{Edit, FilePath, PanelKept, PanelOpen};
+use anyview_core::{Edit, FilePath, PanelKept};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::stack::toast_hub::ToastHub;
-use ds_blitz::Gpu;
-use ds_core::word::Word;
+use ui_blitz::Gpu;
+use ui_components::stack::toast_hub::ToastHub;
 
 /// What carrying out an output needs: the shelf it writes to, the edge, the GPU a picture is
 /// uploaded to, and the machine itself (set once it exists, since the machine is built with this).
@@ -54,7 +54,7 @@ pub(in crate::views) fn carry_out(out: ViewerOut, c: &Carry) {
             | LoadOut::ShowFirstFrame(_)
             | LoadOut::ShowFull(_),
         ) => {}
-        ViewerOut::Chrome(ChromeOut::Fade { to, .. }) => shelf.chrome.set(to),
+        ViewerOut::Chrome(ChromeOut::Fade { shown, .. }) => shelf.chrome.set(shown),
         ViewerOut::Palette(PaletteOut::Opened | PaletteOut::Closed | PaletteOut::Run(_))
         | ViewerOut::Panel(PanelOut::Show(_) | PanelOut::Hide)
         | ViewerOut::Sheet(
@@ -66,10 +66,7 @@ pub(in crate::views) fn carry_out(out: ViewerOut, c: &Carry) {
         ) => {}
         // The person's own word on the sidebar is kept for the next launch.
         ViewerOut::PanelSaid { panel, last } => c.edge.keep_panel_view(PanelKept {
-            open: match panel {
-                Panel::Shown { tab: _ } => PanelOpen::Open,
-                Panel::Hidden => PanelOpen::Closed,
-            },
+            open: matches!(panel, Panel::Shown { tab: _ }),
             view: last.map(|tab| tab.slug().to_owned()),
         }),
         ViewerOut::Sheet(SheetOut::Replace) => editing::save(c),

@@ -21,8 +21,9 @@ thiserror = { workspace = true }
 
 [dev-dependencies]
 anyview-core = { workspace = true }
-ds-core = { workspace = true }
+base-words = { workspace = true }
 anyview-platform = { workspace = true }
+anyview-system = { workspace = true }
 anyview-plugin = { workspace = true }
 tempfile = { workspace = true }
 

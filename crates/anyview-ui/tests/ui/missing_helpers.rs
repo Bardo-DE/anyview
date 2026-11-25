@@ -11,12 +11,12 @@ use anyview_ui::{
     HelperEnd, HelperSource, HelperWords, HostRequest, ImagePlugins, MediaOffer, Need,
     PluginPicture,
 };
-use ds::prelude::ShortcutKey;
-use ds_harness::{Harness, Input};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use support::{Answer, FakePlayer, Requests, Wiring, folder, press, settle, wired};
+use ui_components::prelude::ShortcutKey;
+use ui_harness::{Harness, Input};
 
 /// A HEIC decoder that exists once `installed` is set: until then it says the tool is missing, as
 /// the plugin does when its `heif-dec` is not on the machine.
@@ -98,7 +98,7 @@ fn open_heic() -> Opened {
     let (mut harness, requests, edge) = wired(
         &[path],
         0,
-        ds::prelude::Appearance::default(),
+        ui_components::prelude::Appearance::default(),
         Wiring {
             image_plugins: Some(Arc::clone(&tool) as Arc<dyn ImagePlugins>),
             helpers: Some(Arc::new(Words)),
@@ -440,7 +440,7 @@ fn a_recording_without_its_player_offers_the_same_install() {
     let (mut harness, requests, edge) = wired(
         &[path],
         0,
-        ds::prelude::Appearance::default(),
+        ui_components::prelude::Appearance::default(),
         Wiring {
             player: Some(Arc::clone(&player)),
             helpers: Some(Arc::new(Words)),
@@ -478,7 +478,7 @@ fn a_row_the_viewer_cannot_install_for_has_no_button() {
     let (harness, _, _) = wired(
         &[path],
         0,
-        ds::prelude::Appearance::default(),
+        ui_components::prelude::Appearance::default(),
         Wiring {
             player: Some(FakePlayer::answering(Answer::Missing)),
             ..Wiring::default()
@@ -513,7 +513,7 @@ fn the_sheet_that_says_nothing_can_be_exported_offers_to_install_what_adds_it() 
     let (mut harness, requests, edge) = wired(
         &[path],
         0,
-        ds::prelude::Appearance::default(),
+        ui_components::prelude::Appearance::default(),
         Wiring {
             player: Some(player),
             helpers: Some(Arc::new(Words)),

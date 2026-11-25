@@ -4,13 +4,13 @@
 use anyview_core::FilePath;
 use anyview_ui::{FileAccess, FileLocks};
 
-/// `anyview_store::is_read_only` as the views' source of file permissions.
+/// `anyview_store_writer::is_read_only` as the views' source of file permissions.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct StoreLocks;
 
 impl FileLocks for StoreLocks {
     fn access(&self, path: &FilePath) -> FileAccess {
-        if anyview_store::is_read_only(path.as_path()) {
+        if anyview_store_writer::is_read_only(path.as_path()) {
             FileAccess::ReadOnly
         } else {
             FileAccess::Writable

@@ -5,8 +5,8 @@
 
 use anyview_core::{Facts, FormatKind, MediaTags, Sniffed, Source};
 use anyview_media::MpvHost;
-use anyview_platform::PluginRunner;
 use anyview_plugin::{Installed, MissingPlugin, Subject};
+use anyview_system::PluginRunner;
 use anyview_ui::{MediaOffer, Need};
 use std::fmt::Debug;
 use std::sync::Arc;

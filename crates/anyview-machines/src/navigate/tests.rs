@@ -1,8 +1,8 @@
 use super::*;
 use anyview_core::{FilePath, Heading, Neighbours, NonEmpty, Sequence, SequenceOrigin};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::ShortcutKey;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::ShortcutKey;
 
 const FILES: &[&str] = &["/a.png", "/b.png", "/c.png"];
 

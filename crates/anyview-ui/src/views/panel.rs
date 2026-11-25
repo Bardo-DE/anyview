@@ -1,4 +1,4 @@
-//! The sidebar: the body of a pane of the window's split view, never quire's `SidePanel`. Quire's
+//! The sidebar: the body of a pane of the window's split view, never the toolkit's `SidePanel`. The toolkit's
 //! `Sidebar` with the file's views as the rows of its first section (Thumbnails, Contents, Info,
 //! as Preview's sidebar lists them), and under them, once it is open, the chosen view in the
 //! sidebar's fill section: the open file's card or the family's own list, taking the room the rows
@@ -8,14 +8,14 @@
 use crate::families::InfoCard;
 use crate::{PanelTab, PanelTabs};
 use anyview_core::{Facts, FormatKind};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::chrome::sidebar::Sidebar;
-use ds::components::chrome::sidebar_model::{SidebarFill, SidebarSection};
-use ds::prelude::{Common, Icon, ListItem, Row, RowLeading, Selection, Shown};
-use ds::root::pass_through::ExtraClass;
-use ds::style::tokens::control_size::SidebarSize;
-use ds_core::vocab::RowState;
-use ds_core::word::Word;
+use ui_components::components::chrome::sidebar::Sidebar;
+use ui_components::components::chrome::sidebar_model::{SidebarFill, SidebarSection};
+use ui_components::prelude::{Common, Icon, ListItem, Row, RowLeading};
+use ui_components::root::pass_through::ExtraClass;
+use ui_components::style::tokens::control_size::SidebarSize;
+use ui_core::vocab::RowState;
 
 /// How wide the sidebar opens, in logical pixels, as mailo's and temor's do: a window that opens
 /// with it shown is this much wider than its content, so the sidebar does not squeeze it (Preview
@@ -44,7 +44,7 @@ pub(super) fn InfoPanel(
     facts: Facts,
     body: Option<Element>,
     header: Option<Element>,
-    shown: Shown,
+    shown: bool,
     onchoose: EventHandler<PanelTab>,
 ) -> Element {
     let rows: Vec<ListItem<PanelTab>> = PanelTab::ALL
@@ -52,11 +52,7 @@ pub(super) fn InfoPanel(
         .copied()
         .filter(|candidate| tabs.contains(*candidate))
         .map(|view| {
-            let selection = if view == tab {
-                Selection::Selected
-            } else {
-                Selection::Unselected
-            };
+            let selection = view == tab;
             ListItem::row(
                 view,
                 view.label(),
@@ -77,7 +73,7 @@ pub(super) fn InfoPanel(
     let mut sections = vec![SidebarSection::List(rows)];
     // Folded away, the sidebar that peeks is the views alone: what is under them is drawn only
     // once the sidebar is open.
-    if shown == Shown::Visible {
+    if shown {
         sections.push(SidebarSection::Fill(rsx! {
             div { class: "viewer-panel-view",
                 match tab {

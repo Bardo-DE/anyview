@@ -18,16 +18,16 @@ use crate::io::{HostRequest, Job};
 use crate::{Destination, MarkupIn, PageView, PdfIn, StageIn, Tool};
 use anyview_core::{PageIndex, Permille, Zoom};
 use anyview_pdf::LinkTarget;
+use base_words::Word;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
-use ds::host::captured::{CapturedPointer, PointerPhase};
-use ds::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
-use ds::host::pointer_capture::{PointerHold, use_pointer_capture};
-use ds::prelude::use_platform;
-use ds_blitz::use_gpu;
-use ds_core::command::holds_primary;
-use ds_core::word::Word;
 use std::sync::Arc;
+use ui_blitz::use_gpu;
+use ui_components::host::captured::{CapturedPointer, PointerPhase};
+use ui_components::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
+use ui_components::host::pointer_capture::{PointerHold, use_pointer_capture};
+use ui_components::prelude::use_platform;
+use ui_core::command::holds_primary;
 
 /// How near a mark's ink a press counts as on it, in thousandths of the page.
 const REACH: u32 = 8;

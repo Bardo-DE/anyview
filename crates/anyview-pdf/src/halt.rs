@@ -1,7 +1,7 @@
 //! Where a `Stop` meets pdfrum: the `Stop`'s own flag is the one pdfrum polls, so a raise ends a
 //! draw between the drawn objects of a tile, and a deadline rides on it as pdfrum's budget.
 
-use anyview_core::work::{Stop, StopState};
+use anyview_core::work::Stop;
 use pdfrum::{Deadline, LimitExceeded};
 use std::time::Instant;
 
@@ -26,7 +26,7 @@ impl<'a> Halt<'a> {
 
     /// Whether the work should end: the flag is raised or the deadline has passed.
     pub(crate) fn is_up(&self) -> bool {
-        self.stop.stopped() == StopState::Stopped || self.deadline.passed()
+        self.stop.stopped() || self.deadline.passed()
     }
 
     /// The deadline for `RenderSession::set_deadline`.

@@ -1,4 +1,4 @@
-//! The palette's transitions: quire's machine, and the scope on top of it. The machine knows rows,
+//! The palette's transitions: the toolkit's machine, and the scope on top of it. The machine knows rows,
 //! a query and a highlight; what is anyview's is handled here before it is asked: opening as a
 //! find, the Find row, "Show All" and the find options, which keep the palette open (the first
 //! three change what it lists), and typing in a find, which lists its first hits again.
@@ -7,11 +7,11 @@ use super::model::{
     HitList, Palette, PaletteIn, PaletteIndex, PaletteOut, PaletteParams, PaletteScope,
 };
 use crate::command::{Command, StageCommand};
-use ds_core::machine::Machine;
-use ds_core::palette::model::{
+use ui_core::machine::Machine;
+use ui_core::palette::model::{
     PaletteIn as Base, PaletteOut as BaseOut, PaletteParams as BaseParams,
 };
-use ds_core::time::stamp::Stamp;
+use ui_core::time::stamp::Stamp;
 
 /// The palette, its scope and what it wants done, after one input.
 pub(crate) type ScopedStep = (Palette, PaletteScope, Vec<PaletteOut>);
@@ -78,7 +78,7 @@ fn dispatch(
     }
 }
 
-/// The input as quire's machine takes it, the scope as it is.
+/// The input as the toolkit's machine takes it, the scope as it is.
 fn through(
     palette: Palette,
     scope: PaletteScope,

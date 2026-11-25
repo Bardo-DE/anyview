@@ -4,9 +4,9 @@ use super::decode::decode_into;
 use crate::io::{Backend, ImagePlugins, Need, OpenError, Stop};
 use crate::{EditOffer, FrameDelays, FrameIndex, Runs, Ticket};
 use anyview_core::{Facts, Helper, PixelSize, Sniffed, Source};
-use ds_blitz::TextureHandle;
 use std::sync::Arc;
 use std::time::Duration;
+use ui_blitz::TextureHandle;
 
 /// One picture of an animation: where its pixels are and how long it stays.
 #[derive(Debug, Clone)]

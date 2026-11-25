@@ -19,14 +19,14 @@ use crate::{
 use anyview_core::work::Stop;
 use anyview_core::{Adjust, Facts, Permille, PixelSize, Resume, Sniffed, Source};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::components::chrome::toolbar::model::ToolbarItem;
-use ds::prelude::Icon;
-use ds_core::vocab::Availability;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::components::chrome::toolbar::model::ToolbarItem;
+use ui_components::prelude::Icon;
+use ui_core::vocab::Availability;
 
-/// How soon each control goes when the capsule is too wide for the stage (quire's capsule).
+/// How soon each control goes when the capsule is too wide for the stage (the toolkit's capsule).
 const RANK_ROTATE: u8 = 2;
 const RANK_ZOOM: u8 = 1;
 
@@ -184,7 +184,7 @@ impl StageView for RasterStageView {
             } else {
                 Availability::Enabled
             });
-        // Soonest to go first when the stage is narrow (quire's capsule): the rotate buttons, then
+        // Soonest to go first when the stage is narrow (the toolkit's capsule): the rotate buttons, then
         // the zoom. An animation's play button stays.
         let mut slots = vec![
             CapsuleSlot::Item(zoom_out).droppable(RANK_ZOOM),

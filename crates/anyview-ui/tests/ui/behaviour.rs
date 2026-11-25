@@ -7,14 +7,14 @@ use crate::support;
 use anyview_core::{LineIndex, PixelLen, PixelSize, Resume};
 use anyview_image::Rgba8;
 use anyview_ui::{HostRequest, WorkKind, WorkLane};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::Input;
 use std::path::PathBuf;
 use std::sync::Arc;
 use support::{
     GREEN, Gate, MAGENTA, Memory, Pictures, RED, Wiring, first_line, image_file, is, press, rgb,
     settle, shot, text_file, title, wired,
 };
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::Input;
 
 fn gate_that_runs_everything() -> Arc<Gate> {
     Gate::holding(&[])

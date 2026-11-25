@@ -8,16 +8,16 @@ use anyview_plugin::{
 };
 use anyview_plugin_protocol::Capability;
 use anyview_ui::{HelperEnd, HelperSource, HelperWords};
-use ds::prelude::Word;
-use ds_helpers::{
-    Catalog, Environment, FakeInstaller, Family, InstallLine, Missing, Outcome as Installed,
-    PackageName,
-};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
+use ui_components::prelude::Word;
+use ui_helpers::{
+    Catalog, Environment, FakeInstaller, Family, InstallLine, Missing, Outcome as Installed,
+    PackageName,
+};
 
 /// The file the viewer ships, as `dist/install.sh` installs it.
 const SHIPPED: &str = include_str!("../../../../../dist/helpers/anyview.toml");
@@ -99,7 +99,7 @@ fn host(
 /// the lines a fake gives never reach the host (`command_of` is tried on its own).
 fn nothing() -> Missing {
     Missing {
-        capability: ds_helpers::CapabilityName::new("heic-decode").unwrap(),
+        capability: ui_helpers::CapabilityName::new("heic-decode").unwrap(),
         package: None,
         program: None,
         install_lines: Vec::new(),
@@ -144,7 +144,8 @@ fn the_command_to_copy_is_the_one_line_for_the_distro_and_none_when_it_is_not_kn
 
 #[test]
 fn the_shipped_file_declares_exactly_the_tools_the_viewer_names() {
-    let catalog = Catalog::parse(SHIPPED).expect("the shipped file parses with quire's catalog");
+    let catalog =
+        Catalog::parse(SHIPPED).expect("the shipped file parses with the toolkit's catalog");
     let declared: Vec<&str> = catalog.capabilities().map(|c| c.as_str()).collect();
     let mut named: Vec<&str> = Helper::ALL.iter().map(|helper| helper.slug()).collect();
     named.sort_unstable();
@@ -155,7 +156,7 @@ fn the_shipped_file_declares_exactly_the_tools_the_viewer_names() {
             !entry.probe.is_empty(),
             "{capability} names what to look for"
         );
-        for family in [ds_helpers::Family::Dnf, ds_helpers::Family::Apt] {
+        for family in [ui_helpers::Family::Dnf, ui_helpers::Family::Apt] {
             assert!(
                 !entry.candidates(family).is_empty(),
                 "{capability} names a package for {family:?}"
@@ -167,7 +168,7 @@ fn the_shipped_file_declares_exactly_the_tools_the_viewer_names() {
 #[test]
 fn the_shipped_file_loads_from_a_data_dir_where_the_installer_puts_it() {
     let dir = tempfile::tempdir().unwrap();
-    let folder = dir.path().join("quire/helpers");
+    let folder = dir.path().join("bardo/helpers");
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("anyview.toml"), SHIPPED).unwrap();
     let catalog = Catalog::load("anyview", &[dir.path().to_owned()]).unwrap();
@@ -477,7 +478,7 @@ fn a_manifest_whose_mpv_is_absent_offers_to_install_it_and_one_whose_plugin_is_a
         let text = "id = \"mpv\"\nname = \"mpv\"\nprotocol = 1\n[[provides]]\ncapability = \"play\"\n\
                     kinds = [\"video\"]\nmpv = \"/usr/bin/mpv\"\ncplugin = \"/opt/av/cplugin.so\"\n";
         let mut manifest = Manifest::parse(text).unwrap();
-        manifest.id = anyview_plugin::PluginId::parse_dotted("org.quire.anyview.Mpv").unwrap();
+        manifest.id = anyview_plugin::PluginId::parse_dotted("org.bardo.anyview.Mpv").unwrap();
         Plugins::resolve(vec![Candidate {
             manifest,
             origin: Origin::System,
@@ -530,7 +531,7 @@ fn a_plugin_that_is_turned_off_says_so_and_offers_turn_on_not_install() {
                 kinds = [\"video\"]\nmpv = \"/usr/bin/mpv\"\ncplugin = \"/opt/av/cplugin.so\"\n";
     let provides = Manifest::parse(text).unwrap().provides;
     let plugins = Plugins::none().with_off(vec![anyview_plugin::OffPlugin::new(
-        "org.quire.anyview.Mpv",
+        "org.bardo.anyview.Mpv",
         "mpv",
         provides,
     )]);
@@ -548,7 +549,7 @@ fn a_plugin_that_is_turned_off_says_so_and_offers_turn_on_not_install() {
     };
     let need = media.need_of(&missing);
     assert_eq!(need.fact.value.as_str(), "mpv is turned off");
-    assert_eq!(need.turn_on.as_deref(), Some("org.quire.anyview.Mpv"));
+    assert_eq!(need.turn_on.as_deref(), Some("org.bardo.anyview.Mpv"));
     assert_eq!(
         need.helper, None,
         "nothing to install: Turn On…, not Install…"

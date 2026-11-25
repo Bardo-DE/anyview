@@ -1,17 +1,16 @@
 use super::*;
 use crate::testing::settle;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::Shown;
 use std::time::Duration;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 const REVEAL: Duration = Duration::from_millis(150);
 const FADE_IN: ChromeOut = ChromeOut::Fade {
-    to: Shown::Visible,
+    shown: true,
     over: REVEAL,
 };
 const FADE_OUT: ChromeOut = ChromeOut::Fade {
-    to: Shown::Hidden,
+    shown: false,
     over: REVEAL,
 };
 

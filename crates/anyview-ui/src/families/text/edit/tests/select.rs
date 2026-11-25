@@ -4,9 +4,9 @@
 
 use super::support::{Rig, SCALES, start_of};
 use dioxus::prelude::Modifiers;
-use ds::prelude::ShortcutKey;
-use ds_core::press::PointerButton;
-use ds_harness::{Input, PointerAction, PointerInput};
+use ui_components::prelude::ShortcutKey;
+use ui_core::press::PointerButton;
+use ui_harness::{Input, PointerAction, PointerInput};
 
 const TEXT: &str = "one two three\nfour five\nsix";
 

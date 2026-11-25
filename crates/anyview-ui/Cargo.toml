@@ -23,15 +23,18 @@ anyview-pdf = { workspace = true }
 # and plays with its own parts, and the host that links the peek turns both on.
 anyview-peek = { workspace = true }
 # The file's own details (dates, folder, permissions, where it came from) for the General section.
-anyview-store = { workspace = true }
+anyview-store-writer = { workspace = true }
 anyview-text = { workspace = true }
 # The keymap's nouns (actions, chords, contexts): the viewer resolves its keys through them.
-chordkit = { workspace = true }
+keymap = { workspace = true }
 dioxus = { workspace = true }
-ds = { workspace = true }
-ds-blitz = { workspace = true, features = ["pdf"] }
-ds-core = { workspace = true }
-ds-shell = { workspace = true }
+ui-components = { workspace = true }
+ui-blitz = { workspace = true, features = ["pdf"] }
+ui-host-hooks = { workspace = true }
+ui-core = { workspace = true }
+base-words = { workspace = true }
+base-ids = { workspace = true }
+ui-shell = { workspace = true }
 futures-channel = { workspace = true }
 futures-util = { workspace = true }
 log = { workspace = true }
@@ -40,8 +43,8 @@ thiserror = { workspace = true }
 [dev-dependencies]
 # Pins the time zone the expected dates are written in.
 anyview-core = { workspace = true, features = ["testing"] }
-ds-harness = { workspace = true }
-ds-lint = { workspace = true }
+ui-harness = { workspace = true }
+ui-lint = { workspace = true }
 dioxus-ssr = { workspace = true }
 image = { workspace = true }
 tempfile = { workspace = true }

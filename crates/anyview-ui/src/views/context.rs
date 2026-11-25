@@ -1,14 +1,14 @@
-//! The context menu over the window: quire's menu, placed at the point the machine holds, listing
+//! The context menu over the window: the toolkit's menu, placed at the point the machine holds, listing
 //! the rows the machine's params name. A pick goes to the machine, which runs it; Esc and a click
 //! outside close the menu through its own handling, and the machine hears of it as a close.
 
 use crate::{ContextEntry, ContextPick, Spot};
 use dioxus::prelude::*;
-use ds::components::menus::item::item::MenuItem;
-use ds::host::measure::Anchor;
-use ds::prelude::{Menu, MenuPlacement, Point, Px};
+use ui_components::components::menus::item::item::MenuItem;
+use ui_components::host::measure::Anchor;
+use ui_components::prelude::{Menu, MenuPlacement, Point, Px};
 
-/// The menu's lines as quire draws them.
+/// The menu's lines as the toolkit draws them.
 pub(super) fn items_of(entries: &[ContextEntry]) -> Vec<MenuItem<ContextPick>> {
     entries
         .iter()

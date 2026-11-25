@@ -5,8 +5,8 @@ use crate::require_ffmpeg;
 use crate::support;
 
 use anyview_core::{PixelArea, PixelLen};
-use anyview_platform::{PlatformError, PluginRunner};
 use anyview_plugin_protocol::{ErrorCode, FactRow};
+use anyview_system::{PluginRunner, SystemError};
 use support::{Scratch, file, fixture};
 
 fn rows(rows: &[FactRow]) -> Vec<(&str, &str)> {
@@ -49,7 +49,7 @@ fn a_video_with_sound_chapters_and_subtitles_has_its_facts() {
 fn every_row_the_plugin_sends_is_a_label_the_viewer_knows() {
     require_ffmpeg!();
     use anyview_core::FactLabel;
-    use ds_core::word::Word;
+    use base_words::Word;
     for name in ["clip.mkv", "tone.flac", "cover.mp3"] {
         for row in probe(name) {
             assert!(
@@ -93,7 +93,7 @@ fn a_file_that_is_not_a_recording_is_a_corrupt_error_and_a_missing_one_unreadabl
     assert!(
         matches!(
             &error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Corrupt,
                 ..
             }
@@ -106,7 +106,7 @@ fn a_file_that_is_not_a_recording_is_a_corrupt_error_and_a_missing_one_unreadabl
     assert!(
         matches!(
             &error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Unreadable,
                 ..
             }
@@ -152,7 +152,7 @@ fn the_cover_of_a_sound_is_its_thumbnail_and_a_bare_sound_has_none() {
     assert!(
         matches!(
             &error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Unsupported,
                 ..
             }

@@ -3,8 +3,8 @@
 use crate::support;
 
 use anyview_core::work::Stop;
-use anyview_platform::{PlatformError, PluginRunner, Timeouts};
 use anyview_plugin_protocol::{ErrorCode, ExportRequest, Progress};
+use anyview_system::{PluginRunner, SystemError, Timeouts};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use support::{Scratch, Where};
@@ -67,7 +67,7 @@ fn a_target_the_plugin_does_not_write_is_its_own_error() {
     assert!(
         matches!(
             error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Unsupported,
                 ..
             }
@@ -94,7 +94,7 @@ fn cancel_stops_the_plugin_and_it_removes_its_partial_output() {
         .unwrap_err();
     assert_eq!(
         error,
-        PlatformError::PluginCancelled {
+        SystemError::PluginCancelled {
             plugin: "fake".to_owned()
         }
     );
@@ -116,7 +116,7 @@ fn a_plugin_that_ignores_cancel_is_killed_after_the_grace_period() {
         .unwrap_err();
     assert_eq!(
         error,
-        PlatformError::PluginCancelled {
+        SystemError::PluginCancelled {
             plugin: "fake".to_owned()
         }
     );
@@ -143,7 +143,7 @@ fn a_plugin_that_goes_quiet_during_an_export_times_out() {
         .export(&scratch.plugin("fake"), &request, &Stop::new(), |_| {})
         .unwrap_err();
     assert!(
-        matches!(error, PlatformError::PluginSilent { .. }),
+        matches!(error, SystemError::PluginSilent { .. }),
         "{error:?}"
     );
 }
@@ -160,7 +160,7 @@ fn a_crash_mid_export_is_a_typed_error_with_what_it_said() {
         })
         .unwrap_err();
     assert_eq!(seen, 1, "one progress message before the crash");
-    let PlatformError::PluginCrashed { plugin, status } = error else {
+    let SystemError::PluginCrashed { plugin, status } = error else {
         panic!("a crash, got {error:?}");
     };
     assert_eq!(plugin, "fake");

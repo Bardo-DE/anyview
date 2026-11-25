@@ -9,8 +9,8 @@ use crate::context::ContextMenu;
 use crate::palette::Palette;
 use crate::sheet::Sheet;
 use crate::stage::{MediaStage, Stage};
-use ds_core::time::stamp::Stamp;
-use ds_core::word::Word;
+use base_words::Word;
+use ui_core::time::stamp::Stamp;
 
 /// Whether a reason to hold the chrome follows from the regions' states.
 fn derived(viewer: &Viewer, reason: PinReason) -> bool {

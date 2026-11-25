@@ -3,11 +3,11 @@
 
 use crate::{Command, MarkupCommand};
 use anyview_core::{MarkColor, MarkTool};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::controls::button_model::{Bezel, ImagePosition};
-use ds::prelude::{Button, Check, Icon, IconButtonGroup, IconSource};
-use ds::style::tokens::control_size::ControlSize;
-use ds_core::word::Word;
+use ui_components::components::controls::button_model::{Bezel, ImagePosition};
+use ui_components::prelude::{Button, Check, Icon, IconButtonGroup, IconSource};
+use ui_components::style::tokens::control_size::ControlSize;
 
 /// The tools in the three groups the bar shows them in.
 const GROUPS: [&[MarkTool]; 3] = [

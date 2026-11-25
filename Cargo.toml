@@ -2,26 +2,18 @@
 resolver = "3"
 members = [
   "crates/anyview",
-  "crates/anyview-archive",
-  "crates/anyview-book",
-  "crates/anyview-core",
   "crates/anyview-export",
-  "crates/anyview-font",
-  "crates/anyview-fs",
-  "crates/anyview-image",
   "crates/anyview-machines",
   "crates/anyview-media",
   "crates/anyview-media-host",
   "crates/anyview-pane",
-  "crates/anyview-platform",
   "crates/anyview-plugin",
   "crates/anyview-plugin-protocol",
   "crates/anyview-runtime",
-  "crates/anyview-peek",
+  "crates/anyview-store-writer",
+  "crates/anyview-system",
   "crates/anyview-plugin-fake",
   "crates/anyview-pdf",
-  "crates/anyview-store",
-  "crates/anyview-text",
   "crates/anyview-ui",
   "plugins/anyview-ffmpeg",
   "plugins/anyview-plugin-common",
@@ -34,7 +26,7 @@ members = [
 version = "0.1.0-beta.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-# What pdfrum's crates declare (quire CONSUMING.md section 1); the toolchain itself is pinned in
+# What pdfrum's crates declare (the bardo repository's CONSUMING.md, section 1); the toolchain itself is pinned in
 # rust-toolchain.toml.
 rust-version = "1.92"
 repository = "https://github.com/Bardo-DE/anyview"
@@ -42,24 +34,24 @@ publish = false
 
 [workspace.dependencies]
 anyview = { path = "crates/anyview" }
-anyview-archive = { path = "crates/anyview-archive" }
-anyview-book = { path = "crates/anyview-book" }
-anyview-core = { path = "crates/anyview-core" }
+anyview-archive = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-book = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 anyview-export = { path = "crates/anyview-export" }
-anyview-font = { path = "crates/anyview-font" }
-anyview-fs = { path = "crates/anyview-fs" }
-anyview-image = { path = "crates/anyview-image" }
+anyview-font = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-image = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 # The viewer's pure state machines: no Dioxus and no ds, so a host that is not the window can drive them.
 anyview-machines = { path = "crates/anyview-machines" }
 anyview-media = { path = "crates/anyview-media", default-features = false }
 # The player host and the hub of its sessions, over anyview-media's player: child mpv, no libmpv. The viewer and (behind its `player` feature) the pane link it.
 anyview-media-host = { path = "crates/anyview-media-host", default-features = false }
-# The viewer as a pane another quire app hosts in-process (temor, the terminal): no zbus, no player, no OS asked.
+# The viewer as a pane another Bardo app hosts in-process (temor, the terminal): no zbus, no player, no OS asked.
 anyview-pane = { path = "crates/anyview-pane" }
 # No default features: the viewer binary asks for the Linux desktop's services through its own
-# `quire-desktop` feature, and a crate that needs only the portable half (plugin discovery) does not
+# `desktop` feature, and a crate that needs only the portable half (plugin discovery) does not
 # bring zbus along. `sill` takes the path directly and so gets the crate's own default.
-anyview-platform = { path = "crates/anyview-platform", default-features = false }
+anyview-platform = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
 anyview-plugin-fake = { path = "crates/anyview-plugin-fake" }
 anyview-plugin = { path = "crates/anyview-plugin" }
 anyview-plugin-protocol = { path = "crates/anyview-plugin-protocol" }
@@ -68,10 +60,14 @@ anyview-runtime = { path = "crates/anyview-runtime" }
 # No default features: the window (`anyview-ui`) takes the peek for its probe and its cards and draws and
 # plays with its own parts, and the binary asks for `media` and `pane`. `sill` takes the path directly and
 # so gets the crate's own default.
-anyview-peek = { path = "crates/anyview-peek", default-features = false }
+anyview-peek = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
 anyview-pdf = { path = "crates/anyview-pdf" }
-anyview-store = { path = "crates/anyview-store" }
-anyview-text = { path = "crates/anyview-text" }
+anyview-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+# The write half of the store (the history, view memory, kept versions, safe saving); `anyview-store` is the read half.
+anyview-store-writer = { path = "crates/anyview-store-writer" }
+# The viewer's own services at the system's edge: media session, print, share, reveal, chooser, links, Settings, stacking, programs and plugins (`anyview-platform` keeps single instance and the thumbnail cache).
+anyview-system = { path = "crates/anyview-system", default-features = false }
+anyview-text = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 anyview-ui = { path = "crates/anyview-ui" }
 anyview-ffmpeg = { path = "plugins/anyview-ffmpeg" }
 # What the plugins share without dragging `image` or `serde` in: fitting a picture, finding a program.
@@ -83,244 +79,253 @@ anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
 # handling), generic over the capability type. No default features: a crate that
 # only speaks the wire (the plugin programs) gets serde and nothing else, and the crates that run
 # plugins ask for `host`.
-bayonet = { git = "https://github.com/Bardo-DE/bayonet.git", rev = "d66e243188033c1b7c74e636cb5f548f75caecb8", default-features = false }
-# quire, the design system, pinned by git rev: this is the one place to bump it (all six lines, and
-# the same rev in the sill and shell manifests). The pin moves to the ~/desktop manifest later.
-# A local checkout is used by a [patch."https://github.com/Bardo-DE/quire.git"] block in a
-# parent workspace, never here.
-ds-core = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
+plugin-host = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+# The desktop's crates, from the bardo monorepo, pinned by one tag: the one place to bump it is every
+# line that names it. A local checkout is used by a [patch."https://github.com/Bardo-DE/bardo"] block
+# in a parent workspace, never here.
+ui-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 # The design system and its Blitz host (the pane's components, `PdfFileThumb`'s page and
 # `TextureLayer`), and the test driver and lint (dev-dependencies only).
-ds = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-ds-blitz = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-# The one desktop appearance (`quire/appearance.toml` and the settings portal): the binary follows it.
-ds-settings = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a", default-features = false }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-# Extensions: the folder scan (`<data>/quire/extensions/<id>/extension.toml`), the envelope checks, the
-# `quire/extensions.toml` that turns some off, and the chosen look's stylesheet (`appearance.look`).
+ui-components = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-blitz = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+# What a component calls on the document that hosts it: the styles guard, the clipboard, the app and
+# window control, the runtime spawner.
+ui-host-hooks = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+# The one desktop appearance (`bardo/appearance.toml` and the settings portal): the binary follows it.
+ui-settings = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+# Extensions: the folder scan (`<data>/bardo/extensions/<id>/extension.toml`), the envelope checks, the
+# `bardo/extensions.toml` that turns some off, and the chosen look's stylesheet (`appearance.look`).
 # anyview's plugins are Extensions; `anyview-platform` scans with it.
-ds-extensions = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
+ui-extensions = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 # The missing-helper prompt: the sheet (ds-shell, drawn by the views) and the catalog, probe and
-# PackageKit install behind it (ds-helpers; its `quire-desktop` PackageKit backend is the binary's).
+# PackageKit install behind it (ds-helpers; its `desktop` PackageKit backend is the binary's).
 # Without that feature ds-helpers is std plus thiserror, serde and toml: anyview-fs, -store and
 # -platform read and write the person's files through its `read_capped` and `write_atomic`.
-ds-helpers = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a", default-features = false }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-# Which of quire's desktop services answer (PackageKit, for installing a missing tool). Without its
-# `dbus` feature, which `quire-desktop` turns on, every service is absent and no D-Bus crate is linked.
-ds-desktop = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-ds-shell = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-ds-harness = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
-ds-lint = { git = "https://github.com/Bardo-DE/quire.git", rev = "e8ee4fb35c23b1e7531814e55c4fa50fcd59258a" }  # c5a80212 (master, palette-rows-menu-place-tokens merged)
+ui-helpers = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+# Which of the desktop's services answer (PackageKit, for installing a missing tool). Without its
+# `dbus` feature, which `desktop` turns on, every service is absent and no D-Bus crate is linked.
+ui-desktop = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-shell = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-harness = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-lint = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 
-# ---- BEGIN PINNED BLOCK (source of truth: quire/docs/workspace-deps.toml) ----
-# Copied verbatim into [workspace.dependencies] of quire, shell-host and sill. Bumped only by a
+# ---- BEGIN PINNED BLOCK (source of truth: the bardo repository's workspace dependencies) ----
+# Copied verbatim into [workspace.dependencies] of every app of the desktop. Bumped only by a
 # dedicated "toolchain bump" wave that runs every repo's gates. Versions of the render stack
 # (anyrender, vello, wgpu, parley) are the ones blitz's own Cargo.lock resolves at this rev;
 # taffy (git) and stylo come through the blitz crates and are never named directly.
 
 # The portable Blitz repairs (own repo, public). Local checkouts redirect it to a sibling path through
-# each workspace root's [patch] (quire/CONSUMING.md section 1); git consumers get this rev.
-blitz-kit = { git = "https://github.com/Bardo-DE/blitz-kit", rev = "50a25175660922021d25592bdf84b0a5fd723598", default-features = false }
+# each workspace root's [patch] (the bardo repository's CONSUMING.md, section 1); git consumers get this rev.
+blitz-embed = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
 
 # The portable keymap core (own repo, public): actions, chords, the resolver and per-platform
-# sources. quire is the one toolkit integration (`ds::keys`); apps declare their actions with it.
-chordkit = { git = "https://github.com/Bardo-DE/chordkit.git", rev = "99eec9ddd03ee345b669fcc7954ed44590724290" }
+# sources. ui-components is the one toolkit integration (`ui_components::keys`); apps declare their actions with it.
+keymap = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 
 # Blitz: git main, pinned by rev (crates.io dioxus-native 0.8 alpha does not build with
 # blitz 0.3.0-beta.2). The in-tree dioxus-native-dom targets dioxus 0.7.x.
-# Blitz comes from our fork (github.com/Bardo-DE/blitz, branch quire-pin): upstream e99fbdbd plus
+# Blitz comes from our fork (github.com/Bardo-DE/blitz, pinned by rev): upstream e99fbdbd plus
 # bf588142 (restyles elements whose animation was cancelled mid-way) and 1b23fbd9 (attributes carry no
-# namespace, so `[data-x=y]` matches) (sill G295), and the later fixes quire's pinned block lists, up to 851fa7dd (text-overflow: ellipsis), then 0be21979 (a cancelled press resets the drag state) and 41134ff3 (a text input takes its element's font, Return adds one line, a table cell holds its content), then 7649ca62 (a node dropped before the flush that queued it is skipped) and 841386a7 (a table row's block-level child gets an anonymous cell; dragging a selection past a scroller's edge scrolls it). Move back
+# namespace, so `[data-x=y]` matches) (sill G295), and the later fixes the bardo repository's pinned block lists, up to 851fa7dd (text-overflow: ellipsis), then 0be21979 (a cancelled press resets the drag state) and 41134ff3 (a text input takes its element's font, Return adds one line, a table cell holds its content), then 7649ca62 (a node dropped before the flush that queued it is skipped) and 841386a7 (a table row's block-level child gets an anonymous cell; dragging a selection past a scroller's edge scrolls it). Move back
 # to DioxusLabs/blitz when a toolchain-bump wave finds the fix (or its equivalent) upstream.
-blitz-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8", default-features = false, features = ["svg", "system-fonts", "custom-widget", "accessibility"] }
-blitz-paint = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8", features = ["custom-widget"] }
-blitz-traits = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8" }
+blitz-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["svg", "system-fonts", "custom-widget", "accessibility"] }
+blitz-paint = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", features = ["custom-widget"] }
+blitz-traits = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95" }
 # The HTML parser (html5ever 0.39): an `<iframe srcdoc>` builds a real sub-document. ds-blitz
 # installs it in headless documents; the window gets it through dioxus-native's `html` feature.
-blitz-html = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8" }
-dioxus-native-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8", default-features = false, features = ["svg", "system-fonts", "accessibility"] }
+blitz-html = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95" }
+dioxus-native-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["svg", "system-fonts", "accessibility"] }
 # The portable window path for apps (winit); the shell uses shell-host instead.
-dioxus-native = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8", default-features = false, features = ["vello-hybrid", "svg", "system-fonts", "accessibility"] }
+dioxus-native = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["vello-hybrid", "svg", "system-fonts", "accessibility"] }
 # The window shell under dioxus-native, named for `ds_blitz::open_window`: its proxy and window
 # config types build a second DioxusNativeApplication on the same event loop. dioxus-native's
 # own `dioxus:` asset resolver and link opener come with it (both already in the tree through
 # dioxus-native, same versions), since ds-blitz now builds the window's document itself.
-blitz-shell = { git = "https://github.com/Bardo-DE/blitz", rev = "841386a71f17673c211217725e75068774517ba8", default-features = false }
-dioxus-asset-resolver = { version = "0.7", features = ["native"] }
-webbrowser = "1.0"
+blitz-shell = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false }
+dioxus-asset-resolver = { version = "0.8.0-alpha.3", features = ["native"] }
+webbrowser = { version = "1.0" }
 # The system clipboard's text/html, for an edit surface's paste (ds-blitz): blitz-shell's own
 # arboard (its `clipboard` feature, same features), read directly since ShellProvider has text only.
 arboard = { version = "3.6", default-features = false }
 
 # Dioxus 0.7.x (renderer-free core; mailo is on 0.7.10).
-dioxus = { version = "0.7", default-features = false, features = ["macro", "html", "hooks", "signals"] }
-dioxus-document = "0.7"
+dioxus = { version = "0.8.0-alpha.3", default-features = false, features = ["macro", "html", "hooks", "signals"] }
+dioxus-document = { version = "0.8.0-alpha.3" }
 
 # Render stack, matched to blitz's lockfile at the rev above.
-anyrender = "0.13"
+anyrender = { version = "0.15" }
 anyrender_vello_hybrid = "0.10"
-anyrender_vello_cpu = { version = "0.17", features = ["multithreading", "filters"] }
+anyrender_vello_cpu = { version = "0.19", features = ["multithreading", "filters"] }
 vello_hybrid = "0.1"
-wgpu = "29"
-wgpu_context = "0.9"
+wgpu = { version = "30" }
+wgpu_context = { version = "0.11" }
 # Per-device image cache for the shared hybrid renderer (SPIKE.md S1 finding 5).
-rustc-hash = "2"
+rustc-hash = { version = "2" }
 vello_common = "0.1"
-parley = { version = "0.11.1", default-features = false, features = ["std", "xz"] }
+parley = { version = "0.13", default-features = false, features = ["std", "xz"] }
 image = { version = "0.25.6", default-features = false, features = ["png", "jpeg"] }
 
 # Wayland client (shell-host and sill share one sctk major).
 smithay-client-toolkit = { version = "0.20", default-features = false, features = ["calloop", "xkbcommon"] }
-wayland-client = "0.31"
+wayland-client = { version = "0.31" }
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-protocols = { version = "0.32.13", features = ["client", "staging", "unstable"] }
-calloop = "0.14"
-calloop-wayland-source = "0.4"
-xkbcommon = "0.8"
-raw-window-handle = "0.6"
-keyboard-types = { version = "0.7", features = ["serde"] }
-cursor-icon = "1"
+calloop = { version = "0.14" }
+calloop-wayland-source = { version = "0.4" }
+xkbcommon = { version = "0.9" }
+raw-window-handle = { version = "0.6" }
+keyboard-types = { version = "0.8", features = ["serde"] }
+cursor-icon = { version = "1" }
 
 # Common.
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "net", "io-util", "process"] }
-thiserror = "2"
+thiserror = { version = "2" }
 # The logging facade: libraries log their failures; only the binary installs a logger.
-log = "0.4"
+log = { version = "0.4" }
 # Local wall-clock time with the system time zone (the bar clock); std cannot answer it.
-jiff = "0.2"
+jiff = { version = "0.2" }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1" }
 # Safe syscalls where std has none: SOCK_SEQPACKET for the palmrest socket (shell-host
 # input/palmrest.rs, palmrest), hidraw/uinput ioctls (palmrest). Already in every tree through
 # wayland-backend at 1.1.x; the features are the union of both users.
 rustix = { version = "1.1", default-features = false, features = ["std", "event", "fs", "net", "time", "process"] }
-futures-timer = "3"
-cssparser = "0.37"
-notify = "8.2"
+futures-timer = { version = "3" }
+cssparser = { version = "0.37" }
+notify = { version = "8.2" }
 # zbus: shell repos (sill, shell-host) and programs that own their tokio runtime (anyview) take
-# this tokio line and also enable `ds-settings/tokio`. quire and the other app repos take `zbus = { version = "5.19" }` with its default async-io backend: a library
+# this tokio line and also enable `ui-settings/tokio`. The other apps take `zbus = { version = "5.19" }` with its default async-io backend: a library
 # must not pick the executor for its consumers (mailo's blocking keyring calls under a tokio runtime
 # panicked when ds-settings forced zbus/tokio through feature unification).
 zbus = { version = "5.19", default-features = false, features = ["tokio"] }
-dirs = "6"
-toml = "1"
+dirs = { version = "6" }
+toml = { version = "1" }
 # SSR renders for component goldens and markup lint (dev-dependency in consumers).
-dioxus-ssr = "0.7"
+dioxus-ssr = { version = "0.8.0-alpha.3" }
 # Named directly for image paints in custom widgets (blitz re-exports nothing).
-peniko = "0.6"
+peniko = { version = "0.6" }
 # PDF output (ds-blitz `pdf`): pdfrum, the user's own pure-Rust PDF library
 # (github.com/PoHsuanLai/pdfrum, MIT OR Apache-2.0). `pdfrum-anyrender` is the anyrender painter
 # (scenes as vector PDF pages); it writes through pdfrum-edit (glyph-run fonts subset and
 # instanced, gradients, JPEG and PNG passthrough; `variable-fonts` lets the subsetter instance
 # variable and CFF2 faces). Every pdfrum crate comes from crates.io at one minor (0.5), so the tree holds
-# one copy of each (as quire's own manifest does).
-pdfrum-anyrender = "0.5.3"
-pdfrum-edit = { version = "0.5.3", features = ["variable-fonts"] }
+# one copy of each (as the bardo repository's own manifest does).
+pdfrum-anyrender = { version = "0.5" }
+pdfrum-edit = { version = "0.5", features = ["variable-fonts"] }
 pdfrum-object = "0.5.3"
-pdfrum-common = "0.5.3"
+pdfrum-common = { version = "0.5" }
 # Form fields read as data (their widgets, kinds, options): the facade hands out values, not where
 # a field is drawn. The tree already holds it through pdfrum.
 pdfrum-doc = "0.5.3"
 # Font tables read directly by ds-blitz's tests (cmap): the version parley already resolves at
 # the blitz rev. pdfrum pins its own skrifa for its painter; the two do not meet in a signature.
-skrifa = "0.44"
+skrifa = { version = "0.49" }
 # Reading PDFs back in tests (text, fonts, images, a rasterised page): dev-dependency only.
-pdfrum = { version = "0.5.3", default-features = false, features = ["vello-cpu"] }
+pdfrum = { version = "0.5", default-features = false, features = ["vello-cpu"] }
 # The print portal's fd, from a sealed anonymous file (ds-blitz's `print` feature, Linux only).
-memfd = "0.6"
+memfd = { version = "0.6" }
 # Spellchecking (ds-blitz's `spell` feature): a pure-Rust Hunspell-compatible checker,
 # MPL-2.0 (file-level copyleft, allowed by deny.toml), used unmodified. Dictionaries are the
 # system's (/usr/share/hunspell); none is bundled.
-spellbook = "0.4"
+spellbook = { version = "0.4" }
 # Proc-macro crates for ds-settings-derive.
 syn = { version = "2", features = ["full", "extra-traits"] }
-quote = "1"
-proc-macro2 = "1"
-proc-macro-crate = "3"
+quote = { version = "1" }
+proc-macro2 = { version = "1" }
+proc-macro-crate = { version = "3" }
 
 # Shell-only.
 upower_dbus = { git = "https://github.com/pop-os/dbus-settings-bindings", rev = "eed01dd3609e90e3c8cd043656734c500956c793" }
-logind-zbus = "5"
-libpulse-binding = "2.30"
-system-tray = "0.8.9"
-freedesktop-icons = "0.4"
-nucleo-matcher = "0.3.1"
-fend-core = "1.5.8"
+logind-zbus = { version = "5" }
+libpulse-binding = { version = "2.30" }
+system-tray = { version = "0.8.9" }
+freedesktop-icons = { version = "0.4" }
+nucleo-matcher = { version = "0.3.1" }
+fend-core = { version = "1.5.8" }
 clap = { version = "4", features = ["derive"] }
 # Single instance without D-Bus: one agent per user over a Unix socket or a named pipe, found by an
 # advisory lock (github.com/Bardo-DE/latchkey, MIT OR Apache-2.0). Taken at a full SHA, as docket and porter are;
-# `anyview-platform` uses it wherever the D-Bus instance (feature `quire-desktop`) is not built.
+# `anyview-platform` uses it wherever the D-Bus instance (feature `desktop`) is not built.
 # docket, at the desktop manifest's rev; porter and prov (its own repo, github.com/Bardo-DE/prov)
 # at the revs docket itself pins, with the same URL spelling, so Cargo sees one copy of each. `docket-provider`'s `dbus` feature serves
-# `org.quire.IntentProvider1`; `docket-dbus` names who may call it; `prov` is the label and name
+# `org.bardo.IntentProvider1`; `docket-dbus` names who may call it; `prov` is the label and name
 # vocabulary its signatures use.
-docket-provider = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f", features = ["dbus"] }
-docket-core = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f" }
-docket-dbus = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f" }
-docket-vocab = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f" }
-docket-manifest = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f" }
-docket-wire = { git = "https://github.com/Bardo-DE/docket.git", rev = "77be9598ddcb7cc2b010c2d8b0570d11c676097f" }
-prov = { git = "https://github.com/Bardo-DE/prov", rev = "628083b3b2a1f09d68a12d3d4bc256ad8c4a09cb" }
-porter-core = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-ids = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-latchkey = { git = "https://github.com/Bardo-DE/latchkey", rev = "b2ba95161ec9b375d066dec7495cb9ea4ebb673e" }
+action-provider = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", features = ["dbus"] }
+action-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+action-dbus = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+action-vocab = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+action-manifest = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+action-wire = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+provenance = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+account-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+base-ids = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+base-words = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+base-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+base-time = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+base-testkit = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+settings-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+settings-store-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+settings-types = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+service-locator = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 # ---- Companion / agent stack (agent-spec section 1.4) ----
 # Policy point: cedar-policy's lalrpop tree passes `cargo deny check licenses` (spike S-Cedar).
-cedar-policy = "4.13"
+cedar-policy = { version = "4.13" }
 # actions-mcp: pin the minor.
 rmcp = { version = "3.5", default-features = false, features = ["server", "transport-io"] }
 # model-http: one HTTP stack, Unix sockets. The cloud TLS stack is rustls, never OpenSSL.
-hyper = "1"
-hyper-util = "0.1.21"
-http-body-util = "0.1"
+hyper = { version = "1" }
+hyper-util = { version = "0.1.21" }
+http-body-util = { version = "0.1" }
 hyper-rustls = "0.27"
-rustls = "0.23"
-base64 = "0.22"
-fast_image_resize = "6.1.0"
-blake3 = "1"
+rustls = { version = "0.23" }
+base64 = { version = "0.22" }
+fast_image_resize = { version = "6.1.0" }
+blake3 = { version = "1" }
 # almanac-seal.
-chacha20poly1305 = "0.10"
-zeroize = "1"
-getrandom = "0.3"
+chacha20poly1305 = { version = "0.10" }
+zeroize = { version = "1" }
+getrandom = { version = "0.4.3" }
 # eventlog, recall: SQLCipher built from source with a vendored OpenSSL (spike S-SQL: FTS5 works
 # in an encrypted DB, a wrong key fails, licences pass the allow-list).
-rusqlite = { version = "0.40", features = ["bundled-sqlcipher-vendored-openssl"] }
-tar = "0.4"
-oo7 = "0.6"
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl"] }
+tar = { version = "0.4.46" }
+oo7 = { version = "0.6" }
 # recall-fastembed only; excluded from the gate.
 fastembed = "7.1"
 # Pinned at this minor so the repos that share this crate stay on one version.
-reis = "0.7"
-atspi = "0.30"
+reis = { version = "0.7" }
+atspi = { version = "0.30" }
 # voiced (docket): the capture device through pipewire-rs, MIT (libpipewire through bindgen;
 # agent-spec voice.md section 2.3, spike V-A).
-pipewire = "0.10"
+pipewire = { version = "0.10" }
 # Dev-dependencies.
-proptest = "1"
-tempfile = "3"
+proptest = { version = "1" }
+tempfile = { version = "3" }
 # ---- END PINNED BLOCK ----
 
-# anyview-only, outside the pinned block (they are not shared with quire, shell-host or sill).
+# anyview-only, outside the pinned block (they are not shared with the other apps).
 # Magic-byte file type detection: MIT. `anyview-core` sniffs a file's first 4 KiB with it.
-infer = "0.19"
+infer = { version = "0.19" }
 # Decoders and codecs of `anyview-image`. `image` itself is pinned above with png and jpeg only; the
 # crate adds the other formats through its own feature list (FINDINGS: pinned features).
 # JPEG XL decoder, pure Rust: MIT OR Apache-2.0.
-jxl-oxide = "0.12"
+jxl-oxide = { version = "0.12" }
 # SVG renderer, the version sill already resolves (0.48), without text so no font is read
 # implicitly: MPL-2.0-free, Apache-2.0 OR MIT.
-resvg = { version = "0.48", default-features = false }
+resvg = { version = "0.50", default-features = false }
 # EXIF reader (library name `exif`): BSD-2-Clause.
-kamadak-exif = "0.6"
+kamadak-exif = { version = "0.6" }
 # Splices EXIF and ICC segments in and out of JPEG, PNG and WebP containers: MIT OR Apache-2.0.
-img-parts = "0.4"
+img-parts = { version = "0.4" }
 # PSD (MIT OR Apache-2.0) and ICNS (MIT): pure Rust readers for the two container formats `image` lacks.
-psd = "0.3.5"
+psd = { version = "0.3.5" }
 icns = { version = "0.3", default-features = false }
 # AVIF encoder, pure Rust: BSD-3-Clause.
 ravif = { version = "0.13", default-features = false }
 # Unbounded channel whose receiver is a future, so a worker's result wakes the window's UI task:
 # MIT OR Apache-2.0 (already in the tree through dioxus).
-futures-channel = "0.3"
+futures-channel = { version = "0.3" }
 # `StreamExt::next` on that receiver, and the stream of a portal request's `Response` signals
 # (`anyview-platform`): MIT OR Apache-2.0.
 futures-util = { version = "0.3", default-features = false }
@@ -330,23 +335,23 @@ syntect = { version = "5", default-features = false, features = ["parsing", "dum
 # Markdown parser: MIT.
 pulldown-cmark = { version = "0.13.5", default-features = false, features = ["html"] }
 # Delimited tables: MIT OR Unlicense.
-csv = "1"
+csv = { version = "1" }
 # Spreadsheets (XLSX, ODS, XLS, XLSB) read into cells, pure Rust: MIT.
 calamine = { version = "0.38", default-features = false }
 # `anyview-archive`: the XML parts of an office document that name its title and author: MIT.
-quick-xml = "0.41"
+quick-xml = { version = "0.41" }
 # `anyview-archive`: listings of zip (central directory only; deflate to extract an entry): MIT.
 zip = { version = "9", default-features = false, features = ["deflate"] }
 # Tar archives, read as a stream: `tar` is in the pinned block (MIT OR Apache-2.0), with its default
 # features (a workspace dependency cannot switch them off for one member).
 # gzip streams, pure-Rust backend (already in the tree): MIT OR Apache-2.0.
-flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
 # Zstandard streams, pure Rust: MIT.
-ruzstd = "0.9.1"
+ruzstd = { version = "0.9.1" }
 # xz fixtures for tests, pure Rust: MIT.
-lzma-rs = "0.3"
+lzma-rs = { version = "0.3" }
 # bzip2 streams, the pure-Rust libbz2-rs-sys back end: MIT OR Apache-2.0.
-bzip2 = "0.6"
+bzip2 = { version = "0.6" }
 # xz streams, and the LZMA and LZMA2 decoders a 7z's packed header is checked through, pure Rust: Apache-2.0 (the 7z crate
 # uses it). It streams a block, which `lzma-rs` below (the test fixtures' encoder) does not.
 lzma-rust2 = { version = "0.16", default-features = false, features = ["std", "xz"] }
@@ -355,43 +360,43 @@ sevenz-rust2 = { version = "0.20", default-features = false }
 
 # `anyview-book`: the package of an EPUB (container, package document, contents) as a read-only tree; tolerant of
 # a DOCTYPE; MIT OR Apache-2.0 (already in the tree).
-roxmltree = "0.21"
+roxmltree = { version = "0.21" }
 
 # `anyview-font`: the zlib streams inside a WOFF font, pure Rust: MIT OR Zlib OR Apache-2.0 (already in the tree).
 miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 
 # Text encodings other than Unicode: (Apache-2.0 OR MIT) AND BSD-3-Clause.
-encoding_rs = "0.8"
+encoding_rs = { version = "0.8" }
 # Guesses which legacy encoding (Shift_JIS, GBK, KOI8-R...) a text file is in, for `anyview-text`, decoding with
 # encoding_rs: MIT OR Apache-2.0 (the detector Firefox uses).
-chardetng = "1"
+chardetng = { version = "1" }
 # Grapheme and word boundaries for the text editor's caret motion: MIT OR Apache-2.0 (already in the tree).
-unicode-segmentation = "1"
+unicode-segmentation = { version = "1" }
 
 # `anyview-platform`: the one crate that names D-Bus and the freedesktop file formats.
 # MD5 of a file URI, which names its thumbnail (the freedesktop thumbnail spec): MIT OR Apache-2.0.
-md-5 = "0.10"
+md-5 = { version = "0.10" }
 # Percent-encoding of a file URI: MIT OR Apache-2.0.
-percent-encoding = "2"
+percent-encoding = { version = "2.3" }
 # Reads and writes the PNG text chunks a thumbnail carries (Thumb::URI, Thumb::MTime): MIT OR Apache-2.0.
-png = "0.18"
+png = { version = "0.18" }
 # TIFF read and write for edits that keep every page and tag; `image` already pulls it in with these defaults.
-tiff = "0.11"
+tiff = { version = "0.11" }
 # `anyview-media` (feature `player`): playback into a caller-owned wgpu texture, MIT OR Apache-2.0; the
-# rev is mpv-wgpu master. Only its `subprocess` feature is taken: the person's own `mpv` runs as a child
+# rev is mpv-wgpu's wgpu-30 branch. Only its `subprocess` feature is taken: the person's own `mpv` runs as a child
 # process with mpv-wgpu's C plugin loaded into it, so no libmpv and no `rsmpv` is linked, and the
 # distribution's GPL mpv stays a program we run.
-mpv-wgpu-player = { git = "https://github.com/Bardo-DE/mpv-wgpu", rev = "64884b908bc595e70fe4a9270b23633204fd14bb", default-features = false, features = ["subprocess"] }
+mpv-wgpu-player = { git = "https://github.com/Bardo-DE/mpv-wgpu", rev = "4de272be0107586452d11da784db046a5e53f98b", default-features = false, features = ["subprocess"] }
 # `anyview-peek` (feature `media`): a recording's facts, tags and cover without decoding it, pure Rust.
 # `symphonia` reads audio (MP3, AAC and ALAC in MP4, FLAC, Ogg Vorbis and Opus, WAV, AIFF): MPL-2.0,
 # metadata and probing only, no decoder is called. Features: the container readers and the tag formats.
 symphonia = { version = "0.6", default-features = false, features = ["aac", "aiff", "alac", "flac", "id3v1", "id3v2", "ape", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 # `anyview-peek` (feature `media`): the movie header of an MP4, MOV or M4V (tracks, sizes, codecs,
 # length, tags and cover), from Mozilla's parser: MPL-2.0.
-mp4parse = "0.17"
+mp4parse = { version = "0.17" }
 # `anyview-peek` (feature `media`): the segment info, tracks, tags and attachments of a Matroska or
 # WebM file: Zlib OR MIT OR Apache-2.0.
-matroska-demuxer = "0.8"
+matroska-demuxer = { version = "0.8" }
 # `anyview-media` (feature `audio`): the sound card, for the built-in audio player that plays when the
 # person has no mpv. cpal's only dependency on Linux that is not Rust is libasound (an audio device
 # library, no codec: PipeWire and PulseAudio answer through its `default` device). No JACK, no ASIO.
@@ -402,39 +407,16 @@ cpal = { version = "0.17", default-features = false }
 pollster = "0.4"
 
 # `anyview`: moving a file to the freedesktop trash, in one call. Pure Rust on Linux (no bus): MIT.
-trash = "5"
+trash = { version = "5" }
 
-# The vello and anyrender forks (branch quire-filters) that make every CSS `filter` function paint
-# on both backends. Copied from quire's root manifest at the rev pinned above; a dependency's
-# [patch] is ignored by its consumers, so this workspace root has to repeat it. `anyview-peek` is
-# the first crate here that names the renderer.
-# vello and anyrender come from our forks (github.com/Bardo-DE/vello and /anyrender, branch
-# quire-filters): the colour matrix filter, multi-threaded filter layers and CSS filter lists, so
+# The vello and anyrender forks that make every CSS `filter` function paint
+# on both backends. Copied from the bardo repository's root manifest at the rev pinned above; a dependency's
+# [patch] is ignored by its consumers, so this workspace root has to repeat it. `ui-blitz` is
+# the crate here that names the renderer.
+# vello and anyrender come from our forks (github.com/Bardo-DE/vello and /anyrender): the colour matrix filter, multi-threaded filter layers and CSS filter lists, so
 # every CSS `filter` function paints on both backends; d4ae3885 lets a window renderer name the wgpu
 # backends it probes, falling back once to the default set; 03fcbe4c does not carry a skipped frame into the next one on vello_hybrid; vello 5c986661 draws colour-emoji bitmap glyphs on vello_hybrid. Move back to crates.io once upstream has
 # them (blitz-kit docs/blitz-gaps.md tracks the PRs).
-[patch.crates-io]
-vello_common = { git = "https://github.com/Bardo-DE/vello", rev = "5c986661c9e943d26dac8e8ea7812895947722b8" }
-vello_cpu = { git = "https://github.com/Bardo-DE/vello", rev = "5c986661c9e943d26dac8e8ea7812895947722b8" }
-vello_hybrid = { git = "https://github.com/Bardo-DE/vello", rev = "5c986661c9e943d26dac8e8ea7812895947722b8" }
-vello_sparse_shaders = { git = "https://github.com/Bardo-DE/vello", rev = "5c986661c9e943d26dac8e8ea7812895947722b8" }
-glifo = { git = "https://github.com/Bardo-DE/vello", rev = "5c986661c9e943d26dac8e8ea7812895947722b8" }
-anyrender = { git = "https://github.com/Bardo-DE/anyrender", rev = "03fcbe4c746d2334d3fb91e63641741f3dacc826" }
-anyrender_vello_cpu = { git = "https://github.com/Bardo-DE/anyrender", rev = "03fcbe4c746d2334d3fb91e63641741f3dacc826" }
-anyrender_vello_hybrid = { git = "https://github.com/Bardo-DE/anyrender", rev = "03fcbe4c746d2334d3fb91e63641741f3dacc826" }
-wgpu_context = { git = "https://github.com/Bardo-DE/anyrender", rev = "03fcbe4c746d2334d3fb91e63641741f3dacc826" }
-pixels_window_renderer = { git = "https://github.com/Bardo-DE/anyrender", rev = "03fcbe4c746d2334d3fb91e63641741f3dacc826" }
-# dioxus-core 0.7.10 can spin forever in VirtualDom::wait_for_work: a task woken and then cancelled
-# before it is polled (a use_resource restart) leaves an empty entry in the dirty-task queue that
-# pop_task never removes. Fixed upstream in DioxusLabs/dioxus#5554 (0.8-alpha only); this fork
-# (github.com/Bardo-DE/dioxus, branch quire-0.7) backports it onto 0.7.10. Remove when quire
-# moves to dioxus 0.8.
-dioxus-core = { git = "https://github.com/Bardo-DE/dioxus", rev = "a615fd9f09e272c688a45e366161c576cecf0439" }
-dioxus-core-types = { git = "https://github.com/Bardo-DE/dioxus", rev = "a615fd9f09e272c688a45e366161c576cecf0439" }
-generational-box = { git = "https://github.com/Bardo-DE/dioxus", rev = "a615fd9f09e272c688a45e366161c576cecf0439" }
-subsecond = { git = "https://github.com/Bardo-DE/dioxus", rev = "a615fd9f09e272c688a45e366161c576cecf0439" }
-subsecond-types = { git = "https://github.com/Bardo-DE/dioxus", rev = "a615fd9f09e272c688a45e366161c576cecf0439" }
-
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"
@@ -446,7 +428,7 @@ unwrap_used = "deny"
 wildcard_enum_match_arm = "deny"
 match_wildcard_for_single_variants = "deny"
 
-# Line tables only, as quire and sill build, locally and in CI: backtraces keep file and line,
+# Line tables only, as the other apps build, locally and in CI: backtraces keep file and line,
 # and a test binary links in a fraction of the memory and disk (full debuginfo made each link about
 # 5.5 GB and one lane's target about 300 GB on the shared machine). `test` inherits `dev`.
 [profile.dev]
@@ -466,33 +448,16 @@ strip = "debuginfo"
 # Pinned dependencies still name these moved repos by their old PoHsuanLai URLs. The patches read
 # them at the same revs from github.com/Bardo-DE, so each crate has one source and nothing is
 # fetched through the old URLs. Delete a block when no pinned rev names that URL any more.
-[patch."https://github.com/PoHsuanLai/almanac"]
-almanac-core = { git = "https://github.com/Bardo-DE/almanac", rev = "05c5b8c021be8694740225f46a99df3f7bd29f38" }
 
-[patch."https://github.com/PoHsuanLai/bulkhead"]
-bulkhead = { git = "https://github.com/Bardo-DE/bulkhead", rev = "fe1087903357e7cb99152caa5ef8e9dff4e1be7f" }
-
-[patch."https://github.com/PoHsuanLai/peephole"]
-peephole-bus = { git = "https://github.com/Bardo-DE/peephole", tag = "v0.1.11" }
-peephole-core = { git = "https://github.com/Bardo-DE/peephole", tag = "v0.1.11" }
-peephole = { git = "https://github.com/Bardo-DE/peephole", tag = "v0.1.11" }
-
-[patch."https://github.com/PoHsuanLai/porter"]
-porter-capability = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-core = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-dbus = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-ids = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-infer = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-match = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-tailscale = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-porter-wire = { git = "https://github.com/Bardo-DE/porter", rev = "31799cfa9a355df8f57af99a2f060a65c980601d" }
-
-[patch."https://github.com/PoHsuanLai/prov"]
-prov = { git = "https://github.com/Bardo-DE/prov", rev = "628083b3b2a1f09d68a12d3d4bc256ad8c4a09cb" }
-
-[patch."https://github.com/PoHsuanLai/stoker"]
-cua-action = { git = "https://github.com/Bardo-DE/stoker", rev = "c8fed624534867659448ac417992bac4f0f47e28" }
-genai-names = { git = "https://github.com/Bardo-DE/stoker", rev = "c8fed624534867659448ac417992bac4f0f47e28" }
-model-provider = { git = "https://github.com/Bardo-DE/stoker", rev = "c8fed624534867659448ac417992bac4f0f47e28" }
-vision-prep = { git = "https://github.com/Bardo-DE/stoker", rev = "c8fed624534867659448ac417992bac4f0f47e28" }
-
+[patch.crates-io]
+anyrender = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
+anyrender_svg = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
+anyrender_vello_cpu = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
+anyrender_vello_gpu = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
+glifo = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+pdfrum-anyrender = {git = "https://github.com/PoHsuanLai/pdfrum", rev = "dea36b2adf11c1a53f5e92bfdafeba17cdf2b1de"}
+vello_common = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+vello_cpu = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+vello_gpu = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+vello_gpu_shaders = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+wgpu_context = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}

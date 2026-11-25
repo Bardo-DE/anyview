@@ -4,7 +4,7 @@ use super::super::find::{FindHits, FindOut, HitCount, HitIndex, StageFind};
 use super::super::zoom::{ContentScale, ZoomDir};
 use crate::typed::TypedText;
 use anyview_core::{LineIndex, Resume};
-use ds_core::word::Word;
+use base_words::Word;
 
 /// Whether long lines wrap at the window's edge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word, Default)]
@@ -219,8 +219,8 @@ pub enum TextIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for TextIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for TextIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         TextIn::Elapsed
     }
 }

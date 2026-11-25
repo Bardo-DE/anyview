@@ -7,13 +7,13 @@ use crate::pdf_fixture;
 use crate::support;
 
 use anyview::media::MediaPlugins;
-use ds::prelude::{Scale, ShortcutKey};
-use ds_blitz::{Extent, ScreenArea, ScreenOf};
-use ds_harness::{Input, SizerAck, WindowScreen};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use support::{Rig, VIEW, Wired, open_wired, until};
+use ui_blitz::{Extent, ScreenArea, ScreenOf};
+use ui_components::prelude::{Scale, ShortcutKey};
+use ui_harness::{Input, SizerAck, WindowScreen};
 
 /// A PDF's window: its first page (612 by 792) and the sidebar (232 wide), which a PDF opens
 /// shown, so the page keeps its width.
@@ -185,7 +185,7 @@ fn the_arrow_keys_move_to_the_next_file_and_size_the_window_to_it() {
 #[test]
 fn at_scale_200_each_file_is_asked_for_in_logical_pixels() {
     let dir = tempfile::tempdir().unwrap();
-    // quire counts scale in 120ths: 240 is a 2x output, the owner's.
+    // the toolkit counts scale in 120ths: 240 is a 2x output, the owner's.
     let screen = ScreenArea::new(Extent::new(3840, 2160), Scale(240), ScreenOf::Window).unwrap();
     let wired = Wired {
         screen: WindowScreen::Area(screen),
@@ -237,7 +237,7 @@ fn a_compositor_that_ignores_the_request_is_not_asked_again() {
     let mut rig = pdf_then_picture(dir.path(), wired);
     page_is_up(&mut rig);
     settle(&mut rig);
-    // Past quire's 500 ms for an answer, and the request is spent, not retried.
+    // Past the toolkit's 500 ms for an answer, and the request is spent, not retried.
     rig.harness.advance(Duration::from_millis(600));
     settle(&mut rig);
     assert_eq!(requests(&rig), vec![PAGE_AND_PANEL]);

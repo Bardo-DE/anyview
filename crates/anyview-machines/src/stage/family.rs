@@ -1,6 +1,6 @@
 //! Which stage a file gets.
 
-use ds_core::word::Word;
+use base_words::Word;
 
 /// The family of stage that shows a file; decided once a file has been sniffed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]
@@ -17,6 +17,6 @@ pub enum StageFamily {
     Table,
     /// JSON and JSON Lines: a tree that opens node by node.
     Tree,
-    /// No stage: the file shows its facts (`StageSupport::PeekOnly`).
+    /// No stage: the file shows its facts (`has_stage` is false).
     PeekOnly,
 }

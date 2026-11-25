@@ -11,8 +11,8 @@ use anyview_pdf::{
     Backend, End, Hits, PdfBackend, PdfDone, PdfJob, PdfLink, Priority, Raster, SearchQuery,
     TileBatch, TileKey, page_links, page_words,
 };
-use ds_blitz::{Gpu, PixelFormat, Pixels, TextureHandle};
 use std::sync::Arc;
+use ui_blitz::{Gpu, PixelFormat, Pixels, TextureHandle};
 
 /// The resolution of a thumbnail: small enough to draw in a blink, large enough for a panel's
 /// column on a dense screen.
@@ -269,8 +269,8 @@ fn upload(gpu: &Gpu, raster: &Raster) -> Upload {
     };
     match gpu.upload(&pixels) {
         Ok(texture) => Upload::Done(texture),
-        Err(ds_blitz::GpuError::NotReady) => Upload::Later,
-        Err(ds_blitz::GpuError::TooLarge { max: _ }) => Upload::Never,
+        Err(ui_blitz::GpuError::NotReady) => Upload::Later,
+        Err(ui_blitz::GpuError::TooLarge { max: _ }) => Upload::Never,
     }
 }
 

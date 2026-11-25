@@ -6,9 +6,9 @@ use crate::io::{MediaLine, MediaPlayback, OpenError, OpenPort};
 use anyview_core::{
     FactGroup, FactLabel, FactValue, Facts, FormatKind, MediaTags, Sniffed, Source,
 };
-use ds::components::content::image_source::ImageSource;
-use ds_blitz::TextureHandle;
 use std::sync::Arc;
+use ui_blitz::TextureHandle;
+use ui_components::components::content::image_source::ImageSource;
 
 /// A video or audio file, playing. Dropping the last holder of the document ends the player, so
 /// a window that closes, or a file the person walks away from, silences itself.

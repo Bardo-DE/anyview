@@ -20,9 +20,9 @@ use anyview_core::{
     Adjust, Edit, FilePath, NonEmpty, PixelLen, PixelSize, QuarterTurn, RasterExport, RasterTarget,
     Sequence, SequenceOrigin,
 };
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn path(text: &str) -> FilePath {
     FilePath::new(text).unwrap()

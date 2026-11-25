@@ -4,7 +4,7 @@
 
 use crate::families::text::tabs;
 use anyview_text::Session;
-use ds::host::position::{TextPosition, TextRange};
+use ui_components::host::position::{TextPosition, TextRange};
 
 /// The text of `line`, as the buffer holds it.
 fn text_of(session: &Session, line: usize) -> String {

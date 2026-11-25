@@ -184,8 +184,8 @@ fn every_request_of_the_window_is_placed_as_the_table_says() {
             file(FileRequest::Provide(Helper::VideoPlayback)),
         ),
         (
-            HostRequest::TurnOn("org.quire.anyview.Mpv".to_owned()),
-            file(FileRequest::TurnOn("org.quire.anyview.Mpv".to_owned())),
+            HostRequest::TurnOn("org.bardo.anyview.Mpv".to_owned()),
+            file(FileRequest::TurnOn("org.bardo.anyview.Mpv".to_owned())),
         ),
     ];
     for (request, want) in &table {

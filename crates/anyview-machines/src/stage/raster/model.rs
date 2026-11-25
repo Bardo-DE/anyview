@@ -7,10 +7,10 @@
 use super::super::media::StepDirection;
 use super::super::zoom::{Viewport, ZoomDir};
 use anyview_core::{DocPoint, Permille, QuarterTurn, Resume, Zoom};
-use ds_core::time::stamp::Stamp;
 use std::num::NonZeroU32;
 use std::sync::Arc;
 use std::time::Duration;
+use ui_core::time::stamp::Stamp;
 
 /// A frame of an animated image, from 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -178,8 +178,8 @@ pub enum RasterIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for RasterIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for RasterIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         RasterIn::Elapsed
     }
 }

@@ -5,14 +5,12 @@ use super::doc::MediaDoc;
 use super::live::MediaLive;
 use crate::families::view::{Held, StageCx};
 use crate::{MediaIn, PanelTab, StageIn, TrackKind};
-use anyview_core::{
-    ChapterIndex, MediaTime, MediaTrack, Speed, StreamKind, TrackChoice, TrackPlay,
-};
+use anyview_core::{MediaTime, MediaTrack, Speed, StreamKind, TrackChoice};
 use dioxus::prelude::*;
-use ds::components::menus::pop_up_button::PopUpButton;
-use ds::prelude::{Common, MenuItem, Row};
-use ds_core::vocab::{RowState, Selection};
 use std::sync::Arc;
+use ui_components::components::menus::pop_up_button::PopUpButton;
+use ui_components::prelude::{Common, MenuItem, Row};
+use ui_core::vocab::RowState;
 
 /// The panel's body for `tab`, when the recording has something for it beyond its facts.
 pub(super) fn body(doc: &Arc<MediaDoc>, tab: PanelTab, cx: &StageCx) -> Option<Element> {
@@ -45,13 +43,6 @@ pub(super) fn clock_text(at: MediaTime) -> String {
         format!("{hours}:{minutes:02}:{seconds:02}")
     } else {
         format!("{minutes}:{seconds:02}")
-    }
-}
-
-fn selected(is: bool) -> Selection {
-    match is {
-        true => Selection::Selected,
-        false => Selection::Unselected,
     }
 }
 
@@ -110,25 +101,25 @@ fn track_list(
     if tracks.is_empty() {
         return rsx! {};
     }
-    let none_playing = tracks.iter().all(|track| track.play == TrackPlay::Idle);
+    let none_playing = tracks.iter().all(|track| !track.playing);
     let offers_off = matches!(kind, StreamKind::Subtitles);
     rsx! {
         p { class: "viewer-tracks-heading", "{heading}" }
         if offers_off {
             Row {
                 title: "Off",
-                state: RowState { selection: selected(none_playing), ..RowState::default() },
+                state: RowState { selection: none_playing, ..RowState::default() },
                 onclick: move |_| send.call(pick(which, TrackChoice::Off)),
             }
         }
         for track in tracks {
             {
-                let (id, playing) = (track.id, track.play == TrackPlay::Playing);
+                let (id, playing) = (track.id, track.playing);
                 rsx! {
                     Row {
-                        key: "{which:?}-{id.0}",
+                        key: "{which:?}-{id}",
                         title: track.name(),
-                        state: RowState { selection: selected(playing), ..RowState::default() },
+                        state: RowState { selection: playing, ..RowState::default() },
                         onclick: move |_| send.call(pick(which, TrackChoice::Track(id))),
                     }
                 }
@@ -149,13 +140,13 @@ fn Chapters(doc: Held<MediaDoc>, cx: StageCx) -> Element {
         div { class: "viewer-chapters", role: "list",
             for (at, chapter) in live.chapters.iter().enumerate() {
                 {
-                    let index = ChapterIndex(u32::try_from(at).unwrap_or(u32::MAX));
+                    let index = u32::try_from(at).unwrap_or(u32::MAX);
                     let title = if chapter.title.is_empty() {
                         format!("Chapter {}", at + 1)
                     } else {
                         chapter.title.clone()
                     };
-                    let state = RowState { selection: selected(now == Some(at)), ..RowState::default() };
+                    let state = RowState { selection: now == Some(at), ..RowState::default() };
                     rsx! {
                         Row {
                             key: "{at}",

@@ -1,7 +1,7 @@
 //! What the viewer tells the player, as data.
 
-use anyview_core::{ChapterIndex, FilePath, MediaTime, Speed, StreamKind, TrackChoice, Volume};
-use ds_core::word::Word;
+use anyview_core::{FilePath, MediaTime, Speed, StreamKind, TrackChoice, Volume};
+use base_words::Word;
 use std::num::NonZeroU32;
 
 /// Whether the recording is advancing.
@@ -72,7 +72,7 @@ pub enum MediaCommand {
     /// Jump to the next or previous chapter.
     StepChapter(Direction),
     /// Jump to a chapter.
-    GoToChapter(ChapterIndex),
+    GoToChapter(u32),
     /// Show the next or previous frame; the player holds.
     FrameStep(Direction),
     /// Save the frame on screen to `to`; the extension picks the format.

@@ -12,12 +12,11 @@ use anyview_core::{
     DocPoint, FileAction, MediaLength, MediaTime, PixelLen, PixelSize, RasterExport, RasterTarget,
     Resize, Resume, Zoom,
 };
-use ds_core::vocab::Shown;
 use std::time::Duration;
 
 pub(super) const QUICK: Duration = Duration::from_millis(150);
 pub(super) const FADE_IN: ViewerOut = ViewerOut::Chrome(ChromeOut::Fade {
-    to: Shown::Visible,
+    shown: true,
     over: QUICK,
 });
 

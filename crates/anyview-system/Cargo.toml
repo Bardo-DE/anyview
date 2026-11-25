@@ -1,0 +1,56 @@
+[package]
+name = "anyview-system"
+description = "The viewer's own services at the system's edge: media session, print, share, reveal, file chooser, links, Settings, window stacking, starting programs, and finding and asking plugins, each a trait with a Linux implementation and a fake."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# The Linux desktop's services: D-Bus (the media session, the file chooser and print portals, the
+# file manager, Settings) and the freedesktop application entries. Opt in: the default build is the
+# traits, the portable implementations and the `testing` fakes, with no zbus. The code behind the
+# feature is also gated on `target_os = "linux"`, so a build for another platform ignores it.
+default = []
+desktop = ["dep:zbus", "dep:memfd", "dep:futures-util", "dep:percent-encoding"]
+# The fakes (`anyview_system::testing`), for the tests of the crates that consume the traits. With
+# `desktop`, the client of the media session on the shared private bus.
+testing = ["dep:base-testkit"]
+
+[dependencies]
+anyview-core = { workspace = true }
+# The shared platform edge: `Env`, `BusRoute`, `PlatformError`, `ThumbPixels`, `file_uri`.
+anyview-platform = { workspace = true }
+anyview-plugin = { workspace = true }
+anyview-plugin-protocol = { workspace = true }
+base-fs = { workspace = true }
+base-words = { workspace = true }
+log = { workspace = true }
+plugin-host = { workspace = true, features = ["host"] }
+# The file that turns Extensions off, and its place in the config directory.
+settings-store-fs = { workspace = true }
+settings-types = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+# The folder scan of Extensions and the file that turns some off.
+ui-extensions = { workspace = true }
+
+# Only a Linux build has a session bus and the freedesktop entries; `desktop` names them.
+[target.'cfg(target_os = "linux")'.dependencies]
+base-testkit = { workspace = true, features = ["dbus"], optional = true }
+futures-util = { workspace = true, optional = true }
+memfd = { workspace = true, optional = true }
+percent-encoding = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# The integration tests use the fakes and, with `desktop`, the shared private bus.
+anyview-system = { path = ".", default-features = false, features = ["testing"] }
+base-testkit = { workspace = true, features = ["dbus"] }
+tempfile = { workspace = true }
+zbus = { workspace = true }

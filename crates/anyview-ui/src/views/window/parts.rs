@@ -12,8 +12,8 @@ use crate::{
 };
 use anyview_core::{FileAction, FilePath};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::prelude::*;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::prelude::*;
 
 /// The tabs the info panel offers for `current`, the document on screen: its own, with the
 /// recording's according to what the player can do. A pane draws the panel only when its host

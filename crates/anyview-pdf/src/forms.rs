@@ -6,7 +6,7 @@
 use crate::document::PdfDocument;
 use crate::error::PdfError;
 use crate::geometry::displayed;
-use anyview_core::{FieldFill, FormWidget, PageIndex, PageRect, WidgetAccess, WidgetKind};
+use anyview_core::{FieldFill, FormWidget, PageIndex, PageRect, WidgetKind};
 use pdfrum::{SaveOptions, Subtype};
 use pdfrum_common::{Diagnostics, Limits};
 use pdfrum_doc::form::{Field, FieldKind, Form, field_attr};
@@ -81,11 +81,7 @@ fn widget_of(
         FieldKind::List => WidgetKind::List,
         FieldKind::Button | FieldKind::Signature => return None,
     };
-    let access = if field.flags.is_read_only() {
-        WidgetAccess::ReadOnly
-    } else {
-        WidgetAccess::Editable
-    };
+    let read_only = field.flags.is_read_only();
     let on = if kind.is_toggle() {
         on_state(dict, r)
     } else {
@@ -106,7 +102,7 @@ fn widget_of(
     Some(FormWidget {
         name: field.name.clone(),
         kind,
-        access,
+        read_only,
         page,
         rect,
         value,

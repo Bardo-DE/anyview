@@ -1,11 +1,11 @@
 use super::*;
-use crate::command::{Command, StageCommand};
+use crate::command::{Command, FindOption, StageCommand};
 use crate::keys::{Act, Press};
 use crate::stage::HitIndex;
 use crate::typed::TypedText;
-use anyview_core::{FileAction, FindOption};
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use anyview_core::FileAction;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const EXPORT: Command = Command::File(FileAction::Export);
 const ROTATE: Command = Command::File(FileAction::RotateRight);
@@ -29,7 +29,7 @@ const BRIEF: PaletteScope = PaletteScope::Find(HitList::Brief);
 const WHOLE: PaletteScope = PaletteScope::Find(HitList::Whole);
 
 /// Name, ranked rows, state and scope before, input, state and scope after, outputs. The generic
-/// walk (moves, Enter, a click, Esc, the clamps) is quire's to test; these are the scope's.
+/// walk (moves, Enter, a click, Esc, the clamps) is the toolkit's to test; these are the scope's.
 type Case = (
     &'static str,
     &'static [Command],

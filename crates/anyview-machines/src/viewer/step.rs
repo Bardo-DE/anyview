@@ -19,8 +19,8 @@ use crate::palette::Palette;
 use crate::panel::{PanelIn, PanelTab};
 use crate::sheet::{Departure, Sheet, SheetIn, SheetOut};
 use crate::stage::{Stage, StageIn};
-use ds_core::machine::{Elapsed, Machine};
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::{Elapsed, Machine};
+use ui_core::time::stamp::Stamp;
 
 impl Machine for Viewer {
     type In = ViewerIn;

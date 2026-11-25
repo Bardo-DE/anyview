@@ -6,14 +6,14 @@ use crate::{
     ExportDraft, ExportFacts, ExportKindPick, ExportOption, MediaOffer, PageSpan, kind_hint,
     kind_name,
 };
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::content::text_runs::TextLine;
-use ds::components::controls::button_model::Answers;
-use ds::components::lists::list::model::ListStyle;
-use ds::components::overlays::sheet_attach::Attach;
-use ds::prelude::{Button, Form, FormSection, List, ListItem, Row, Sheet};
-use ds_core::vocab::{RowState, Selection};
-use ds_core::word::Word;
+use ui_components::components::content::text_runs::TextLine;
+use ui_components::components::controls::button_model::Answers;
+use ui_components::components::lists::list::model::ListStyle;
+use ui_components::components::overlays::sheet_attach::Attach;
+use ui_components::prelude::{Button, Form, FormSection, List, ListItem, Row, Sheet};
+use ui_core::vocab::RowState;
 
 /// The list of formats: a row each, with its hint under its name, the chosen one selected. The
 /// arrow keys move through it as through any list.
@@ -26,11 +26,7 @@ fn formats(
         .into_iter()
         .map(|kind| {
             let state = RowState {
-                selection: if kind == chosen {
-                    Selection::Selected
-                } else {
-                    Selection::Unselected
-                },
+                selection: kind == chosen,
                 ..RowState::default()
             };
             ListItem::row(

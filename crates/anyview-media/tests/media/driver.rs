@@ -7,10 +7,7 @@
 
 use crate::support;
 
-use anyview_core::{
-    ChapterIndex, MediaTime, Speed, StreamKind, TrackChoice, TrackId, TrackPlay, VideoPresence,
-    Volume,
-};
+use anyview_core::{MediaTime, Speed, StreamKind, TrackChoice, VideoPresence, Volume};
 use anyview_media::{
     Continuation, Direction, EndReason, MediaCommand, MediaDriver, MediaEvent, Pace, PictureSlot,
     ShotContent,
@@ -221,20 +218,18 @@ fn track_chapter_and_speed_instructions_are_carried_out() {
     });
     rig.send(MediaCommand::SelectTrack {
         kind: StreamKind::Audio,
-        choice: TrackChoice::Track(TrackId(2)),
+        choice: TrackChoice::Track(2),
     });
     rig.send(MediaCommand::CycleTrack(StreamKind::Subtitles));
-    rig.send(MediaCommand::GoToChapter(ChapterIndex(0)));
+    rig.send(MediaCommand::GoToChapter(0));
     rig.send(MediaCommand::StepSpeed(Direction::Forward));
     rig.until(
         "the tracks to be reported with the second audio playing",
         |events| {
             support::last_tracks(events).is_some_and(|tracks| {
-                tracks.iter().any(|track| {
-                    track.kind == StreamKind::Audio
-                        && track.id == TrackId(2)
-                        && track.play == TrackPlay::Playing
-                })
+                tracks
+                    .iter()
+                    .any(|track| track.kind == StreamKind::Audio && track.id == 2 && track.playing)
             })
         },
     );

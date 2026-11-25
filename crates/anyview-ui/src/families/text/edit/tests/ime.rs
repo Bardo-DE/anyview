@@ -4,8 +4,8 @@
 #![allow(clippy::unwrap_used)]
 
 use super::support::{Rig, SCALES, near};
-use ds::prelude::ShortcutKey;
-use ds_harness::Input;
+use ui_components::prelude::ShortcutKey;
+use ui_harness::Input;
 
 #[test]
 fn a_zhuyin_composition_shows_underlined_at_the_caret_then_commits() {

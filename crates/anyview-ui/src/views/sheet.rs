@@ -3,13 +3,12 @@
 
 use crate::{EditCaution, HelperPhase, HelperWords, TypedText, VersionKey, VersionList, Wanted};
 use anyview_core::{Edit, Fact, Helper};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::controls::button_model::Answers;
-use ds::components::controls::copy_state::CopyState;
-use ds::components::overlays::alert_model::{AlertButton, AlertRole};
-use ds::prelude::{Alert, Button, Choice, FieldFocus, RadioGroup, Sheet, TextField};
-use ds_core::word::Word;
-use ds_shell::helpers::{HelperPhase as Sheeted, HelperSheet};
+use ui_components::components::controls::button_model::Answers;
+use ui_components::components::overlays::alert_model::{AlertButton, AlertRole};
+use ui_components::prelude::{Alert, Button, Choice, FieldFocus, RadioGroup, Sheet, TextField};
+use ui_shell::helpers::{HelperPhase as Sheeted, HelperSheet};
 
 /// "Move to Trash?": Esc cancels, the destructive button is never the default.
 #[component]
@@ -202,7 +201,7 @@ pub(super) fn UnavailableSheet(
     }
 }
 
-/// Asking to install a tool the open file needs, then following the install: quire's sheet, whose
+/// Asking to install a tool the open file needs, then following the install: the toolkit's sheet, whose
 /// phase the machine holds. Return installs and Esc is Not Now, as the sheet's own keys say.
 #[component]
 pub(super) fn InstallSheet(
@@ -214,7 +213,7 @@ pub(super) fn InstallSheet(
     let HelperWords { app, tool, purpose } = words;
     // The sheet says "Copied" once the command is on the clipboard; a clipboard that cannot be
     // written leaves the button as it was, as a copy in a text does.
-    let mut copy = use_signal(|| CopyState::Idle);
+    let mut copy = use_signal(|| false);
     let phase = match phase {
         HelperPhase::Ask => Sheeted::Ask,
         HelperPhase::Installing => Sheeted::Installing,
@@ -230,8 +229,8 @@ pub(super) fn InstallSheet(
             phase,
             copy: copy(),
             on_copy: move |command: String| {
-                if ds_blitz::clipboard::write_text(&command).is_ok() {
-                    copy.set(CopyState::Copied);
+                if ui_host_hooks::clipboard::write_text(&command).is_ok() {
+                    copy.set(true);
                 }
             },
             on_install: move |()| oninstall.call(()),

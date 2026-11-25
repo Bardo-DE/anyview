@@ -4,7 +4,7 @@
 
 use anyview_core::{FilePath, MediaTags, MediaTime, Volume};
 use anyview_media::{EndReason, MediaEvent, Pace};
-use anyview_platform::{Ability, Artwork, MediaState, PlaybackStatus, TrackSerial};
+use anyview_system::{Ability, Artwork, MediaState, PlaybackStatus, TrackSerial};
 
 /// How many reports of a moving position pass between two published ones: the player reports
 /// ten a second, and the desktop polls the position about once.

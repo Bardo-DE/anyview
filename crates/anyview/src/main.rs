@@ -3,7 +3,7 @@
 
 use anyview::program::run;
 use anyview_core::FilePath;
-use anyview_platform::Env;
+use anyview_system::SystemEnv;
 use std::ffi::OsString;
 use std::process::ExitCode;
 
@@ -14,7 +14,7 @@ fn main() -> ExitCode {
         .map_err(|error| error.to_string())
         .and_then(|dir| FilePath::new(dir).map_err(|error| error.to_string()));
     match cwd {
-        Ok(cwd) => run(&args, &cwd, Env::from_process()),
+        Ok(cwd) => run(&args, &cwd, SystemEnv::from_process()),
         Err(error) => {
             eprintln!("anyview: cannot find the working directory: {error}");
             ExitCode::FAILURE

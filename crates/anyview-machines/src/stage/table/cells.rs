@@ -8,7 +8,7 @@ use super::model::{CellFocus, CellStep, Cells, ColumnNo, TableIn, TableOut, Tabl
 use crate::stage::data_edits::{self, AfterTyping, Taken, TypingIn, TypingSeed};
 use crate::stage::row::RowNo;
 use crate::stage::text::Editable;
-use ds_core::selection::RowSelection;
+use ui_core::selection::RowSelection;
 
 /// What an input about cells left: the picked rows, the sort, the cells, and what is asked.
 pub(super) struct Worked {

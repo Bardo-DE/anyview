@@ -9,7 +9,7 @@ use crate::families::{
 };
 use crate::{ColumnSort, SaveEnd, SheetNo, TextView, Ticket, TypedText, VersionRow};
 use anyview_core::{FilePath, FileStamp, FindOptions, LineIndex, Sequence};
-use anyview_text::{EditRefusal, EditStamp, EditText, TableEdits};
+use anyview_text::{EditError, EditStamp, EditText, TableEdits};
 use std::sync::Arc;
 
 /// One unit of blocking work.
@@ -197,7 +197,7 @@ pub enum Done {
         /// The load this work belongs to.
         ticket: Ticket,
         /// What came of it.
-        result: Result<EditText, EditRefusal>,
+        result: Result<EditText, EditError>,
     },
     /// The file an open table makes with its edits, built to be written; or why it could not be.
     DataBytes {

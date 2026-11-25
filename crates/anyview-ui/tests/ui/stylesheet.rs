@@ -1,12 +1,12 @@
 //! The viewer's own CSS holds no literal design value: every colour, size, face and duration is a
-//! quire token (`ds_lint`, the strictest profile).
+//! the toolkit token (`ds_lint`, the strictest profile).
 
-use ds_lint::{LintConfig, Profile, assert_clean};
+use ui_lint::{LintConfig, Profile, assert_clean};
 
 fn strict() -> LintConfig {
     LintConfig {
         profile: Profile::Strict,
-        ..LintConfig::new(&ds::kits())
+        ..LintConfig::new(&ui_components::kits())
     }
 }
 

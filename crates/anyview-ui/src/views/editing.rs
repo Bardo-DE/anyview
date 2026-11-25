@@ -13,10 +13,10 @@ use crate::{
 };
 use anyview_core::{FilePath, FileStamp, FindOptions, LineIndex, Source};
 use anyview_machines::seam::WrapChoices;
-use anyview_text::{EditRefusal, EditText, Needle, Session};
+use anyview_text::{EditError, EditText, Needle, Session};
 use dioxus::prelude::*;
-use ds::stack::toast_hub::ToastAction;
 use std::sync::Arc;
+use ui_components::stack::toast_hub::ToastAction;
 
 /// What the window did with a change of the stamp of the file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,7 +58,7 @@ pub(super) fn begin(c: &Carry) {
 }
 
 /// The worker read the file for editing, or could not.
-pub(super) fn read(c: &Carry, ticket: Ticket, result: Result<EditText, EditRefusal>) {
+pub(super) fn read(c: &Carry, ticket: Ticket, result: Result<EditText, EditError>) {
     if c.shelf.probe.peek().ticket() != Some(ticket) {
         return;
     }
@@ -85,13 +85,18 @@ pub(super) fn read(c: &Carry, ticket: Ticket, result: Result<EditText, EditRefus
 }
 
 /// Why a file is not edited, in the person's words.
-fn refusal_words(name: &str, refusal: EditRefusal) -> String {
+fn refusal_words(name: &str, refusal: EditError) -> String {
     match refusal {
-        EditRefusal::NotUtf8 => {
+        EditError::NotUtf8 => {
             format!("{name} isn\u{2019}t saved as UTF-8 text, so it can\u{2019}t be edited here.")
         }
-        EditRefusal::TooLarge => format!("{name} is too large to edit."),
-        EditRefusal::Unreadable(_) => format!("Couldn\u{2019}t open {name} for editing."),
+        EditError::TooLarge => format!("{name} is too large to edit."),
+        EditError::InvalidUtf8(_) => {
+            format!(
+                "{name} has bytes that aren\u{2019}t UTF-8 text, so it can\u{2019}t be edited here."
+            )
+        }
+        EditError::Unreadable(_) => format!("Couldn\u{2019}t open {name} for editing."),
     }
 }
 

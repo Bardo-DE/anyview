@@ -1,6 +1,6 @@
 //! What a session is made with.
 
-use ds_core::word::Word;
+use base_words::Word;
 #[cfg(target_os = "linux")]
 use mpv_wgpu_player::{AudioOutput, Host, SubprocessOptions};
 use std::path::PathBuf;

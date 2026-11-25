@@ -10,8 +10,8 @@ use anyview_core::{
     FactLabel, FactValue, Facts, FormatDetail, FormatKind, OfficeFormat, Sniffed, Source,
 };
 use anyview_fs::OnDisk;
-use anyview_text::{CharWidth, Coverage, HeaderMode, RowIndex, Table, TableEdits, Workbook};
-use ds_core::word::Word;
+use anyview_text::{Coverage, HeaderMode, RowIndex, Table, TableEdits, Workbook};
+use base_words::Word;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// One sheet: its name, its rows and how wide its columns want to be.
@@ -22,7 +22,7 @@ pub struct SheetDoc {
     /// The rows.
     pub table: Table,
     /// The width each column wants, in characters.
-    pub widths: Vec<CharWidth>,
+    pub widths: Vec<u16>,
     /// What each column holds, so its cells are drawn by it (numbers sit at the trailing edge).
     pub kinds: Vec<ColumnKind>,
 }
@@ -65,7 +65,7 @@ impl TableDoc {
             (_, Some(_) | None) => self
                 .sheets
                 .get(at)
-                .map_or(0, |sheet| sheet.table.row_count().0),
+                .map_or(0, |sheet| sheet.table.row_count()),
         }
     }
 
@@ -92,7 +92,7 @@ fn column_kinds(table: &Table) -> Vec<ColumnKind> {
     let sample = table
         .rows(RowIndex(0)..RowIndex(NUMERIC_SAMPLE_ROWS))
         .unwrap_or_default();
-    (0..table.columns().0 as usize) // a u32 fits a usize
+    (0..table.columns() as usize) // a u32 fits a usize
         .map(|column| {
             column_kind(
                 sample
@@ -120,8 +120,8 @@ fn base_facts(src: &Source, sniffed: &Sniffed) -> Facts {
 
 fn count_text(table: &Table) -> String {
     match table.coverage() {
-        Coverage::Whole => table.row_count().0.to_string(),
-        Coverage::Prefix => format!("{}+", table.row_count().0),
+        Coverage::Whole => table.row_count().to_string(),
+        Coverage::Prefix => format!("{}+", table.row_count()),
     }
 }
 
@@ -135,12 +135,12 @@ pub(super) fn open(src: &Source, sniffed: &Sniffed, stop: &Stop) -> Result<Table
         FormatDetail::Table(delimiter) => {
             let table = Table::read_until(src.on_disk(), *delimiter, HeaderMode::Detect, stop)?;
             let edits = (table.can_write() && src.stamp().len.0 <= EDIT_BYTES)
-                .then(|| TableEdits::new(table.row_count().0, table.columns().0));
+                .then(|| TableEdits::new(table.row_count(), table.columns()));
             let facts = base_facts(src, sniffed)
                 .with(FactLabel::Rows, FactValue::text(count_text(&table)))
                 .with(
                     FactLabel::Columns,
-                    FactValue::text(table.columns().0.to_string()),
+                    FactValue::text(table.columns().to_string()),
                 );
             Ok(TableDoc::new(
                 vec![sheet(String::new(), table)],
@@ -203,7 +203,7 @@ fn workbook(
         )
         .with(
             FactLabel::Columns,
-            FactValue::text(first.table.columns().0.to_string()),
+            FactValue::text(first.table.columns().to_string()),
         );
     Ok(TableDoc::new(sheets, facts, None))
 }

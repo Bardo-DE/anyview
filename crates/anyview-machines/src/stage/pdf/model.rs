@@ -118,8 +118,8 @@ pub enum PdfIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for PdfIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for PdfIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         PdfIn::Elapsed
     }
 }

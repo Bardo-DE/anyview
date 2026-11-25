@@ -4,8 +4,8 @@
 use crate::{LoadFailure, PlatformAbilities};
 use anyview_core::FileAction;
 use dioxus::prelude::*;
-use ds::components::overlays::empty_state::EmptyForm;
-use ds::prelude::{Button, EmptyState, Icon};
+use ui_components::components::overlays::empty_state::EmptyForm;
+use ui_components::prelude::{Button, EmptyState, Icon};
 
 /// What the screen offers besides its words.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

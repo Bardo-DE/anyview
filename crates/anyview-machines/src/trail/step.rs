@@ -1,8 +1,8 @@
 //! The trail's transitions.
 
 use super::model::{Trail, TrailIn, TrailOut, TrailStacks};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 type Step<V> = (Trail<V>, Vec<TrailOut<V>>);
 

@@ -5,7 +5,7 @@ use anyview_core::{
     FilePath, MediaChapter, MediaLength, MediaTime, MediaTrack, Percent, Speed, VideoPresence,
     Volume,
 };
-use ds_core::word::Word;
+use base_words::Word;
 
 /// Why a file stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]

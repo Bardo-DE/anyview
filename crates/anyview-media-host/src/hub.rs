@@ -13,11 +13,10 @@ use super::orders::{Home, Order, orders_for};
 use super::plugins::{PlayRoute, PlayerPlugins};
 use anyview_core::{FilePath, Resume, Sniffed, Source};
 use anyview_media::{AudioDriver, MediaCommand, MediaError, Pace, PictureSlot, ShotContent};
-use anyview_platform::{MediaControl, MediaSession, MediaState, PlaybackStatus};
 use anyview_plugin::Subject;
 use anyview_runtime::{Actor, Mailbox, RuntimeError, UiWaker};
+use anyview_system::{MediaControl, MediaSession, MediaState, PlaybackStatus};
 use anyview_ui::MediaNotice;
-use ds_blitz::{AppHandle, AppHold};
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -25,6 +24,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::time::Duration;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::oneshot;
+use ui_blitz::{AppHandle, AppHold};
 
 /// How long a saved frame is waited for: mpv writes it before the call returns, so this is the
 /// time to hear of it.
@@ -315,7 +315,7 @@ impl std::fmt::Debug for MediaHub {
 pub struct NoEntry;
 
 impl MediaSession for NoEntry {
-    async fn publish(&self, _state: &MediaState) -> Result<(), anyview_platform::PlatformError> {
+    async fn publish(&self, _state: &MediaState) -> Result<(), anyview_system::SystemError> {
         Ok(())
     }
 
@@ -422,15 +422,15 @@ impl MediaHub {
         };
         let reading = self.inner.plugins().reading(source, sniffed);
         let id = self.inner.next_id();
-        let art = reading.cover.as_ref().map(|png| anyview_platform::Artwork {
+        let art = reading.cover.as_ref().map(|png| anyview_system::Artwork {
             png: Arc::from(png.as_slice()),
         });
         let snapshot = super::snapshot::Snapshot::new(
             file,
             &reading.tags,
             art,
-            anyview_platform::Ability::Cannot,
-            anyview_platform::TrackSerial(id.0),
+            anyview_system::Ability::Cannot,
+            anyview_system::TrackSerial(id.0),
         );
         let plan = super::actor::Plan {
             engine,
@@ -640,7 +640,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anyview_core::{MediaTime, Percent, StreamKind, TrackChoice, TrackId, Volume};
+    use anyview_core::{MediaTime, Percent, StreamKind, TrackChoice, Volume};
 
     fn state(status: PlaybackStatus) -> MediaState {
         MediaState {
@@ -706,7 +706,7 @@ mod tests {
         let media = Resume::Media {
             at: MediaTime::from_secs(30),
             volume: Volume::clamped(Percent(70)),
-            audio: TrackChoice::Track(TrackId(2)),
+            audio: TrackChoice::Track(2),
             subtitles: TrackChoice::Off,
         };
         assert_eq!(
@@ -716,7 +716,7 @@ mod tests {
                 MediaCommand::SetVolume(Volume::clamped(Percent(70))),
                 MediaCommand::SelectTrack {
                     kind: StreamKind::Audio,
-                    choice: TrackChoice::Track(TrackId(2)),
+                    choice: TrackChoice::Track(2),
                 },
                 MediaCommand::SelectTrack {
                     kind: StreamKind::Subtitles,

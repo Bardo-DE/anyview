@@ -5,10 +5,10 @@ use crate::support;
 
 use anyview_core::{FileAction, Reach, actions_for, reach};
 use anyview_ui::ChromeParams;
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::time::Duration;
 use support::{VIEW, folder, shot, window};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 const FILES: &[(&str, &str, &str)] = &[
     ("anyview-text", "notes.txt", "1-notes.txt"),
@@ -31,7 +31,7 @@ fn title(harness: &Harness) -> Option<String> {
 fn only_the_content_shows_until_the_pointer_moves_and_the_chrome_leaves_when_it_rests() {
     let (_dir, paths) = folder(FILES);
     let (mut harness, _) = window(&paths, 0, Appearance::default());
-    let hidden = |harness: &ds_harness::Harness| {
+    let hidden = |harness: &ui_harness::Harness| {
         (
             harness.attr(".viewer-titlebar", "data-shown"),
             harness.attr(".ds-capsule", "data-shown"),
@@ -103,7 +103,7 @@ fn command_k_lists_every_viewer_action_of_the_file() {
 }
 
 fn ds_core_label(action: FileAction) -> &'static str {
-    use ds::prelude::Word;
+    use ui_components::prelude::Word;
     action.label()
 }
 
@@ -135,12 +135,16 @@ fn the_markup_the_window_renders_lints_clean() {
     let (mut harness, _) = window(&paths, 0, Appearance::default());
     harness.send(Input::pointer_move(middle()));
     harness.advance(Duration::from_millis(300));
-    let css = format!("{}\n{}", ds::stylesheet(), anyview_ui::stylesheet());
-    let config = ds_lint::LintConfig::new(&ds::kits());
-    let shown = ds_lint::markup(&harness.html(), &css, &config);
+    let css = format!(
+        "{}\n{}",
+        ui_components::stylesheet(),
+        anyview_ui::stylesheet()
+    );
+    let config = ui_lint::LintConfig::new(&ui_components::kits());
+    let shown = ui_lint::markup(&harness.html(), &css, &config);
     assert!(shown.is_empty(), "chrome shown: {shown:#?}");
     harness.send(Input::chord(&[ShortcutKey::Super], ShortcutKey::Char('k')));
     harness.advance(Duration::from_millis(300));
-    let palette = ds_lint::markup(&harness.html(), &css, &config);
+    let palette = ui_lint::markup(&harness.html(), &css, &config);
     assert!(palette.is_empty(), "palette open: {palette:#?}");
 }

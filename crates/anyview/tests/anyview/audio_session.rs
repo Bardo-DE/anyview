@@ -8,8 +8,8 @@ use crate::support;
 use anyview::media::{MediaHub, PlayerHost};
 use anyview_core::FilePath;
 use anyview_media::AudioDriver;
-use anyview_platform::testing::{FakeMediaHandle, FakeMediaSession};
-use anyview_platform::{Ability, MediaControl, PlaybackStatus};
+use anyview_system::{Ability, MediaControl, PlaybackStatus};
+use anyview_system::{testing::FakeMediaHandle, testing::FakeMediaSession};
 use anyview_ui::{
     MediaHost, MediaLine, MediaNotice, MediaPlayback, MediaStart, MediaWake, PlayerEvent,
 };
@@ -53,7 +53,7 @@ fn rig() -> Option<Rig> {
 
 fn open(
     host: &PlayerHost,
-    gpu: &ds_blitz::Gpu,
+    gpu: &ui_blitz::Gpu,
     file: &FilePath,
 ) -> (Arc<dyn MediaLine>, anyview_ui::MediaStarted) {
     let started = host

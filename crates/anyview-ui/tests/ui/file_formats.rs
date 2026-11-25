@@ -5,11 +5,11 @@
 use crate::support;
 
 use dioxus::prelude::Modifiers;
-use ds::host::gesture::{Gesture, GesturePhase, ScrollSource};
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::{Path, PathBuf};
 use support::{Wiring, settle, title, wired};
+use ui_components::host::gesture::{Gesture, GesturePhase, ScrollSource};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 
@@ -76,7 +76,7 @@ fn the_wheel_under_command_zooms_a_picture_as_it_does_a_pdf() {
                 y: Px(40.0),
             },
             at: middle(),
-            held: Modifiers::SUPER,
+            held: Modifiers::META,
         }));
         settle(&mut harness);
         assert_ne!(

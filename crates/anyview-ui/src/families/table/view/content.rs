@@ -1,4 +1,4 @@
-//! A sheet on screen: quire's `VirtualTable` and what the pointer and keys do in it.
+//! A sheet on screen: the toolkit's `VirtualTable` and what the pointer and keys do in it.
 
 use super::super::SortedOrder;
 use super::super::doc::{SheetDoc, TableDoc};
@@ -19,16 +19,16 @@ use crate::{
 use anyview_text::{RowIndex, RowRef};
 use dioxus::html::ModifiersInteraction as _;
 use dioxus::prelude::*;
-use ds::components::controls::scroller::handle::use_scroller;
-use ds::components::lists::table::model::Sort;
-use ds::components::lists::virtual_table::{VirtualTable, row_pitch};
-use ds::components::overlays::empty_state::EmptyState;
-use ds::host::document::use_document_host;
-use ds::prelude::{Common, Icon, Px, TableLook};
-use ds_blitz::use_scroll_handle;
-use ds_core::selection::{Pick, RowSelection};
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_blitz::use_scroll_handle;
+use ui_components::components::controls::scroller::handle::use_scroller;
+use ui_components::components::lists::table::model::Sort;
+use ui_components::components::lists::virtual_table::{VirtualTable, row_pitch};
+use ui_components::components::overlays::empty_state::EmptyState;
+use ui_components::host::document::use_document_host;
+use ui_components::prelude::{Common, Icon, Px, TableLook};
+use ui_core::selection::{Pick, RowSelection};
 
 /// The gutter's column id: no column of a file has it.
 pub(super) const GUTTER: u32 = u32::MAX;
@@ -322,7 +322,7 @@ pub(crate) fn TableContent(doc: Held<TableDoc>, cx: StageCx) -> Element {
                 cell,
                 scroller,
                 // Numbers' look: a hairline between the columns, and one under the header once
-                // the rows are scrolled (quire's default).
+                // the rows are scrolled (the toolkit's default).
                 look: TableLook::Striped,
                 common: Common {
                     id: Some(TABLE_ID.to_owned()),

@@ -6,10 +6,10 @@
 
 use crate::support;
 
-use anyview_platform::{MediaControl, MediaState, PlaybackStatus};
-use ds::prelude::{Point, Px};
-use ds_harness::Input;
+use anyview_system::{MediaControl, MediaState, PlaybackStatus};
 use support::{copy_into, media_fixture, open, open_with, plugins, until};
+use ui_components::prelude::{Point, Px};
+use ui_harness::Input;
 
 /// A copy of the clip in `dir`, which is where the window opens it from.
 fn clip(dir: &std::path::Path) -> std::path::PathBuf {
@@ -66,7 +66,7 @@ fn with_the_ffmpeg_plugin_the_facts_are_the_plugins() {
 }
 
 /// The window drawn with the pointer on it, so the capsule shows.
-fn hover(harness: &mut ds_harness::Harness) {
+fn hover(harness: &mut ui_harness::Harness) {
     harness.send(Input::pointer_move(Point {
         x: Px(450.0),
         y: Px(300.0),
@@ -74,7 +74,7 @@ fn hover(harness: &mut ds_harness::Harness) {
 }
 
 /// The entry the desktop was last given.
-fn entry(now_playing: &anyview_platform::testing::FakeMediaHandle) -> Option<MediaState> {
+fn entry(now_playing: &anyview_system::testing::FakeMediaHandle) -> Option<MediaState> {
     now_playing.published().last().cloned()
 }
 

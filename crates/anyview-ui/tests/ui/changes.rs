@@ -6,9 +6,6 @@ use dioxus::prelude::Modifiers;
 
 use anyview_core::FilePath;
 use anyview_ui::{HostRequest, WorkKind};
-use ds::file_drop::drag::{FileDragInput, Offer};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::Input;
 use image::RgbaImage;
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,6 +13,9 @@ use support::{
     GREEN, Gate, Wiring, first_line, image_file, is, middle, press, rgb, settle, text_file, title,
     wired,
 };
+use ui_components::file_drop::drag::{FileDragInput, Offer};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::Input;
 
 fn gate_that_runs_everything() -> Arc<Gate> {
     Gate::holding(&[])

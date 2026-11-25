@@ -1,8 +1,8 @@
 //! The media stage's states, inputs and outputs.
 
 use super::event::{PlayerCommand, PlayerEvent, StepDirection, TrackKind, TrimEdge};
-use anyview_core::{ChapterIndex, MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
-use ds_core::word::Word;
+use anyview_core::{MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
+use base_words::Word;
 
 /// What to do when a scrub ends: scrubbing pauses the player so the picture follows the pointer,
 /// and the person's choice from before is restored.
@@ -154,7 +154,7 @@ pub enum MediaIn {
     /// Jump to the next or previous chapter.
     StepChapter(StepDirection),
     /// Jump to a chapter.
-    GoToChapter(ChapterIndex),
+    GoToChapter(u32),
     /// Mark where a trim begins or ends, at the position now.
     Mark(TrimEdge),
     /// Put the settings the person left back: the position, the volume and the tracks. They
@@ -175,8 +175,8 @@ pub enum MediaIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for MediaIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for MediaIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         MediaIn::Elapsed
     }
 }

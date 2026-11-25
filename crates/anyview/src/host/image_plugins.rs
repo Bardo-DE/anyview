@@ -7,9 +7,10 @@ use super::plugin_registry::PluginRegistry;
 use anyview_core::{Fact, FactLabel, FactValue, Helper, PixelArea, Sniffed, Source};
 use anyview_export::PluginPictures;
 use anyview_image::Rgba8;
-use anyview_platform::{PlatformError, PluginRunner};
 use anyview_plugin::{MissingPlugin, Plugins, Route, Subject};
 use anyview_plugin_protocol::Capability;
+use anyview_system::PluginRunner;
+use anyview_system::SystemError;
 use anyview_ui::{ImagePlugins, Need, PluginPicture};
 use std::sync::Arc;
 
@@ -119,7 +120,7 @@ impl ImagePlugins for ImageHost {
                         Err(error) => PluginPicture::Failed(error.to_string()),
                     },
                     // The plugin is there and its greeting offers no decode: its tools are not.
-                    Err(PlatformError::PluginLacks { .. }) => {
+                    Err(SystemError::PluginLacks { .. }) => {
                         PluginPicture::Missing(self.need_for_tools(sniffed))
                     }
                     Err(error) => PluginPicture::Failed(error.to_string()),

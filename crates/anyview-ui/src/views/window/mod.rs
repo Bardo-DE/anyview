@@ -37,21 +37,19 @@ use crate::{
     ViewerIn, Zone,
 };
 use anyview_core::FilePath;
-use chordkit::Context;
 use dioxus::prelude::*;
-use ds::components::app::edge_peek::EdgePeek;
-use ds::components::chrome::split_view::model::{PaneSize, SplitPane};
-use ds::components::chrome::split_view::view::SplitView;
-use ds::components::chrome::titlebar_parts::DocumentState;
-use ds::components::controls::button_model::{Bezel, ImagePosition};
-use ds::file_drop::hook::use_file_drop;
-use ds::focus::soon::focus_soon;
-use ds::prelude::*;
-use ds::root::pass_through::ExtraClass;
-use ds::style::tokens::control_size::ControlSize;
-use ds::window::vocab::Activation;
-use ds_core::vocab::ShortcutKey;
+use keymap::Context;
 use std::rc::Rc;
+use ui_components::components::app::edge_peek::EdgePeek;
+use ui_components::components::chrome::split_view::model::{PaneSize, SplitPane};
+use ui_components::components::chrome::split_view::view::SplitView;
+use ui_components::components::controls::button_model::{Bezel, ImagePosition};
+use ui_components::file_drop::hook::use_file_drop;
+use ui_components::focus::soon::focus_soon;
+use ui_components::prelude::*;
+use ui_components::root::pass_through::ExtraClass;
+use ui_components::style::tokens::control_size::ControlSize;
+use ui_core::vocab::ShortcutKey;
 
 /// What the viewer window draws for `launch`. A pane (`Presentation::Pane`) is the same window as
 /// a region of its host's: no titlebar, welcome window, sheets, palette or file drop, none of the
@@ -104,7 +102,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
     let activation = window.clone();
     use_effect(move || {
         if let Some(host) = &activation
-            && host.state().activated == Activation::Inactive
+            && !host.state().activated
         {
             dispatch.send(ViewerIn::Hand(HandIn::SpaceUp));
         }
@@ -115,7 +113,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
     use_work(&carry);
 
     // Files dropped on the window open, and the folder of the first is the list to walk.
-    let drop = use_file_drop(move |files: ds::file_drop::drag::FileDrop| {
+    let drop = use_file_drop(move |files: ui_components::file_drop::drag::FileDrop| {
         let paths: Vec<FilePath> = files
             .paths
             .iter()
@@ -155,7 +153,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
     );
     // Worked out again when what it reads changes, not at every render. The desktop's motion
     // level is one of those reads, through the scope signal `Level::now` peeks at.
-    let scope = try_use_context::<Signal<ds::style::scope::Scope>>();
+    let scope = try_use_context::<Signal<ui_components::style::scope::Scope>>();
     let params_memo = use_memo(move || {
         if let Some(scope) = scope {
             std::mem::drop(scope.read());
@@ -192,8 +190,8 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
         )
     };
     let (panel_shown, panel_tab) = match state.panel {
-        Panel::Shown { tab } => (Shown::Visible, tab),
-        Panel::Hidden => (Shown::Hidden, PanelTab::Info),
+        Panel::Shown { tab } => (true, tab),
+        Panel::Hidden => (false, PanelTab::Info),
     };
     let panel_tab = tabs.showing(panel_tab);
     let body = current
@@ -212,7 +210,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
     let pane_shown = if tabs.first().is_some() {
         panel_shown
     } else {
-        Shown::Hidden
+        false
     };
     let panel = rsx! {
         InfoPanel {
@@ -229,16 +227,16 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
         }
     };
     // A pane too narrow to share its room with the sidebar lays it over the content.
-    let overlay = whole().is_some_and(|whole| whole.size.width.0 < NARROW_BELOW)
-        && pane_shown == Shown::Visible;
+    let overlay = whole().is_some_and(|whole| whole.size.width.0 < NARROW_BELOW) && pane_shown;
     // How much of the titlebar the mode control takes, by the window's width.
     let bar = bar_room(whole().map(|whole| whole.size.width.0));
     let trailing = if bar == BarRoom::Bare { None } else { trailing };
     // The sidebar's button, on the bar's leading side, for a file that has views.
     let leading = (bar != BarRoom::Bare && tabs.first().is_some()).then(|| {
-        let (title, label) = match pane_shown {
-            Shown::Visible => ("Hide Sidebar", "Hide Sidebar"),
-            Shown::Hidden => ("Show Sidebar", "Show Sidebar"),
+        let (title, label) = if pane_shown {
+            ("Hide Sidebar", "Hide Sidebar")
+        } else {
+            ("Show Sidebar", "Show Sidebar")
         };
         rsx! {
             Button {
@@ -263,17 +261,18 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
         }
     };
     // Opening it again is on the view it was last on, when the file has it.
-    let reopened = if panel_shown == Shown::Visible {
+    let reopened = if panel_shown {
         panel_tab
     } else {
         tabs.showing(state.panel_last.unwrap_or(panel_tab))
     };
     // A pane dragged open or shut asks the machine for the same: opening is idempotent (the tab
     // is the one the sidebar would show), so a drag that reports it twice does not close it again.
-    let panel_wanted = move |(_, shown): (usize, Shown)| {
-        dispatch.send(ViewerIn::Panel(match shown {
-            Shown::Visible => PanelIn::Choose(reopened),
-            Shown::Hidden => PanelIn::Close,
+    let panel_wanted = move |(_, shown): (usize, bool)| {
+        dispatch.send(ViewerIn::Panel(if shown {
+            PanelIn::Choose(reopened)
+        } else {
+            PanelIn::Close
         }));
     };
     // Folded away, the sidebar peeks from the window's edge while the pointer is there, and a
@@ -314,11 +313,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
     let editing = state.stage.edited().is_some() || state.markup.focus().is_some();
     let chrome = (shelf.chrome)();
     // The edited dot: the picture or the text has changes that are not saved.
-    let document = if state.unsaved() {
-        DocumentState::Edited
-    } else {
-        DocumentState::Saved
-    };
+    let edited = state.unsaved();
 
     rsx! {
         div {
@@ -444,7 +439,7 @@ pub(super) fn ViewerWindow(launch: Launch) -> Element {
             }
             // The small borderless window has no titlebar: the picture is what is dragged. The bar
             // lies over the panel's pane and the stage alike.
-            {titlebar_view(state.presentation, title, bar, chrome, (leading, trailing), document, zone)}
+            {titlebar_view(state.presentation, title, bar, chrome, (leading, trailing), edited, zone)}
             {palette_view(&state, rows, hit_lines, found, (keymap, chords), dispatch)}
             {context_view(&state.context, context_rows, dispatch)}
             {sheet_view(&state.sheet, dispatch, shelf, &carry.edge, export_facts, &offer)}

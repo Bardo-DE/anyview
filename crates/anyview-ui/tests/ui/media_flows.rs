@@ -6,12 +6,12 @@ use dioxus::prelude::Modifiers;
 
 use anyview_core::{MediaExport, MediaLength, MediaTime, TimeRange, VideoPresence};
 use anyview_ui::{ExportDraft, HostRequest, MediaNotice, PlayerCommand, PlayerEvent};
-use ds::file_drop::drag::{FileDragInput, Offer};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use std::sync::Arc;
 use support::{Answer, FakeLine, FakePlayer, Requests, Wiring, folder, middle, settle, wired};
+use ui_components::file_drop::drag::{FileDragInput, Offer};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 const LENGTH: MediaLength = MediaLength(MediaTime::from_secs(100));

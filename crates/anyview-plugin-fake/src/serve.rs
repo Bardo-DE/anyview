@@ -6,7 +6,7 @@ use anyview_plugin_protocol::{
     HostMessage, ImageHeader, PROTOCOL_VERSION, PluginMessage, ProbeRequest, Progress,
     ThumbnailRequest, WireError, encode_frame,
 };
-use bayonet::testing::{Conversation, Ending, Fake, Fault, Step, fault_argument};
+use plugin_host::testing::{Conversation, Ending, Fake, Fault, Step, fault_argument};
 use std::io::Write;
 use std::process::ExitCode;
 use std::time::Duration;

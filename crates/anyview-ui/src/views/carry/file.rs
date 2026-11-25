@@ -9,7 +9,7 @@ use crate::families::Leaving;
 use crate::io::{HostRequest, Job, Preloaded};
 use anyview_core::{FilePath, Neighbours, Resume};
 use dioxus::prelude::*;
-use ds::motion::detail::operation::{Operation, PendingToken};
+use ui_components::motion::detail::operation::{Operation, PendingToken};
 
 /// A new file is wanted: the one on screen is kept as it was left, and the new one comes from the
 /// files opened ahead when it is among them (and is checked against the disk, since it may have

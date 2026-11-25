@@ -14,11 +14,12 @@ path = "src/main.rs"
 
 [dependencies]
 anyview-plugin-protocol = { workspace = true }
-bayonet = { workspace = true, features = ["testing"] }
+plugin-host = { workspace = true, features = ["testing"] }
 
 [dev-dependencies]
 anyview-core = { workspace = true }
 anyview-platform = { workspace = true }
+anyview-system = { workspace = true }
 anyview-plugin = { workspace = true }
 anyview-plugin-protocol = { workspace = true }
 tempfile = { workspace = true }

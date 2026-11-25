@@ -5,10 +5,10 @@
 
 use crate::support;
 
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::Harness;
 use std::path::PathBuf;
 use support::{chord, press, settle, title, type_text, window};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::Harness;
 
 fn rows(count: u32) -> String {
     let mut text = String::from("id,name\n");

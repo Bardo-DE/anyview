@@ -2,7 +2,7 @@
 
 use super::scale::{texels, turned};
 use crate::Area;
-use anyview_core::{DocPoint, Permille, PixelSize, QuarterTurn, Reflection};
+use anyview_core::{DocPoint, Permille, PixelSize, QuarterTurn};
 
 /// Where the picture is drawn, in logical pixels of the room.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -99,12 +99,13 @@ pub(crate) fn held_source(
 pub(crate) fn in_file(
     (x, y, w, h): (u32, u32, u32, u32),
     kept: PixelSize,
-    reflection: Reflection,
+    mirrored: bool,
     (left, top): (u32, u32),
 ) -> (u32, u32, u32, u32) {
-    let x = match reflection {
-        Reflection::Kept => x,
-        Reflection::Mirrored => kept.width.0.saturating_sub(x.saturating_add(w)),
+    let x = if mirrored {
+        kept.width.0.saturating_sub(x.saturating_add(w))
+    } else {
+        x
     };
     (left.saturating_add(x), top.saturating_add(y), w, h)
 }

@@ -1,6 +1,6 @@
 use super::*;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 use ContentClass::{Document, Media};
 use Presentation::{Background, Mini, Pane, Peek, Window};

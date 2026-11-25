@@ -4,7 +4,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::support::{Rig, SAMPLE, SCALES, near, start_of};
-use ds::prelude::ShortcutKey;
+use ui_components::prelude::ShortcutKey;
 
 #[test]
 fn a_click_on_the_text_puts_the_caret_there_and_draws_it_there() {
@@ -42,9 +42,9 @@ fn a_click_past_the_end_of_a_line_or_on_an_empty_one_lands_at_its_end() {
         let far = rig.rect_of(4, 5).origin;
         let row = rig.rect_of(4, 0).size.height.0;
         rig.harness
-            .send(ds_harness::Input::click(ds::prelude::Point {
-                x: ds::prelude::Px(far.x.0 + 120.0),
-                y: ds::prelude::Px(far.y.0 + row / 2.0),
+            .send(ui_harness::Input::click(ui_components::prelude::Point {
+                x: ui_components::prelude::Px(far.x.0 + 120.0),
+                y: ui_components::prelude::Px(far.y.0 + row / 2.0),
             }));
         rig.settle();
         assert_eq!(

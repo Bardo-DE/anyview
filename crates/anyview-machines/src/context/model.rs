@@ -63,8 +63,8 @@ pub enum ContextIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for ContextIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for ContextIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         ContextIn::Elapsed
     }
 }

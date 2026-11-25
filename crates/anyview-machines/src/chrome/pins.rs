@@ -1,6 +1,6 @@
 //! Why the chrome is held up. Reasons stack, so releasing one of two leaves it held.
 
-use ds_core::word::Word;
+use base_words::Word;
 
 /// One reason to keep the chrome on screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]

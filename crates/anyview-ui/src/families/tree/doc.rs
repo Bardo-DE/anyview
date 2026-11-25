@@ -77,8 +77,8 @@ pub(super) fn open(src: &Source, sniffed: &Sniffed, stop: &Stop) -> Result<TreeD
     };
     let root = tree.row(&anyview_core::TreePath::root())?;
     let entries = match coverage {
-        Coverage::Whole => root.children.0.to_string(),
-        Coverage::Prefix => format!("{}+", root.children.0),
+        Coverage::Whole => root.children.to_string(),
+        Coverage::Prefix => format!("{}+", root.children),
     };
     let facts = Facts::empty()
         .with(FactLabel::Kind, crate::families::kind_row(src, sniffed))

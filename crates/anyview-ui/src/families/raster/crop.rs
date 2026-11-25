@@ -8,10 +8,10 @@ use crate::families::view::Area;
 use crate::{CropAspect, CropBox, CropGrip, CropLean, CropShape, PictureEditIn};
 use anyview_core::{DocPoint, Permille};
 use dioxus::prelude::*;
-use ds::components::controls::button::Button;
-use ds::components::controls::button_model::{Bezel, ImagePosition};
-use ds::components::menus::pop_up_button::PopUpButton;
-use ds::prelude::{Common, Icon, IconSource, MenuItem};
+use ui_components::components::controls::button::Button;
+use ui_components::components::controls::button_model::{Bezel, ImagePosition};
+use ui_components::components::menus::pop_up_button::PopUpButton;
+use ui_components::prelude::{Common, Icon, IconSource, MenuItem};
 
 /// The rectangle's corners in the room, in logical pixels: left, top, right, bottom.
 fn corners(draft: CropBox, centre: DocPoint, scale: Permille, area: Area) -> (f64, f64, f64, f64) {

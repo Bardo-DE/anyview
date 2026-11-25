@@ -3,7 +3,7 @@
 
 use crate::MediaError;
 use anyview_core::{AudioTarget, ExportJob, FilePath, MediaContainer, StreamPick};
-use ds_core::word::Word;
+use base_words::Word;
 use std::path::Path;
 
 /// How many names are tried before giving up.
@@ -212,7 +212,7 @@ mod tests {
         let source = FilePath::new("/v/clip.mkv").unwrap();
         let shot = ExportJob::MpvScreenshot {
             target: anyview_core::RasterTarget::Png,
-            subtitles: anyview_core::Subtitles::Omit,
+            subtitles: false,
         };
         let named = output_path(&source, &shot, &probe(None, None), |_| true);
         assert_eq!(named, Err(MediaError::NotMedia));

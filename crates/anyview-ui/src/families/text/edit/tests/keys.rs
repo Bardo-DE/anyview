@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::support::{Rig, SCALES, start_of};
-use ds::prelude::ShortcutKey;
+use ui_components::prelude::ShortcutKey;
 
 #[test]
 fn typing_backspace_delete_and_enter_edit_the_text() {

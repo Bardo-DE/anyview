@@ -7,10 +7,10 @@ use crate::families::view::StageCx;
 use crate::{PanelTab, SheetNo, Stage, StageIn, TableIn};
 use anyview_text::Coverage;
 use dioxus::prelude::*;
-use ds::components::content::text_runs::TextLine;
-use ds::prelude::Row;
-use ds_core::vocab::{RowState, Selection};
 use std::sync::Arc;
+use ui_components::components::content::text_runs::TextLine;
+use ui_components::prelude::Row;
+use ui_core::vocab::RowState;
 
 /// The panel's body for `tab`, when the file has more than its facts to show there.
 pub(super) fn body(doc: &Arc<TableDoc>, tab: PanelTab, cx: &StageCx) -> Option<Element> {
@@ -45,7 +45,7 @@ fn footer(doc: &Arc<TableDoc>, cx: &StageCx) -> Option<Element> {
     match sheet.table.coverage() {
         Coverage::Whole => None,
         Coverage::Prefix => {
-            let text = format!("Showing the first {} rows", sheet.table.row_count().0);
+            let text = format!("Showing the first {} rows", sheet.table.row_count());
             Some(rsx! {
                 p { class: "viewer-panel-note", "{text}" }
             })
@@ -62,7 +62,7 @@ fn sheets(doc: &Arc<TableDoc>, cx: &StageCx) -> Element {
                 {
                     let no = SheetNo(u32::try_from(at).unwrap_or(u32::MAX));
                     let state = RowState {
-                        selection: if no == current { Selection::Selected } else { Selection::Unselected },
+                        selection: no == current,
                         ..RowState::default()
                     };
                     rsx! {
@@ -70,7 +70,7 @@ fn sheets(doc: &Arc<TableDoc>, cx: &StageCx) -> Element {
                             key: "{at}",
                             state,
                             title: sheet.name.clone(),
-                            detail: Some(TextLine::from(format!("{} rows", sheet.table.row_count().0))),
+                            detail: Some(TextLine::from(format!("{} rows", sheet.table.row_count()))),
                             onclick: move |_| send.call(StageIn::Table(TableIn::ChooseSheet(no))),
                         }
                     }

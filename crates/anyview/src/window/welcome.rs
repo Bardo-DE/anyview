@@ -8,11 +8,12 @@ use crate::host::{Doing, Outcome, Task, tell};
 use anyview_core::FilePath;
 use anyview_ui::{Edge, HostRequest, Presentation, Seams, WelcomeApp};
 use dioxus::prelude::*;
-use ds::prelude::WindowHost;
-use ds_blitz::{AppEnded, AppHandle, WindowSize, WindowSpec};
 use futures_channel::mpsc::unbounded;
 use futures_util::StreamExt;
 use std::sync::Arc;
+use ui_blitz::{AppHandle, WindowSize, WindowSpec};
+use ui_components::prelude::WindowHost;
+use ui_host_hooks::AppEndedError;
 
 /// The welcome window is small: 520 by 380 logical pixels.
 const WELCOME: WindowSize = WindowSize::new(520, 380);
@@ -36,7 +37,7 @@ fn welcome_root(seed: WelcomeSeed) -> Element {
 }
 
 /// Open the welcome window, from any thread. It fails once the app has ended.
-pub fn open_welcome(app: &AppHandle, factory: Factory) -> Result<(), AppEnded> {
+pub fn open_welcome(app: &AppHandle, factory: Factory) -> Result<(), AppEndedError> {
     let spec = WindowSpec::new(anyview_core::APP_NAME.to_owned(), WELCOME);
     app.open_window_with(spec, welcome_root, WelcomeSeed { factory })
 }
@@ -66,7 +67,7 @@ fn Welcome(seed: WelcomeSeed) -> Element {
     use_context_provider(|| provided);
     use_context_provider(|| seed.factory.appearances.feed());
     let closer = Closer::of_this_window(use_hook(try_consume_context::<WindowHost>));
-    let app = ds_blitz::use_app_handle();
+    let app = ui_blitz::use_app_handle();
     use_future(move || {
         let requests = taken.borrow_mut().take();
         let (edge, seed) = (edge.clone(), seed.clone());

@@ -4,8 +4,8 @@
 use crate::support;
 
 use anyview_core::{FactLabel, FormatKind, PixelLen};
-use anyview_platform::{PluginFacts, PluginRunner};
 use anyview_plugin::{MissingPlugin, Subject};
+use anyview_system::{PluginFacts, PluginRunner};
 use support::{Scratch, Where};
 
 #[test]

@@ -49,7 +49,7 @@ fn every_integration_test_file_is_part_of_the_binary() {
         env!("CARGO_MANIFEST_DIR"),
         "ui",
         &[],
-        &["fixtures", "snapshots"],
+        &["fixtures"],
         include_str!("main.rs"),
     );
 }

@@ -6,10 +6,10 @@ use crate::support;
 
 use anyview_core::{Adjust, Edit, FileAction, FilePath, QuarterTurn};
 use anyview_ui::{EditRequest, HostRequest, Notice, TypedText};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::time::Duration;
 use support::{Requests, Wiring, folder, settle, text_file, window, wired};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 fn picture() -> (tempfile::TempDir, Harness, Requests) {
     let (dir, paths) = folder(&[("anyview-image", "quadrants.png", "quadrants.png")]);

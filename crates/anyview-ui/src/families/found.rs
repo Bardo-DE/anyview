@@ -4,9 +4,9 @@
 
 use crate::{Command, FindHits, Stage, StageCommand};
 use anyview_text::MAX_HITS;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::prelude::Icon;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::prelude::Icon;
 
 /// Where a search stands in words, as `3 of 17`; nothing before it has found a hit.
 pub(crate) fn readout(hits: FindHits) -> Option<String> {

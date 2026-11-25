@@ -133,7 +133,7 @@ pub(super) fn notices_of(event: &MediaEvent, opened: Opened) -> Vec<MediaNotice>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anyview_core::{ChapterIndex, MediaTime, Percent, Speed, TrackChoice, Volume};
+    use anyview_core::{MediaTime, Percent, Speed, TrackChoice, Volume};
 
     #[test]
     fn every_instruction_of_the_stage_reaches_the_player_as_itself() {
@@ -191,8 +191,8 @@ mod tests {
             ),
             (
                 "a chapter",
-                PlayerCommand::GoToChapter(ChapterIndex(4)),
-                MediaCommand::GoToChapter(ChapterIndex(4)),
+                PlayerCommand::GoToChapter(4),
+                MediaCommand::GoToChapter(4),
             ),
         ];
         for (name, from, want) in cases {

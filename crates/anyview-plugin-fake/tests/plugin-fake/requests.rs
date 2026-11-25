@@ -3,8 +3,8 @@
 use crate::support;
 
 use anyview_core::{FactLabel, PixelArea, PixelLen};
-use anyview_platform::{PlatformError, PluginRunner, Timeouts};
 use anyview_plugin_protocol::{Capability, ErrorCode};
+use anyview_system::{PluginRunner, SystemError, Timeouts};
 use std::time::{Duration, Instant};
 use support::{Scratch, Where};
 
@@ -51,7 +51,7 @@ fn a_plugin_error_reaches_the_caller_with_its_code() {
     assert!(
         matches!(
             &error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Unreadable,
                 ..
             }
@@ -124,7 +124,7 @@ fn a_protocol_version_the_viewer_does_not_speak_is_refused() {
     let error = quick().probe(&scratch.plugin("fake"), &path).unwrap_err();
     assert_eq!(
         error,
-        PlatformError::PluginVersion {
+        SystemError::PluginVersion {
             plugin: "fake".to_owned(),
             offered: 2,
             supported: 1
@@ -140,7 +140,7 @@ fn a_plugin_that_does_not_list_the_capability_is_refused() {
     let error = quick().probe(&scratch.plugin("fake"), &path).unwrap_err();
     assert_eq!(
         error,
-        PlatformError::PluginLacks {
+        SystemError::PluginLacks {
             plugin: "fake".to_owned(),
             capability: Capability::Probe
         }
@@ -149,20 +149,20 @@ fn a_plugin_that_does_not_list_the_capability_is_refused() {
 
 #[test]
 fn a_misbehaving_plugin_is_a_typed_error_and_never_hangs_the_host() {
-    type Check = fn(&PlatformError) -> bool;
+    type Check = fn(&SystemError) -> bool;
     const CASES: &[(&str, &str, Check)] = &[
         ("silent at hello", "mute", |e| {
-            matches!(e, PlatformError::PluginSilent { .. })
+            matches!(e, SystemError::PluginSilent { .. })
         }),
         ("hangs after the request", "hang-on-request", |e| {
-            matches!(e, PlatformError::PluginSilent { .. })
+            matches!(e, SystemError::PluginSilent { .. })
         }),
         ("crashes with a status", "crash-on-request", |e| {
-            matches!(e, PlatformError::PluginCrashed { status, .. }
+            matches!(e, SystemError::PluginCrashed { status, .. }
                 if status.contains("3") && status.contains("crashing on purpose"))
         }),
         ("writes garbage", "garbage", |e| {
-            matches!(e, PlatformError::PluginProtocol { .. })
+            matches!(e, SystemError::PluginProtocol { .. })
         }),
     ];
     for (name, fault, check) in CASES {
@@ -185,7 +185,7 @@ fn a_picture_of_the_wrong_size_is_a_protocol_error() {
         .thumbnail(&scratch.plugin("fake"), &path, PixelLen(8))
         .unwrap_err();
     assert!(
-        matches!(error, PlatformError::PluginProtocol { .. }),
+        matches!(error, SystemError::PluginProtocol { .. }),
         "{error:?}"
     );
 }
@@ -209,7 +209,7 @@ fn a_header_announcing_more_pixels_than_asked_for_is_refused_before_they_arrive(
         .unwrap_err();
     // A protocol error, not the silence a wait for the payload would end in.
     assert!(
-        matches!(error, PlatformError::PluginProtocol { .. }),
+        matches!(error, SystemError::PluginProtocol { .. }),
         "{error:?}"
     );
     assert!(started.elapsed() < Duration::from_secs(4));
@@ -225,7 +225,7 @@ fn a_program_that_cannot_be_started_is_a_spawn_error() {
     gone.manifest.program.as_mut().unwrap().path = "/nonexistent/program".into();
     let path = scratch.book("a.book", "x");
     let error = PluginRunner::default().probe(&gone, &path).unwrap_err();
-    assert!(matches!(error, PlatformError::Spawn { .. }), "{error:?}");
+    assert!(matches!(error, SystemError::Spawn { .. }), "{error:?}");
 }
 
 #[test]
@@ -237,7 +237,7 @@ fn probe_facts_keep_the_labels_the_viewer_knows() {
     let answer = PluginRunner::default()
         .peek_facts(&plugins, &support::book(), &path)
         .unwrap();
-    let anyview_platform::PluginFacts::Facts(facts) = answer else {
+    let anyview_system::PluginFacts::Facts(facts) = answer else {
         panic!("facts expected, got {answer:?}");
     };
     let labels: Vec<_> = facts.rows().iter().map(|fact| fact.label).collect();

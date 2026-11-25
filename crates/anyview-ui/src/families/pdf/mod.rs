@@ -41,8 +41,8 @@ use crate::{
 use anyview_core::work::Stop;
 use anyview_core::{Facts, FormatKind, PixelLen, PixelSize, Resume, Sniffed, Source, Zoom};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::priority::RankedSlot;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// PDF documents.
 #[derive(Debug, Clone, Copy)]

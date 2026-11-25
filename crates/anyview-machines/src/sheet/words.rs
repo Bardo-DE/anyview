@@ -5,7 +5,7 @@ use super::draft::{ExportDraft, ExportKindPick};
 use anyview_core::{
     ExportChoice, ExportExtension, MediaExportKind, PdfExportKind, RasterExportKind, TextExportKind,
 };
-use ds_core::word::Word;
+use base_words::Word;
 
 /// What the format's row is called.
 pub fn kind_name(pick: ExportKindPick) -> &'static str {

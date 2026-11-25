@@ -5,7 +5,7 @@
 
 use super::doc::SheetDoc;
 use anyview_text::RowIndex;
-use ds_core::selection::RowSelection;
+use ui_core::selection::RowSelection;
 
 /// The row of the file shown at place `at`: through the sort's `order` when there is one.
 fn file_row(order: Option<&[u32]>, at: usize) -> Option<u32> {
@@ -92,7 +92,7 @@ pub(super) fn copy_read(
 /// The rows `rows` of `sheet` as Numbers copies them: a line for each, its cells between tabs, in
 /// the order shown (`order`, the file's own when `None`), with no header.
 pub(super) fn copy_text(sheet: &SheetDoc, rows: &RowSelection, order: Option<&[u32]>) -> String {
-    let columns = sheet.table.columns().0 as usize; // a u32 fits a usize
+    let columns = sheet.table.columns() as usize; // a u32 fits a usize
     let mut text = String::new();
     for (line, file) in rows.rows().filter_map(|at| file_row(order, at)).enumerate() {
         if line > 0 {

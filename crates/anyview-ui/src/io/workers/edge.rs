@@ -12,14 +12,14 @@ use anyview_core::work::Stop;
 use anyview_core::{FilePath, Helper, PanelKept};
 use anyview_machines::{PlatformAbilities, SaveEnd};
 use anyview_text::Highlighter;
-use ds_blitz::TextureHandle;
 use futures_channel::mpsc::{UnboundedReceiver, unbounded};
 use std::ops::{Deref, DerefMut};
 use std::sync::{Arc, Mutex, PoisonError};
+use ui_blitz::TextureHandle;
 
 /// What one viewer window is wired to: the workers, the way back from them, and the binary's
 /// requests. The binary makes one per window and gives it to the window's root as a context
-/// (`ds_blitz::AppConfig::with_context`).
+/// (`ui_blitz::AppConfig::with_context`).
 #[derive(Clone)]
 pub struct Edge {
     workers: Arc<dyn Workers>,

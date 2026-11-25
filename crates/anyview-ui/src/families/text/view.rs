@@ -16,9 +16,9 @@ use crate::{
 use anyview_core::LineIndex;
 use anyview_text::{FindHit, TOKEN_CLASS_PREFIX, TokenClass, TokenLine, mark_page};
 use dioxus::prelude::*;
-use ds::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
-use ds::prelude::Word;
-use ds_blitz::{FrameTag, use_scroll_handle};
+use ui_blitz::{FrameTag, use_scroll_handle};
+use ui_components::host::gesture::{Gesture, WheelDelivery, use_gestures_with};
+use ui_components::prelude::Word;
 
 /// The height of one line in logical pixels: the `--s-20` step of the stylesheet.
 const ROW: f32 = 20.0;
@@ -143,7 +143,7 @@ pub(super) fn hits_on(
 pub(super) fn TextContent(doc: Held<TextDoc>, cx: StageCx) -> Element {
     let mut carry = use_signal(|| 0.0_f32);
     let send = cx.send;
-    let count = doc.0.line_count().0;
+    let count = doc.0.line_count();
     let scrolled = cx.clone();
     // A wheel's detents arrive eased, one share a frame; `carry` keeps what is below a line.
     use_gestures_with(WheelDelivery::Eased, move |gesture| {

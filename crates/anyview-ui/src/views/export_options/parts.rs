@@ -3,10 +3,10 @@
 use crate::ExportDraft;
 use anyview_core::{PageIndex, PageSelection, PdfExport};
 use dioxus::prelude::*;
-use ds::components::controls::segmented::Tracking;
-use ds::components::fields::stepper::model::StepRange;
-use ds::components::fields::stepper::view::Stepper;
-use ds::prelude::{Choice, SegmentedControl};
+use ui_components::components::controls::segmented::Tracking;
+use ui_components::components::fields::stepper::model::StepRange;
+use ui_components::components::fields::stepper::view::Stepper;
+use ui_components::prelude::{Choice, SegmentedControl};
 
 /// A segmented control that picks one of `values`, each said by `say`. With no `current` (a value
 /// the control has no segment for) none is lit.

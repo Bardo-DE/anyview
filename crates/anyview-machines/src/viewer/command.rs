@@ -5,7 +5,7 @@ use super::markup::markup_command;
 use super::model::{Viewer, ViewerOut, ViewerParams};
 use super::picture::{adjust_size, picture, save};
 use super::region::{Step, presentation, sheet, stage};
-use crate::command::{Command, PictureCommand, StageCommand};
+use crate::command::{Command, FindOption, PictureCommand, StageCommand};
 use crate::edits::{EditOffer, EditRequest};
 use crate::hand::HandIn;
 use crate::panel::PanelIn;
@@ -13,8 +13,8 @@ use crate::picture::PictureEditIn;
 use crate::presentation::{Presentation, PresentationIn};
 use crate::sheet::{Departure, ExportDraft, ExportFamily, SheetIn, Wanted};
 use crate::stage::{Stage, StageIn, TextIn};
-use anyview_core::{Axis, Edit, FileAction, FindOption, QuarterTurn};
-use ds_core::time::stamp::Stamp;
+use anyview_core::{Axis, Edit, FileAction, QuarterTurn};
+use ui_core::time::stamp::Stamp;
 
 pub(super) fn run(viewer: Viewer, command: Command, at: Stamp, params: &ViewerParams) -> Step {
     match command {
@@ -62,7 +62,7 @@ pub(super) fn run(viewer: Viewer, command: Command, at: Stamp, params: &ViewerPa
 /// again with it.
 fn find_option(viewer: Viewer, option: FindOption, at: Stamp, params: &ViewerParams) -> Step {
     let viewer = Viewer {
-        find_options: viewer.find_options.toggled(option),
+        find_options: option.toggled(viewer.find_options),
         ..viewer
     };
     let asked = viewer.stage.find_state().map(|(query, _)| query.clone());

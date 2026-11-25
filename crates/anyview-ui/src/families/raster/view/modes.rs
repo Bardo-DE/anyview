@@ -2,9 +2,9 @@
 
 use crate::{Command, Tool};
 use dioxus::prelude::*;
-use ds::components::controls::button_model::{Bezel, ImagePosition};
-use ds::prelude::{Button, Check, Icon, IconButtonGroup, IconSource};
-use ds::style::tokens::control_size::ControlSize;
+use ui_components::components::controls::button_model::{Bezel, ImagePosition};
+use ui_components::prelude::{Button, Check, Icon, IconButtonGroup, IconSource};
+use ui_components::style::tokens::control_size::ControlSize;
 
 /// Pan, and Crop beside it when the picture can be saved with changes (Markup on a PDF that can
 /// be marked), as toggle buttons in one group like Preview's toolbar: Select is the state with none

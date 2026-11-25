@@ -4,7 +4,7 @@
 use super::{Allowance, MarkupIn, MarkupOut, PdfMarkup, Using};
 use anyview_core::{
     FormWidget, Mark, MarkColor, MarkRef, MarkShape, MarkTool, PageIndex, PagePoint, PageRect,
-    Permille, WidgetAccess, WidgetKind,
+    Permille, WidgetKind,
 };
 use std::sync::Arc;
 
@@ -21,7 +21,7 @@ fn widget(name: &str, kind: WidgetKind, page: u32, value: &str) -> FormWidget {
     FormWidget {
         name: name.to_owned(),
         kind,
-        access: WidgetAccess::Editable,
+        read_only: false,
         page: PageIndex(page),
         rect: rect(100, 300, 400, 340),
         value: value.to_owned(),
@@ -39,7 +39,7 @@ fn widget(name: &str, kind: WidgetKind, page: u32, value: &str) -> FormWidget {
 /// 4 and 5 two radio buttons of one group (page 1, states `A` and `B`).
 fn widgets() -> Vec<FormWidget> {
     let mut locked = widget("locked", WidgetKind::Text, 0, "fixed");
-    locked.access = WidgetAccess::ReadOnly;
+    locked.read_only = true;
     let mut a = widget("pick", WidgetKind::Radio, 1, "Off");
     a.on = "A".to_owned();
     let mut b = widget("pick", WidgetKind::Radio, 1, "Off");

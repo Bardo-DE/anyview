@@ -7,8 +7,7 @@ use super::live::PdfLive;
 use super::scene::{Frame, Scene, drawn, fits, percent, pinched, scale_of};
 use super::work::{Finish, FlightId, PdfAnswer};
 use crate::{FindOut, PdfOut, Stage, StageIn, TypedText};
-use anyview_core::work::StopState;
-use anyview_core::{CaseMatch, FindOptions, PageIndex, PageRect, Permille, Zoom};
+use anyview_core::{FindOptions, PageIndex, PageRect, Permille, Zoom};
 use anyview_pdf::Hits;
 use anyview_pdf::{MilliPoints, PageSize, Priority, TileKey, ZoomBucket};
 
@@ -432,7 +431,7 @@ fn a_plan_asks_for_what_is_missing_once_and_ends_what_nothing_wants() {
     assert!(
         first
             .iter()
-            .all(|asked| asked.stop.stopped() == StopState::Stopped
+            .all(|asked| asked.stop.stopped()
                 || far.keys().any(|key| key.page == asked.batch.page)),
         "a batch nothing wants is told to stop"
     );
@@ -479,7 +478,7 @@ fn a_search_answers_the_machine_once_and_only_for_the_query_asked() {
         hits: Hits::default(),
         end,
     };
-    let exact = FindOptions::default().with_case(CaseMatch::Exact);
+    let exact = FindOptions::default().with_match_case(true);
     // name, answer, whether the machine is told
     let cases = [
         (
@@ -513,9 +512,9 @@ fn a_search_answers_the_machine_once_and_only_for_the_query_asked() {
 fn a_newer_search_stops_the_one_before_it() {
     let mut live = PdfLive::default();
     let before = live.searching(TypedText::new("fo"), FindOptions::default());
-    assert_eq!(before.stopped(), StopState::Running);
+    assert!(!before.stopped());
     let _after = live.searching(TypedText::new("fox"), FindOptions::default());
-    assert_eq!(before.stopped(), StopState::Stopped);
+    assert!(before.stopped());
 }
 
 #[test]
@@ -528,7 +527,7 @@ fn closing_the_find_ends_the_search_and_forgets_its_hits() {
     );
     assert!(live.wants.search.is_some());
     live.carry(PdfOut::Find(FindOut::Clear), FindOptions::default());
-    assert_eq!(stop.stopped(), StopState::Stopped);
+    assert!(stop.stopped());
     assert!(live.wants.search.is_none());
     assert!(live.hits().is_empty());
 }

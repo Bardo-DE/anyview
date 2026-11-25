@@ -3,9 +3,8 @@
 use super::model::{Chrome, ChromeIn, ChromeOut, ChromeParams, Zone};
 use super::pins::{PinReason, PinReasons};
 use crate::time::after;
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::Shown;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 type Step = (Chrome, Vec<ChromeOut>);
 
@@ -44,7 +43,7 @@ impl Machine for Chrome {
 
 fn fade_in(params: &ChromeParams) -> ChromeOut {
     ChromeOut::Fade {
-        to: Shown::Visible,
+        shown: true,
         over: params.reveal,
     }
 }
@@ -118,7 +117,7 @@ fn shown(this: Chrome, input: ChromeIn, at: Stamp, hide_at: Stamp, params: &Chro
                 until: after(at, params.hide),
             };
             let out = ChromeOut::Fade {
-                to: Shown::Hidden,
+                shown: false,
                 over: params.hide,
             };
             (state, vec![out])

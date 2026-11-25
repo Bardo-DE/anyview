@@ -1,6 +1,6 @@
 //! The panel's states, tabs and the set of tabs a format has.
 
-use ds_core::word::Word;
+use base_words::Word;
 
 /// A tab of the side panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]
@@ -112,8 +112,8 @@ pub enum PanelIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for PanelIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for PanelIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         PanelIn::Elapsed
     }
 }

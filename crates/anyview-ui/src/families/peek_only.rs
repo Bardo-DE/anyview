@@ -17,12 +17,12 @@ use anyview_font::Specimen;
 use anyview_fs::OnDisk;
 use anyview_image::{Decoded, decode_bytes, encode};
 use anyview_peek::{Body, peek};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::content::image_source::ImageSource;
-use ds::components::controls::button::Button;
-use ds_core::word::Word;
 use std::sync::Arc;
 use std::time::Duration;
+use ui_components::components::content::image_source::ImageSource;
+use ui_components::components::controls::button::Button;
 
 /// What a card may spend: a listing of an archive reads inside it, and nothing else here is big.
 const CARD_BUDGET: PeekBudget = PeekBudget::DEFAULT
@@ -286,7 +286,7 @@ impl StageView for PeekOnlyStageView {
     fn slots(
         _doc: &PeekOnlyDoc,
         _cx: &StageCx,
-    ) -> Vec<ds::components::chrome::capsule::priority::RankedSlot<Command>> {
+    ) -> Vec<ui_components::components::chrome::capsule::priority::RankedSlot<Command>> {
         Vec::new()
     }
 

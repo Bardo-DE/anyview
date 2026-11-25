@@ -11,7 +11,7 @@ use crate::palette::{Palette, PaletteIn};
 use crate::panel::{Panel, PanelIn};
 use crate::sheet::{Sheet, SheetIn};
 use crate::stage::{Stage, StageIn, StageParams};
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 /// A key press as the viewer reads it: a chord the keymap resolved to one of the viewer's actions,
 /// or a key with no command modifier (typing, an arrow, Esc, Enter, Space, Shift and an arrow).

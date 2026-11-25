@@ -3,7 +3,7 @@
 
 use super::hub::SessionId;
 use anyview_media::Pace;
-use anyview_platform::PlaybackStatus;
+use anyview_system::PlaybackStatus;
 
 /// Whether the sessions of one hub may sound together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

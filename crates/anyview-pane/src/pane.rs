@@ -9,13 +9,13 @@ use anyview_ui::{
     Edge, HostRequest, Launch, LookFeed, PaneApp, PaneChrome, PaneSeat, Presentation, use_pane_link,
 };
 use dioxus::prelude::*;
-use ds::base::time::clock;
 use futures_channel::mpsc::{UnboundedReceiver, unbounded};
 use futures_util::StreamExt;
 use futures_util::future::{Either, select};
 use std::cell::{Cell, RefCell};
 use std::pin::pin;
 use std::rc::Rc;
+use ui_components::base::time::clock;
 
 /// What a host gives [`ViewerPane`].
 #[derive(Props, Clone, PartialEq)]

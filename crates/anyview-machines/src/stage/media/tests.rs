@@ -1,9 +1,7 @@
 use super::*;
-use anyview_core::{
-    ChapterIndex, MediaLength, MediaTime, Percent, Speed, TrackChoice, TrackId, Volume,
-};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use anyview_core::{MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 const LENGTH: MediaLength = MediaLength(MediaTime::from_secs(100));
 
@@ -61,7 +59,7 @@ const fn marked(edge: TrimEdge, seconds: u64) -> MediaOut {
 const RESTORE: MediaIn = MediaIn::Restore {
     at: secs(25),
     volume: Volume::SILENT,
-    audio: TrackChoice::Track(TrackId(2)),
+    audio: TrackChoice::Track(2),
     subtitles: TrackChoice::Off,
 };
 
@@ -404,7 +402,7 @@ const CASES: &[Case] = &[
             command(PlayerCommand::SetVolume(Volume::SILENT)),
             command(PlayerCommand::SelectTrack {
                 kind: TrackKind::Audio,
-                choice: TrackChoice::Track(TrackId(2)),
+                choice: TrackChoice::Track(2),
             }),
             command(PlayerCommand::SelectTrack {
                 kind: TrackKind::Subtitles,
@@ -458,7 +456,7 @@ const CASES: &[Case] = &[
     (
         "a chapter before the file is open is nothing",
         MediaStage::Opening,
-        MediaIn::GoToChapter(ChapterIndex(1)),
+        MediaIn::GoToChapter(1),
         MediaStage::Opening,
         &[],
     ),
@@ -502,9 +500,9 @@ const CASES: &[Case] = &[
     (
         "a chapter picked from the list tells the player",
         paused(20),
-        MediaIn::GoToChapter(ChapterIndex(2)),
+        MediaIn::GoToChapter(2),
         paused(20),
-        &[command(PlayerCommand::GoToChapter(ChapterIndex(2)))],
+        &[command(PlayerCommand::GoToChapter(2))],
     ),
     (
         "a mark while playing is where playback is",

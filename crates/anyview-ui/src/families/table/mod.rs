@@ -28,11 +28,11 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FindOptions, Sniffed, Source};
 use anyview_text::EditStamp;
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::{RankedSlot, essentials};
-use ds::prelude::Icon;
-use ds_core::selection::RowSelection;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
+use ui_components::prelude::Icon;
+use ui_core::selection::RowSelection;
 
 /// CSV, TSV, XLSX, ODS and XLS files, shown as rows under a header.
 #[derive(Debug, Clone, Copy)]
@@ -84,10 +84,7 @@ impl StageView for TableStageView {
             | Stage::Tree(_) => crate::ContentScale::ACTUAL,
         };
         StageParams::default().with_table(TableParams {
-            columns: doc
-                .sheets
-                .get(at)
-                .map_or(0, |sheet| sheet.table.columns().0),
+            columns: doc.sheets.get(at).map_or(0, |sheet| sheet.table.columns()),
             sheets: SheetTotal(u32::try_from(doc.sheets.len()).unwrap_or(u32::MAX)),
             rows: doc.rows_now(at),
             page: view::page_of(area, scale),
@@ -133,7 +130,7 @@ impl StageView for TableStageView {
         let held = doc.edits();
         match (stage.sheet(), held.as_ref()) {
             (SheetNo(0), Some(live)) => {
-                let columns = sheet.table.columns().0 as usize; // a u32 fits a usize
+                let columns = sheet.table.columns() as usize; // a u32 fits a usize
                 Some(pick::copy_read(columns, rows, |place, column| {
                     edits::text_at((live, &sheet.table), order, place, column)
                 }))

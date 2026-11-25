@@ -17,9 +17,9 @@ use crate::viewer::{Viewer, ViewerIn, ViewerOut, ViewerParams};
 use anyview_core::{
     Edit, Fact, FactLabel, FactValue, FileAction, MediaExportKind, MediaTime, TimeRange,
 };
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const fn secs(seconds: u64) -> MediaTime {
     MediaTime::from_secs(seconds)

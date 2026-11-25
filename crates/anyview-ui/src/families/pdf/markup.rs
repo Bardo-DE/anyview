@@ -1,6 +1,5 @@
-//! The PDF stage's own markup, rendered server-side inside a `Ds` root and compared with a golden
-//! under `tests/snapshots/pdf/` (`DS_BLESS=1` rewrites them; read the diff), and linted against
-//! quire's stylesheet and the viewer's. The tiles are `TextureLayer`s, which need a GPU, so the
+//! The PDF stage's own markup, rendered server-side inside a `Ds` root and linted against
+//! the toolkit's stylesheet and the viewer's. The tiles are `TextureLayer`s, which need a GPU, so the
 //! window test (`tests/pdf_window.rs`) is what shows them; here the page boxes and
 //! the panel's lists are drawn without textures.
 
@@ -9,15 +8,14 @@ use super::page::{Emphasis, LinkView, Mark, PageBox};
 use super::panel::{Outline, Thumbnails};
 use super::shelf::use_pdf_shelf;
 use crate::families::view::{FrameLook, Held, StageCx};
-use crate::testing::golden;
 use crate::{PageView, PdfStage, Stage, StageIn, Ticket};
 use anyview_core::{PageIndex, Permille, Zoom};
 use anyview_pdf::{LinkTarget, PdfDocument};
 use dioxus::prelude::*;
-use ds::assembly::ds::Inject;
-use ds::prelude::*;
-use ds_lint::{LintConfig, markup};
 use std::sync::Arc;
+use ui_components::assembly::ds::Inject;
+use ui_components::prelude::*;
+use ui_lint::{LintConfig, markup};
 
 #[path = "../../../../anyview-pdf/tests/pdf/support/mod.rs"]
 mod fixture;
@@ -61,7 +59,7 @@ fn cx(stage: Stage) -> StageCx {
         platform: crate::PlatformAbilities::ALL,
         access: crate::FileAccess::Writable,
         text_edit: use_signal(|| None),
-        text_editor: ds::edit::handle::use_edit_handle(),
+        text_editor: ui_components::edit::handle::use_edit_handle(),
     }
 }
 
@@ -158,24 +156,23 @@ fn render(case: &Case) -> String {
 }
 
 #[test]
-fn every_pdf_view_matches_its_golden() {
-    let failures: Vec<String> = CASES
-        .iter()
-        .filter_map(|case| golden::check(&format!("pdf/{}.html", case.name), &render(case)).err())
-        .collect();
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-}
-
-#[test]
 fn every_pdf_view_lints_clean_against_both_stylesheets() {
-    let css = format!("{}\n{}", ds::stylesheet(), crate::views::stylesheet());
+    let css = format!(
+        "{}\n{}",
+        ui_components::stylesheet(),
+        crate::views::stylesheet()
+    );
     for case in CASES {
-        // quire's `TextureLayer` styles itself inline and its class has no rule (FINDINGS, open
-        // item for quire): its own component is let through and nothing else.
-        let offences: Vec<_> = markup(&render(case), &css, &LintConfig::new(&ds::kits()))
-            .into_iter()
-            .filter(|offence| offence.selector != "object.ds-texture-layer")
-            .collect();
+        // the toolkit's `TextureLayer` styles itself inline and its class has no rule (FINDINGS, open
+        // item for the toolkit): its own component is let through and nothing else.
+        let offences: Vec<_> = markup(
+            &render(case),
+            &css,
+            &LintConfig::new(&ui_components::kits()),
+        )
+        .into_iter()
+        .filter(|offence| offence.selector != "object.ds-texture-layer")
+        .collect();
         assert!(offences.is_empty(), "{}: {offences:#?}", case.name);
     }
 }

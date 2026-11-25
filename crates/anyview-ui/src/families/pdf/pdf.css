@@ -61,7 +61,7 @@
 .viewer-swatch[*|data-on=on]{ outline:var(--s-2) solid var(--accent); outline-offset:var(--s-2); }
 
 
-/* The panel's lists are windowed (quire's VirtualList): each takes the room the tabs leave and scrolls
+/* The panel's lists are windowed (the toolkit's VirtualList): each takes the room the tabs leave and scrolls
    inside it. A thumbnail's size is set inline from the page's proportions, as its row's height is, so
    the rows the list lays out are the rows drawn. */
 .viewer-thumbs, .viewer-outline{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; }

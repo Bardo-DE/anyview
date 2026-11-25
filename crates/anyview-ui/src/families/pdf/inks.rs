@@ -4,7 +4,7 @@
 
 use super::scene::percent;
 use anyview_core::{Mark, MarkColor, MarkShape, NOTE_SIZE, PagePoint, PageRect, Permille};
-use ds_core::word::Word;
+use base_words::Word;
 
 /// How long each stroke of an arrow's head is, in logical pixels.
 const HEAD: f32 = 12.0;

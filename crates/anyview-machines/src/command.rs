@@ -1,9 +1,9 @@
 //! What the palette can run: a file action, or a command for the stage that is showing.
 
 use crate::keys::{Act, Press};
-use anyview_core::{FileAction, Helper, MarkColor, MarkTool};
-use ds_core::vocab::{Shortcut, ShortcutKey};
-use ds_core::word::Word;
+use anyview_core::{FileAction, FindOptions, Helper, MarkColor, MarkTool};
+use base_words::Word;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 /// A command for the open picture's edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -333,6 +333,37 @@ impl Command {
     }
 }
 
+/// One of the find's two options, as a palette row names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]
+pub enum FindOption {
+    /// Letter case matters.
+    #[word(label = "Match Case")]
+    MatchCase,
+    /// A hit is a whole word.
+    #[word(label = "Whole Words")]
+    WholeWords,
+}
+
+impl FindOption {
+    /// Whether this option is on in `options`.
+    #[must_use]
+    pub fn is_on(self, options: FindOptions) -> bool {
+        match self {
+            FindOption::MatchCase => options.match_case,
+            FindOption::WholeWords => options.whole_words,
+        }
+    }
+
+    /// `options` with this option switched: on if it was off, off if it was on.
+    #[must_use]
+    pub fn toggled(self, options: FindOptions) -> FindOptions {
+        match self {
+            FindOption::MatchCase => options.with_match_case(!options.match_case),
+            FindOption::WholeWords => options.with_whole_words(!options.whole_words),
+        }
+    }
+}
+
 /// One row the palette can run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Command {
@@ -361,7 +392,7 @@ pub enum Command {
     ShowAllHits,
     /// Switch one of the find's options (Match Case, Whole Words) and search again. Only the
     /// palette lists it, in a find, and it stays open.
-    FindOption(anyview_core::FindOption),
+    FindOption(FindOption),
     /// Offer to install the tool the open file needs: the Install… of a `Needs` row. The palette
     /// never lists it; a row of the stage's own sends it.
     Install(Helper),

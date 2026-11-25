@@ -13,7 +13,7 @@ const PAGE: &str = include_str!("page.css");
 pub(super) fn document(html: &str, look: &FrameLook, scale: ContentScale) -> String {
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\"><style>{}</style><style>{PAGE}</style><style>{}</style></head><body class=\"ds\" style=\"margin:0\" {}><div class=\"viewer-ground\" style=\"--zoom:{}\"><article class=\"viewer-page\">{html}</article></div></body></html>",
-        ds::stylesheet(),
+        ui_components::stylesheet(),
         crate::families::TOKEN_CSS,
         look.attributes,
         scale.factor(),

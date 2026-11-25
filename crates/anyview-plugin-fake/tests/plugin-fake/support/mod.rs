@@ -5,8 +5,9 @@
 #![allow(dead_code)]
 
 use anyview_core::{FilePath, FormatKind};
-use anyview_platform::{Env, discover};
+use anyview_platform::Env;
 use anyview_plugin::{Installed, Plugins, Subject};
+use anyview_system::discover;
 use std::fs;
 use std::path::PathBuf;
 use tempfile::TempDir;
@@ -43,21 +44,11 @@ impl Scratch {
     }
 
     /// Writes `text` as the manifest of the Extension folder `folder` of `place`
-    /// (`quire/extensions/<folder>/extension.toml`); the folder's name need not be the id inside.
+    /// (`bardo/extensions/<folder>/extension.toml`); the folder's name need not be the id inside.
     pub fn write_extension(&self, place: Where, folder: &str, text: &str) -> PathBuf {
-        let folder = self.root(place).join("quire/extensions").join(folder);
+        let folder = self.root(place).join("bardo/extensions").join(folder);
         fs::create_dir_all(&folder).unwrap();
         let path = folder.join("extension.toml");
-        fs::write(&path, text).unwrap();
-        path
-    }
-
-    /// Writes `text` as `<file>` in the old flat plugin folder of `place` (`anyview/plugins`),
-    /// which discovery still reads for one release.
-    pub fn write_legacy(&self, place: Where, file: &str, text: &str) -> PathBuf {
-        let folder = self.root(place).join("anyview/plugins");
-        fs::create_dir_all(&folder).unwrap();
-        let path = folder.join(file);
         fs::write(&path, text).unwrap();
         path
     }
@@ -67,23 +58,14 @@ impl Scratch {
         self.write_extension(place, id, &fake_manifest(id, protocol, args))
     }
 
-    /// The same plugin as an old flat manifest, `anyview/plugins/<id>.toml`.
-    pub fn install_legacy(&self, place: Where, id: &str, protocol: u32, args: &[&str]) -> PathBuf {
-        self.write_legacy(
-            place,
-            &format!("{id}.toml"),
-            &fake_manifest(id, protocol, args),
-        )
-    }
-
-    /// Turns the Extensions `ids` off, as Settings does: `quire/extensions.toml` in the config
+    /// Turns the Extensions `ids` off, as Settings does: `bardo/extensions.toml` in the config
     /// directory.
     pub fn turn_off(&self, ids: &[&str]) {
         let rows: String = ids
             .iter()
             .map(|id| format!("[[extensions.off]]\nid = \"{id}\"\n"))
             .collect();
-        let folder = self.env.dirs.config.join("quire");
+        let folder = self.env.dirs.config.join("bardo");
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("extensions.toml"), rows).unwrap();
     }

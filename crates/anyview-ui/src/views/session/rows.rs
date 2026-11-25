@@ -1,10 +1,11 @@
 //! The capsule's slots and the palette's rows: which buttons the file takes, and which commands a
 //! typed query names.
 
-use crate::{Command, HitIndex, HitList, PaletteScope, Stage, StageCommand, TypedText};
-use anyview_core::{FileAction, FindOption, FindOptions};
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::RankedSlot;
+use crate::{Command, FindOption, HitIndex, HitList, PaletteScope, Stage, StageCommand, TypedText};
+use anyview_core::{FileAction, FindOptions};
+use base_words::Word;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// The capsule's `slots` without the buttons for a file action the file does not take (`files` is
 /// what the palette and the menu list), and without the dividers that leave: none first or last,
@@ -129,7 +130,7 @@ pub(super) fn rows_for(
             // Something to narrow, or an option to undo: switching one on can only lose hits, so a
             // find with none and every option off has no use for them.
             let refine = (found > 0 || options != FindOptions::default())
-                .then(|| FindOption::ALL.map(Command::FindOption))
+                .then(|| FindOption::ALL.iter().copied().map(Command::FindOption))
                 .into_iter()
                 .flatten();
             let commands: Vec<Command> = listed

@@ -17,8 +17,7 @@ use crate::error::MediaError;
 use crate::event::{Abilities, Ability, EndReason, MediaEvent};
 use crate::playing::{Continuation, Handled, MediaDriver};
 use anyview_core::{
-    FilePath, MediaLength, MediaTime, MediaTrack, Speed, StreamKind, TrackId, TrackPlay,
-    VideoPresence, Volume,
+    FilePath, MediaLength, MediaTime, MediaTrack, Speed, StreamKind, VideoPresence, Volume,
 };
 use std::path::Path;
 use std::sync::Arc;
@@ -181,12 +180,12 @@ impl BuiltinDriver {
             length: self.length,
         });
         events.push(MediaEvent::Tracks(vec![MediaTrack {
-            id: TrackId(1),
+            id: 1,
             kind: StreamKind::Audio,
             title: None,
             language: None,
             codec: Some(self.source.codec().to_owned()),
-            play: TrackPlay::Playing,
+            playing: true,
         }]));
         events.push(MediaEvent::Abilities(Abilities {
             speed: Ability::Cannot,

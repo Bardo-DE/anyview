@@ -1,12 +1,12 @@
 //! The hover tips of the controls: a button's `title` is a tooltip that shows as soon as the
-//! pointer is over it (quire's default), goes when the pointer leaves, and stays inside the window.
+//! pointer is over it (the toolkit's default), goes when the pointer leaves, and stays inside the window.
 
 use crate::support;
 
-use ds::prelude::{Appearance, Point, Px, Rect};
-use ds_harness::{Harness, Input, Viewport};
 use std::time::Duration;
 use support::{Wiring, settle, wired};
+use ui_components::prelude::{Appearance, Point, Px, Rect};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 const TIP: &str = ".ds-tooltip";
@@ -110,7 +110,7 @@ fn a_tip_stays_inside_a_small_window() {
 
 /// Each control says its own words in the owner's terse style, `Name  Key`: title case, two
 /// spaces, the key as drawn, no parentheses and no sentence. A capsule button says its name alone
-/// (quire's capsule has no key to give a tip); the mode controls carry the key that switches them.
+/// (the toolkit's capsule has no key to give a tip); the mode controls carry the key that switches them.
 /// A row is a window with those controls up, and each control's label with its tip's name and key.
 #[test]
 fn each_control_says_its_own_words() {

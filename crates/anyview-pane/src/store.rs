@@ -3,14 +3,14 @@
 //! (or two panes in two programs) share one history without erasing each other's entries.
 
 use anyview_core::{FilePath, FileStamp, Resume, Source};
-use anyview_store::{Clock, HistoryCap, StoreWriter};
+use anyview_store_writer::{Clock, HistoryCap, StoreWriter};
 use anyview_ui::{
     Edge, HostRequest, Keeping, Noted, Opened, REMEMBER_EVERY, Remembering, ResumeKeeper,
     ResumeSource,
 };
-use ds::base::time::clock;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
+use ui_components::base::time::clock;
 
 /// The store at one root, read when a file opens and written by the host's workers.
 #[derive(Clone)]
@@ -76,7 +76,7 @@ impl ResumeKeeper for PaneStore {
 /// [`REMEMBER_EVERY`], and the latest one held back is written when the file is let go of
 /// ([`Kept::finish`]), so the last place is never lost. A place that has to wait is written when
 /// its interval ends ([`Kept::due_in`], then [`Kept::wake`]), on the clock of
-/// `ds_core::time::clock`, which the pane's component sleeps on.
+/// `ui_core::time::clock`, which the pane's component sleeps on.
 #[derive(Debug)]
 pub(crate) struct Kept {
     open: Option<Source>,

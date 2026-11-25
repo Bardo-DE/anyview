@@ -10,10 +10,10 @@ use crate::families::view::StageCx;
 use crate::io::{DesktopService, HostRequest};
 use crate::{Command, Need};
 use anyview_core::{FactLabel, Facts, FileAction, FormatKind, Helper};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::content::image_source::ImageSource;
-use ds::components::controls::button::Button;
-use ds_core::word::Word;
+use ui_components::components::content::image_source::ImageSource;
+use ui_components::components::controls::button::Button;
 
 /// The line under the summary: the `Needs` row of `needs` as a person reads it, or `unusable`
 /// (what the file cannot do) when nothing is known to fix it.
@@ -111,7 +111,7 @@ mod tests {
         );
         let off = Need::turned_off(
             Fact::new(FactLabel::Needs, FactValue::text("mpv is turned off")),
-            "org.quire.anyview.Mpv",
+            "org.bardo.anyview.Mpv",
         );
         assert_eq!(note_of(Some(&off), "unused"), "mpv is turned off.");
         let facts = Facts::empty()

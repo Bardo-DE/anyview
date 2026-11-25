@@ -16,9 +16,9 @@ use anyview_core::{
     DocPoint, DocUnit, FilePath, LineIndex, NonEmpty, Permille, QuarterTurn, Sequence,
     SequenceOrigin, Zoom,
 };
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn path(text: &str) -> FilePath {
     FilePath::new(text).unwrap()

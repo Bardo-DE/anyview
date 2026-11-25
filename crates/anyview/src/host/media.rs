@@ -6,15 +6,15 @@ use super::saving;
 use crate::media::{ExportEnd, ExportTool, Exports, MediaHub, WriteRoute};
 use anyview_core::{
     AudioTarget, ExportJob, FileHead, FileName, FilePath, FormatDetail, FormatKind, MediaExport,
-    RasterTarget, Resume, SniffStep, StreamPick, Subtitles, TimeRange, sniff,
+    RasterTarget, Resume, SniffStep, StreamPick, TimeRange, sniff,
 };
 use anyview_media::{ExportRequest, MediaError, NameHints, ShotContent};
 use anyview_plugin::Subject;
-use anyview_store::{SavedAt, Versions, free_beside};
+use anyview_store_writer::{SavedAt, Versions, free_beside};
 use anyview_ui::Opened;
-use ds::prelude::Word;
 use std::path::PathBuf;
 use std::sync::Arc;
+use ui_components::prelude::Word;
 
 /// What the desktop plays and writes recordings with.
 #[derive(Clone)]
@@ -94,7 +94,7 @@ async fn transcode(media: &Media, file: &Opened, job: ExportJob) -> Outcome {
             Err(error) => return Outcome::Failed(format!("a task panicked: {error}")),
         }
     };
-    let to = match anyview_media::output_path(source, &job, &hints, anyview_store::is_free) {
+    let to = match anyview_media::output_path(source, &job, &hints, anyview_store_writer::is_free) {
         Ok(to) => to,
         Err(error) => return Outcome::Failed(format!("cannot name the export: {error}")),
     };
@@ -230,15 +230,11 @@ fn hints_of(tool: &ExportTool, file: &Opened, job: &ExportJob) -> NameHints {
 
 /// The frame on screen, at the picture's own resolution: the player writes a PNG and the image
 /// crate encodes it as `target` when that is another format.
-async fn frame(
-    media: &Media,
-    source: &FilePath,
-    target: RasterTarget,
-    subtitles: Subtitles,
-) -> Outcome {
-    let content = match subtitles {
-        Subtitles::Burn => ShotContent::Subtitles,
-        Subtitles::Omit => ShotContent::Video,
+async fn frame(media: &Media, source: &FilePath, target: RasterTarget, subtitles: bool) -> Outcome {
+    let content = if subtitles {
+        ShotContent::Subtitles
+    } else {
+        ShotContent::Video
     };
     let extension = target.extension().slug();
     let Some(final_path) = free_beside(source.as_path(), " frame", extension) else {

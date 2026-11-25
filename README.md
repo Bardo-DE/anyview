@@ -3,7 +3,7 @@
 anyview is a file viewer for Linux desktops (it also compiles for macOS and Windows): images, PDF, text and code, Markdown, tables, JSON, audio and
 video, fonts, archives and books (EPUB and CBZ) in one window, and the same format library as the launcher's
 preview pane. It is a Rust workspace written in layers, from the pure vocabulary (`anyview-core`) up to the
-app, and builds on the quire design system. `ARCHITECTURE.md` is the map, `CONVENTIONS.md` the rules,
+app, and builds on the Bardo design system. `ARCHITECTURE.md` is the map, `CONVENTIONS.md` the rules,
 `FINDINGS.md` the open items, `CHANGELOG.md` what changed. This is a beta: version 0.1.0-beta.1.
 
 anyview links no codec library. Video, HEIC and camera raw files are handled by your own tools through
@@ -23,13 +23,14 @@ cargo build --release --locked
 target/release/anyview --version
 ```
 
-quire (the design system), blitz-kit, the Blitz, vello and anyrender forks are git dependencies
-pinned by revision in `Cargo.toml` and `Cargo.lock`: cargo fetches them, and nothing needs to sit next to this
-checkout. The pins live in `[workspace.dependencies]`; the quire crates (`ds`, `ds-core`, `ds-blitz`,
-`ds-settings`, `ds-harness`, `ds-lint`) are the lines that name quire's rev.
+bardo (the desktop's crates in one repository: the design system, the settings, the plugin host and the
+viewer's own libraries), the Blitz, vello and anyrender forks are git dependencies
+pinned by tag or revision in `Cargo.toml` and `Cargo.lock`: cargo fetches them, and nothing needs to sit next to this
+checkout. The pins live in `[workspace.dependencies]`; the bardo crates (`ui-components`, `ui-core`,
+`ui-blitz`, `ui-settings`, `ui-harness`, `ui-lint`) are the lines that name its tag.
 
-To work on quire or blitz-kit at the same time, check them out beside this repository and add a
-`[patch."https://github.com/Bardo-DE/quire.git"]` (or blitz-kit) table pointing at the local path to
+To work on bardo or the Blitz forks at the same time, check them out beside this repository and add a
+`[patch."https://github.com/Bardo-DE/bardo"]` (or Blitz) table pointing at the local path to
 your own copy of `Cargo.toml`; do not commit it.
 
 Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
@@ -40,7 +41,7 @@ Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all
 
 The Linux desktop's services (D-Bus single instance with bus activation, the now-playing entry and media
 keys, the print and file-chooser portals, mail sharing, and Show in Folder through the file
-manager) are the cargo feature `quire-desktop` of the `anyview` binary, on by default. Everything else is
+manager) are the cargo feature `desktop` of the `anyview` binary, on by default. Everything else is
 portable. To build the portable viewer:
 
 ```sh
@@ -50,9 +51,9 @@ cargo build --release --locked -p anyview --no-default-features --features audio
 (`--no-default-features` drops `audio` too; add it back as above for the built-in audio player.) Such a build
 uses a per-user socket for single instance, opens links and shows files in their folder through the platform's
 opener (`xdg-open`, `open`, `explorer`), and has no Share, Print, desktop file chooser or
-now-playing entry: those actions are not offered (the palette, the menus, the buttons and their keys leave them out). Until quire's own portable build lands
-the dependency tree still holds quire's `zbus` and Wayland crates; this is about the viewer's own code.
-Check the portable build with `scripts/check-portable.sh` (quire's two rules: the workspace builds without the feature and no core module names `crate::desktop` or zbus, plus the platform crate's own zbus check).
+now-playing entry: those actions are not offered (the palette, the menus, the buttons and their keys leave them out). Until the toolkit's own portable build lands
+the dependency tree still holds the toolkit's `zbus` and Wayland crates; this is about the viewer's own code.
+Check the portable build with `scripts/check-portable.sh` (the toolkit's two rules: the workspace builds without the feature and no core module names `crate::desktop` or zbus, plus the platform crate's own zbus check).
 
 ## Install and uninstall
 
@@ -86,7 +87,7 @@ it is done. Not Now asks nothing more until you press Install… again. A tool y
 instead is noticed too, and the file opens with it. Viewer never runs a package manager or `sudo` itself,
 and where PackageKit is not available (a Flatpak sandbox, an image-based system) the sheet says which
 package to install. `dist/helpers/anyview.toml` lists the packages for each distribution; it installs to
-`share/quire/helpers/anyview.toml`.
+`share/bardo/helpers/anyview.toml`.
 
 | Plugin | Gives you | Fedora | Debian and Ubuntu | Arch |
 |---|---|---|---|---|
@@ -112,7 +113,7 @@ A camera raw file shows its embedded preview with no plugin at all. `dist/instal
 
 ## Embedding
 
-`anyview-pane` draws the viewer in a region of another quire app's window, with no D-Bus, player or file chooser: the app owns the keyboard chords, its own palette and its own sheets. The pane asks the app for what it cannot do itself (close, open elsewhere, rename, move to the trash) through `PaneRequest`, and lends the app's palette its commands and its find.
+`anyview-pane` draws the viewer in a region of another Bardo app's window, with no D-Bus, player or file chooser: the app owns the keyboard chords, its own palette and its own sheets. The pane asks the app for what it cannot do itself (close, open elsewhere, rename, move to the trash) through `PaneRequest`, and lends the app's palette its commands and its find.
 
 ```rust
 use anyview_pane::{PaneEdge, ViewerPane, use_pane_handle};

@@ -4,9 +4,9 @@
 
 use crate::{Command, TextView};
 use dioxus::prelude::*;
-use ds::components::controls::button_model::{Bezel, ImagePosition};
-use ds::prelude::{Button, Check, Icon, IconSource};
-use ds::style::tokens::control_size::ControlSize;
+use ui_components::components::controls::button_model::{Bezel, ImagePosition};
+use ui_components::prelude::{Button, Check, Icon, IconSource};
+use ui_components::style::tokens::control_size::ControlSize;
 
 /// The control for a file shown as `view`: pressed while the source shows, and a press asks for
 /// the other view. Its tip names what a press does, then the key; the key is V, which switches

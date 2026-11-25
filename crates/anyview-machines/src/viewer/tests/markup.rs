@@ -11,19 +11,17 @@ use crate::markup::{Allowance, MarkupIn, PdfMarkup, Using};
 use crate::sheet::{Departure, Sheet, SheetIn, SheetOut, SheetParams};
 use crate::stage::{PdfStage, Stage};
 use crate::viewer::{Viewer, ViewerIn, ViewerOut, ViewerParams};
-use anyview_core::{
-    Edit, FormWidget, MarkTool, PageIndex, PageRect, Permille, WidgetAccess, WidgetKind,
-};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use anyview_core::{Edit, FormWidget, MarkTool, PageIndex, PageRect, Permille, WidgetKind};
 use std::sync::Arc;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn field() -> FormWidget {
     FormWidget {
         name: "name".to_owned(),
         kind: WidgetKind::Text,
-        access: WidgetAccess::Editable,
+        read_only: false,
         page: PageIndex(0),
         rect: PageRect::new(Permille(100), Permille(300), Permille(400), Permille(340)),
         value: String::new(),

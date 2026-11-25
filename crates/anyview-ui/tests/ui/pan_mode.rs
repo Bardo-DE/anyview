@@ -4,16 +4,16 @@
 
 use crate::support;
 
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use support::{folder, settle};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 const SCALES: [u16; 2] = [100, 200];
 
 fn zoomed(scale: u16) -> (tempfile::TempDir, Harness) {
     let (dir, paths) = folder(&[("anyview-image", "quadrants.png", "quadrants.png")]);
     let wiring = support::Wiring {
-        viewport: Some(ds_harness::Viewport {
+        viewport: Some(ui_harness::Viewport {
             width: 900,
             height: 600,
             scale_percent: scale,

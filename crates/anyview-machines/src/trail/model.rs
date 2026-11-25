@@ -1,6 +1,6 @@
 //! The trail's states, inputs and outputs.
 
-use ds_core::machine::Elapsed;
+use ui_core::machine::Elapsed;
 
 /// The versions to go back to and the ones undone, each newest last. `done` holds the version
 /// every save kept; `undone` the version every undo kept of the file it replaced.

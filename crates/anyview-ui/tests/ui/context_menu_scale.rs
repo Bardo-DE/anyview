@@ -3,11 +3,11 @@
 
 use crate::support;
 
-use ds::prelude::{Appearance, Point, Px, Rect, ShortcutKey};
-use ds_core::press::PointerButton;
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use support::{Wiring, settle, wired};
+use ui_components::prelude::{Appearance, Point, Px, Rect, ShortcutKey};
+use ui_core::press::PointerButton;
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 3] = [100, 150, 200];
 const WIDTH: u32 = 900;

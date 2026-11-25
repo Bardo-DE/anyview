@@ -4,10 +4,10 @@ use super::place::{held_source, in_file, place};
 use super::pointer::{limited_pan, point_under, pointer_delta, reach_in_picture, room_point};
 use super::scale::{fit, units};
 use crate::Area;
-use anyview_core::{DocPoint, Permille, PixelSize, QuarterTurn, Reflection};
+use anyview_core::{DocPoint, Permille, PixelSize, QuarterTurn};
 
 use anyview_core::PixelLen;
-use ds::prelude::{Point, Px, Size};
+use ui_components::prelude::{Point, Px, Size};
 
 const SIZE: PixelSize = PixelSize {
     width: PixelLen(400),
@@ -387,40 +387,40 @@ fn a_rectangle_of_the_upright_part_is_found_in_the_file_unmirrored_and_offset() 
         width: PixelLen(100),
         height: PixelLen(60),
     };
-    // name, reflection, the rectangle, where the part starts in the file, the file's rectangle
+    // name, mirrored, the rectangle, where the part starts in the file, the file's rectangle
     type Rect = (u32, u32, u32, u32);
-    type Case = (&'static str, Reflection, Rect, (u32, u32), Rect);
+    type Case = (&'static str, bool, Rect, (u32, u32), Rect);
     const CASES: &[Case] = &[
         (
             "as it is",
-            Reflection::Kept,
+            false,
             (10, 20, 30, 15),
             (0, 0),
             (10, 20, 30, 15),
         ),
         (
             "mirrored, the left is the right",
-            Reflection::Mirrored,
+            true,
             (0, 0, 30, 15),
             (0, 0),
             (70, 0, 30, 15),
         ),
         (
             "the part starts inside the file",
-            Reflection::Kept,
+            false,
             (10, 20, 30, 15),
             (200, 100),
             (210, 120, 30, 15),
         ),
         (
             "mirrored and offset",
-            Reflection::Mirrored,
+            true,
             (10, 20, 30, 15),
             (200, 100),
             (260, 120, 30, 15),
         ),
     ];
-    for (name, reflection, rect, origin, want) in CASES {
-        assert_eq!(in_file(*rect, kept, *reflection, *origin), *want, "{name}");
+    for (name, mirrored, rect, origin, want) in CASES {
+        assert_eq!(in_file(*rect, kept, *mirrored, *origin), *want, "{name}");
     }
 }

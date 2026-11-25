@@ -5,7 +5,7 @@ use super::outcome::{Declined, Outcome};
 use super::route::{Carry, Shown, Task};
 use anyview_core::{FileName, FilePath, FormatDetail, FormatKind, MarkupSave, edits_for};
 use anyview_machines::{Trail, TrailIn, TrailOut};
-use anyview_store::VersionId;
+use anyview_store_writer::VersionId;
 use anyview_ui::{EditRequest, HostRequest, Opened, Rewind, TextSave, TypedText, VersionKey};
 use std::path::Path;
 
@@ -95,7 +95,7 @@ pub(super) fn edit(shown: Shown, request: EditRequest) -> (Shown, Carry) {
     if !edits_for(probed.sniffed.kind()).contains(&request.edit.kind()) {
         return declined(shown, Declined::Edit);
     }
-    if anyview_store::is_read_only(probed.source.path().as_path()) {
+    if anyview_store_writer::is_read_only(probed.source.path().as_path()) {
         return declined(shown, Declined::Locked);
     }
     let (shown, outs) = shown.stepped(TrailIn::Save);
@@ -117,7 +117,7 @@ pub(super) fn save_text(shown: Shown, save: TextSave) -> (Shown, Carry) {
     if !takes_whole_bytes(&probed) {
         return declined(shown, Declined::Edit);
     }
-    if anyview_store::is_read_only(probed.source.path().as_path()) {
+    if anyview_store_writer::is_read_only(probed.source.path().as_path()) {
         return declined(shown, Declined::Locked);
     }
     let (shown, outs) = shown.stepped(TrailIn::Save);
@@ -136,7 +136,7 @@ pub(super) fn save_markup(shown: Shown, save: MarkupSave) -> (Shown, Carry) {
     if probed.sniffed.kind() != FormatKind::Pdf {
         return declined(shown, Declined::Edit);
     }
-    if anyview_store::is_read_only(probed.source.path().as_path()) {
+    if anyview_store_writer::is_read_only(probed.source.path().as_path()) {
         return declined(shown, Declined::Locked);
     }
     let (shown, outs) = shown.stepped(TrailIn::Save);
@@ -171,7 +171,7 @@ pub(super) fn rewind(shown: Shown, rewind: Rewind) -> (Shown, Carry) {
     let Some(file) = shown.file().map(|probed| probed.source.path().clone()) else {
         return declined(shown, Declined::NoFileShown);
     };
-    if anyview_store::is_read_only(file.as_path()) {
+    if anyview_store_writer::is_read_only(file.as_path()) {
         return declined(shown, Declined::Locked);
     }
     let input = match rewind {
@@ -190,7 +190,7 @@ pub(super) fn revert(shown: Shown, key: VersionKey) -> (Shown, Carry) {
     let Some(file) = shown.file().map(|probed| probed.source.path().clone()) else {
         return declined(shown, Declined::NoFileShown);
     };
-    if anyview_store::is_read_only(file.as_path()) {
+    if anyview_store_writer::is_read_only(file.as_path()) {
         return declined(shown, Declined::Locked);
     }
     let (shown, outs) = shown.stepped(TrailIn::Save);

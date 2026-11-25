@@ -7,12 +7,13 @@ use super::panel::{clock_text, speed_text};
 use crate::families::view::StageCx;
 use crate::{AfterScrub, Command, ControlOffer, MediaStage, Stage, StageCommand, TrimWindow};
 use anyview_core::{FileAction, FormatKind, MediaLength, MediaTime, Volume};
-use ds::components::chrome::capsule::model::{CapsuleSlot, LevelSlot, ScrubSlot};
-use ds::components::chrome::capsule::priority::RankedSlot;
-use ds::components::controls::scrubber_model::BufferedRange;
-use ds::motion::spring::Millis;
-use ds::prelude::Icon;
-use ds_core::vocab::{Availability, Fraction};
+use base_ids::Fraction;
+use ui_components::components::chrome::capsule::model::{CapsuleSlot, LevelSlot, ScrubSlot};
+use ui_components::components::chrome::capsule::priority::RankedSlot;
+use ui_components::components::controls::scrubber_model::BufferedRange;
+use ui_components::motion::spring::Millis;
+use ui_components::prelude::Icon;
+use ui_core::vocab::Availability;
 
 /// Whether the recording is advancing, as the capsule's play button shows it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -138,7 +139,7 @@ pub(super) fn slots(doc: &MediaDoc, cx: &StageCx) -> Vec<RankedSlot<Command>> {
         from: Fraction(0),
         to: Fraction(live.buffered.0.min(100) * 10),
     };
-    // What goes when the stage is narrow, soonest first (quire's capsule): the export, the speed, the
+    // What goes when the stage is narrow, soonest first (the toolkit's capsule): the export, the speed, the
     // length, the level, then the clock. Play, the seek buttons and the bar stay.
     let mut slots = vec![
         CapsuleSlot::button(

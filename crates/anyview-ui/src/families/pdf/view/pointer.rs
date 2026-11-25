@@ -3,9 +3,9 @@
 use crate::MarkupIn;
 use crate::families::view::Area;
 use anyview_core::PageIndex;
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::prelude::Point;
-use ds_core::word::Word;
+use ui_components::prelude::Point;
 
 /// What a drag with the primary button does on the pages.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]

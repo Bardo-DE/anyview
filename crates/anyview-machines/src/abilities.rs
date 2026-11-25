@@ -6,7 +6,7 @@
 //! never ask which operating system they run on, only this data.
 
 use anyview_core::FileAction;
-use ds_core::word::Word;
+use base_words::Word;
 
 /// One service of the desktop that a file action stands on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]

@@ -1,6 +1,6 @@
 use super::*;
 use anyview_core::{
-    FilePath, NonEmpty, PageIndex, Permille, ResultsId, Resume, Sequence, SequenceOrigin, Zoom,
+    FilePath, NonEmpty, PageIndex, Permille, Resume, Sequence, SequenceOrigin, Zoom,
 };
 use anyview_platform::Handoff;
 
@@ -51,17 +51,17 @@ mod remaking {
     use crate::seam::{NoticeWaker, Workforce};
     use crate::window::root::{remade, spec_for, stacking_for};
     use anyview_media::AudioDriver;
-    use anyview_platform::testing::{
-        FakeLinks, FakeMediaSession, FakePicker, FakePrinter, FakeReveal, FakeShare, FakeStacking,
-        StackingSupport,
+    use anyview_store_writer::Clock;
+    use anyview_system::{PickOutcome, PrintOutcome, Stacking, StackingOutcome};
+    use anyview_system::{
+        testing::FakeLinks, testing::FakeMediaSession, testing::FakePicker, testing::FakePrinter,
+        testing::FakeReveal, testing::FakeShare, testing::FakeStacking, testing::StackingSupport,
     };
-    use anyview_platform::{PickOutcome, PrintOutcome, Stacking, StackingOutcome};
-    use anyview_store::{Clock, Viewed};
     use anyview_ui::Look;
     use anyview_ui::Presentation;
-    use ds::prelude::Scale;
-    use ds_blitz::{Decorations, Extent, ScreenArea, ScreenOf, WindowSize, WindowSpec};
     use std::sync::Arc;
+    use ui_blitz::{Decorations, Extent, ScreenArea, ScreenOf, WindowSize, WindowSpec};
+    use ui_components::prelude::Scale;
 
     struct NoTrash;
 
@@ -84,7 +84,7 @@ mod remaking {
             NoticeWaker::default(),
         )
         .unwrap();
-        let now: Clock = Arc::new(|| Viewed(1));
+        let now: Clock = Arc::new(|| 1);
         let hub = MediaHub::start(
             runtime.handle(),
             || std::future::ready(FakeMediaSession::new()),
@@ -101,7 +101,7 @@ mod remaking {
             FakePicker::answering(PickOutcome::Cancelled),
             FakeLinks::default(),
             Services {
-                versions: anyview_store::Versions::under_state(&dir.join("state")),
+                versions: anyview_store_writer::Versions::under_state(&dir.join("state")),
                 store: Store::new(&dir.join("store"), now),
                 media: Media {
                     hub: hub.clone(),
@@ -110,7 +110,7 @@ mod remaking {
                 },
                 helpers: None,
                 images: crate::host::ImageHost::without_plugins(),
-                settings: std::sync::Arc::new(anyview_platform::testing::FakeSettings::default()),
+                settings: std::sync::Arc::new(anyview_system::testing::FakeSettings::default()),
             },
         );
         let factory = Factory::new(
@@ -342,7 +342,7 @@ fn a_handed_file_opens_with_the_results_and_the_place_it_brought() {
     let results = Sequence::starting_at(
         NonEmpty::from_vec(vec![b.clone(), a.clone()]).unwrap(),
         &a,
-        SequenceOrigin::Results(ResultsId(3)),
+        SequenceOrigin::Results(3),
     )
     .unwrap();
     let place = Resume::Pdf {

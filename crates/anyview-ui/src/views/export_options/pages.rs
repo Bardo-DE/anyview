@@ -3,9 +3,9 @@
 use super::parts::{number, pages_of, segments, stepper};
 use crate::{ExportDraft, ExportFacts, ExportOption, PageSpan};
 use anyview_core::{Orientation, PageIndex, PageSelection, PaperSize, TextExport};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::fields::field_row::{FieldRow, RowLayout};
-use ds_core::word::Word;
+use ui_components::components::fields::field_row::{FieldRow, RowLayout};
 
 pub(super) fn pages(span: PageSpan, ontune: EventHandler<ExportOption>) -> Element {
     rsx! {

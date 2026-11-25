@@ -5,8 +5,8 @@ use crate::require_ffmpeg;
 use crate::support;
 
 use anyview_core::work::Stop;
-use anyview_platform::{PlatformError, PluginRunner, Timeouts};
 use anyview_plugin_protocol::{ErrorCode, ExportRequest, MicroRange, Progress};
+use anyview_system::{PluginRunner, SystemError, Timeouts};
 use std::path::Path;
 use std::time::Duration;
 use support::{Scratch, codec_and_duration, ffprobe, fixture};
@@ -22,7 +22,7 @@ fn request(input: &Path, output: &Path, target: &str) -> ExportRequest {
     }
 }
 
-fn run(scratch: &Scratch, request: &ExportRequest) -> (Result<(), PlatformError>, Vec<Progress>) {
+fn run(scratch: &Scratch, request: &ExportRequest) -> (Result<(), SystemError>, Vec<Progress>) {
     let plugin = scratch.install(&[]);
     let mut seen = Vec::new();
     let done = PluginRunner::default().export(&plugin, request, &Stop::new(), |p| seen.push(p));
@@ -201,7 +201,7 @@ fn an_export_never_overwrites_and_says_why() {
     let (done, seen) = run(&scratch, &request(&fixture("tone.flac"), &output, "flac"));
     let error = done.unwrap_err();
     assert!(
-        matches!(&error, PlatformError::PluginFailed { message, .. } if message.contains("already exists")),
+        matches!(&error, SystemError::PluginFailed { message, .. } if message.contains("already exists")),
         "{error:?}"
     );
     assert!(seen.is_empty());
@@ -219,7 +219,7 @@ fn a_target_nobody_wrote_and_a_recording_with_no_sound_are_unsupported() {
     assert!(
         matches!(
             done,
-            Err(PlatformError::PluginFailed {
+            Err(SystemError::PluginFailed {
                 code: ErrorCode::Unsupported,
                 ..
             })
@@ -247,7 +247,7 @@ fn a_target_nobody_wrote_and_a_recording_with_no_sound_are_unsupported() {
     assert!(
         matches!(
             done,
-            Err(PlatformError::PluginFailed {
+            Err(SystemError::PluginFailed {
                 code: ErrorCode::Unsupported,
                 ..
             })
@@ -295,8 +295,8 @@ fn cancel_kills_ffmpeg_and_removes_the_partial_file() {
         .unwrap_err();
     assert_eq!(
         error,
-        PlatformError::PluginCancelled {
-            plugin: "org.quire.anyview.Ffmpeg".to_owned()
+        SystemError::PluginCancelled {
+            plugin: "org.bardo.anyview.Ffmpeg".to_owned()
         }
     );
     assert!(
@@ -338,7 +338,7 @@ fn a_failing_ffmpeg_is_an_error_with_what_it_said_and_leaves_no_file() {
         )
         .unwrap_err();
     assert!(
-        matches!(&error, PlatformError::PluginFailed { code: ErrorCode::Failed, message, .. }
+        matches!(&error, SystemError::PluginFailed { code: ErrorCode::Failed, message, .. }
             if message.contains("the disk is on fire")),
         "{error:?}"
     );
@@ -365,7 +365,7 @@ fn a_target_the_encoders_lack_is_refused_before_ffmpeg_is_asked() {
     assert!(
         matches!(
             &error,
-            PlatformError::PluginFailed {
+            SystemError::PluginFailed {
                 code: ErrorCode::Unsupported,
                 ..
             }
@@ -400,7 +400,7 @@ fn a_host_that_gives_up_on_a_silent_export_kills_ffmpeg_with_the_plugin() {
         )
         .unwrap_err();
     assert!(
-        matches!(error, PlatformError::PluginSilent { .. }),
+        matches!(error, SystemError::PluginSilent { .. }),
         "{error:?}"
     );
     let until = std::time::Instant::now() + Duration::from_secs(10);

@@ -8,13 +8,11 @@ use super::window::ViewerWindow;
 use crate::{Look, LookFeed, Presentation, StylesRescue};
 use anyview_core::{FilePath, Sequence};
 use dioxus::prelude::*;
-use ds::prelude::*;
-use ds_blitz::styles_guard::Load;
-use ds_blitz::use_styles_guard;
-use ds_core::vocab::{Activity, InputModality};
+use ui_components::prelude::*;
+use ui_host_hooks::use_styles_guard;
 
 /// What the window was opened with: the file, and the list the arrow keys walk, when there is one.
-/// The binary provides it as a root context (`ds_blitz::AppConfig::with_context`). It is
+/// The binary provides it as a root context (`ui_blitz::AppConfig::with_context`). It is
 /// `#[non_exhaustive]`, so a setting added later breaks no caller: start from [`Launch::new`] (a
 /// launch has no default, since it needs a file) and change one setting with the `with_*` methods.
 #[derive(Debug, Clone, PartialEq)]
@@ -83,7 +81,7 @@ pub fn stylesheet() -> String {
     .join("\n")
 }
 
-/// The root of a viewer window: a quire `Ds` root, the stylesheet, and the window.
+/// The root of a viewer window: a toolkit `Ds` root, the stylesheet, and the window.
 #[component]
 pub fn ViewerApp() -> Element {
     let launch = use_hook(consume_context::<Launch>);
@@ -98,7 +96,7 @@ pub fn ViewerApp() -> Element {
             custom_styles: now.custom_styles,
             material: Material::Window,
             // The install sheet is the shell's, so its rules come with the shell's stylesheet.
-            sheet: Some(ds_shell::stylesheet()),
+            sheet: Some(ui_shell::stylesheet()),
             AppStyle { css: stylesheet() }
             if let Some(rescue) = now.rescue.clone() {
                 StylesWatch { rescue }
@@ -150,7 +148,7 @@ pub fn PaneApp() -> Element {
 #[component]
 pub(super) fn StylesWatch(rescue: StylesRescue) -> Element {
     use_styles_guard(rescue.guard().clone());
-    if rescue.guard().load() != Load::Without {
+    if rescue.guard().load() {
         return rsx! {};
     }
     rsx! {
@@ -171,11 +169,11 @@ pub(super) fn StylesWatch(rescue: StylesRescue) -> Element {
 fn PaneSignals(children: Element) -> Element {
     let seat = use_hook(try_consume_context::<PaneSeat>);
     let host = use_hook(try_consume_context::<HostSignals>);
-    let own_modality = use_signal(InputModality::default);
+    let own_modality = use_signal(|| false);
     let own_scale = use_signal(|| Scale::ONE);
-    let mut activity = use_signal(|| seat.map_or(Activity::Active, activity_of));
+    let mut activity = use_signal(|| seat.is_none_or(activity_of));
     use_effect(move || {
-        let next = seat.map_or(Activity::Active, activity_of);
+        let next = seat.is_none_or(activity_of);
         if *activity.peek() != next {
             activity.set(next);
         }
@@ -189,12 +187,8 @@ fn PaneSignals(children: Element) -> Element {
 }
 
 /// Whether the host has given the pane the keyboard, as the activity of a window.
-fn activity_of(seat: PaneSeat) -> Activity {
-    if (seat.focused)() {
-        Activity::Active
-    } else {
-        Activity::Inactive
-    }
+fn activity_of(seat: PaneSeat) -> bool {
+    (seat.focused)()
 }
 
 /// The look the window draws now: the feed's latest, which follows the desktop while the window is

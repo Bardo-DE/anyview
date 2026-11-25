@@ -1,8 +1,8 @@
 //! The context menu's transitions.
 
 use super::model::{ContextEntry, ContextIn, ContextMenu, ContextOut, ContextParams, ContextPick};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 type Step = (ContextMenu, Vec<ContextOut>);
 

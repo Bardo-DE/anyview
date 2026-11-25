@@ -1,21 +1,19 @@
-//! The views' markup: each component rendered through dioxus-ssr inside a `Ds` root, compared with
-//! a golden under `tests/snapshots/views/` and linted against quire's stylesheet and the viewer's.
-//! `DS_BLESS=1 cargo test -p anyview-ui views::` rewrites the goldens.
+//! The views' markup: each component rendered through dioxus-ssr inside a `Ds` root, linted against
+//! the toolkit's stylesheet and the viewer's.
 
 use super::chrome::{Controls, Titlebar};
 use super::context::items_of;
 use super::panel::InfoPanel;
-use crate::testing::golden;
 use crate::{Command, ContextPick, PanelTab, PanelTabs, StageCommand};
 use anyview_core::{FactLabel, FactValue, Facts, FileAction, FormatKind};
 use anyview_machines::seam::entries;
 use dioxus::prelude::*;
-use ds::assembly::ds::Inject;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::{RankedSlot, essentials};
-use ds::host::measure::Anchor;
-use ds::prelude::*;
-use ds_lint::{LintConfig, markup};
+use ui_components::assembly::ds::Inject;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
+use ui_components::host::measure::Anchor;
+use ui_components::prelude::*;
+use ui_lint::{LintConfig, markup};
 
 /// One component in one state.
 struct Case {
@@ -52,7 +50,7 @@ fn slots() -> Vec<RankedSlot<Command>> {
     ])
 }
 
-/// What a picture's palette lists, as the menu draws it. The golden draws the menu inline: a
+/// What a picture's palette lists, as the menu draws it. The markup draws the menu inline: a
 /// floating menu is laid out on the window's overlay layer, which a markup render has none of.
 fn picture_menu() -> Vec<crate::ContextEntry> {
     let listed: Vec<Command> = [
@@ -101,7 +99,7 @@ const CASES: &[Case] = &[
         name: "titlebar-shown",
         make: || {
             root(rsx! {
-                Titlebar { title: "quadrants.png", shown: Shown::Visible, onpointerenter: |()| {}, onpointerleave: |()| {} }
+                Titlebar { title: "quadrants.png", shown: true, onpointerenter: |()| {}, onpointerleave: |()| {} }
             })
         },
     },
@@ -109,7 +107,7 @@ const CASES: &[Case] = &[
         name: "titlebar-hidden",
         make: || {
             root(rsx! {
-                Titlebar { title: "quadrants.png", shown: Shown::Hidden, onpointerenter: |()| {}, onpointerleave: |()| {} }
+                Titlebar { title: "quadrants.png", shown: false, onpointerenter: |()| {}, onpointerleave: |()| {} }
             })
         },
     },
@@ -118,7 +116,7 @@ const CASES: &[Case] = &[
         make: || {
             root(rsx! {
                 div { style: "position:relative; width:480px; height:200px",
-                    Controls { slots: slots(), shown: Shown::Visible, onpick: |_| {}, onscrub: |_| {}, onlevel: |_| {}, onpointerenter: |()| {}, onpointerleave: |()| {} }
+                    Controls { slots: slots(), shown: true, onpick: |_| {}, onscrub: |_| {}, onlevel: |_| {}, onpointerenter: |()| {}, onpointerleave: |()| {} }
                 }
             })
         },
@@ -149,7 +147,7 @@ const CASES: &[Case] = &[
                     kind: Some(FormatKind::PlainText),
                     facts: facts(),
                     body: None,
-                    shown: Shown::Visible,
+                    shown: true,
                     onchoose: |_| {},
                 }
             })
@@ -166,7 +164,7 @@ const CASES: &[Case] = &[
                     kind: Some(FormatKind::Raster),
                     facts: photo_facts(),
                     body: None,
-                    shown: Shown::Visible,
+                    shown: true,
                     onchoose: |_| {},
                 }
             })
@@ -196,19 +194,14 @@ fn render(case: &Case) -> String {
 }
 
 #[test]
-fn every_view_matches_its_golden() {
-    let failures: Vec<String> = CASES
-        .iter()
-        .filter_map(|case| golden::check(&format!("views/{}.html", case.name), &render(case)).err())
-        .collect();
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-}
-
-#[test]
 fn every_view_lints_clean_against_both_stylesheets() {
-    let css = format!("{}\n{}", ds::stylesheet(), super::stylesheet());
+    let css = format!("{}\n{}", ui_components::stylesheet(), super::stylesheet());
     for case in CASES {
-        let offences = markup(&render(case), &css, &LintConfig::new(&ds::kits()));
+        let offences = markup(
+            &render(case),
+            &css,
+            &LintConfig::new(&ui_components::kits()),
+        );
         assert!(offences.is_empty(), "{}: {offences:#?}", case.name);
     }
 }

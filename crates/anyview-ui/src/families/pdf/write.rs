@@ -2,8 +2,8 @@
 
 use crate::MarkupIn;
 use dioxus::prelude::*;
-use ds::components::fields::text_field_model::FieldRows;
-use ds::prelude::{FieldBezel, FieldFocus, FieldKind, TextField};
+use ui_components::components::fields::text_field_model::FieldRows;
+use ui_components::prelude::{FieldFocus, FieldKind, TextField};
 
 /// The mark being written in: which one, where its box is, and what it says.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,12 +30,12 @@ pub(super) fn WriteBox(writing: Writing, mark: EventHandler<MarkupIn>) -> Elemen
                 value: text,
                 kind: FieldKind::Multiline,
                 rows: FieldRows::Two,
-                bezel: FieldBezel::Plain,
+                bezeled: false,
                 focus: FieldFocus::OnMount,
                 oninput: move |text: String| mark.call(MarkupIn::Words(text)),
                 onblur: move |()| mark.call(MarkupIn::Done),
                 onkey: move |event: KeyboardEvent| {
-                    if event.key() == Key::Escape {
+                    if event.key() == Key::Named(NamedKey::Escape) {
                         event.prevent_default();
                         event.stop_propagation();
                         mark.call(MarkupIn::Done);

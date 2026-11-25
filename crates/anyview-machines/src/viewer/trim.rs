@@ -10,8 +10,8 @@ use crate::sheet::{Sheet, SheetIn, Wanted};
 use crate::stage::{MediaIn, MediaStage, Stage, StageIn, TrimEdge};
 use crate::trim::{MediaTrim, TrimIn, TrimWindow};
 use anyview_core::{MediaExportKind, MediaTime};
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::ShortcutKey;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::ShortcutKey;
 
 /// Trim… (⌘T): the bar comes up over the recording, which is held while it is chosen from. A
 /// recording nothing here can write says which package adds the cut, as an export does.

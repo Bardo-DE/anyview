@@ -5,13 +5,13 @@
 //! quiet caption over its value, left-aligned with no label column.
 
 use anyview_core::{FactLabel, Facts, FormatKind};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::components::content::image_source::ImageSource;
-use ds::components::controls::chip::{Chip, ChipVariant};
-use ds::components::controls::disclosure::Disclosure;
-use ds::prelude::{Icon, IconSource, IconView, SectionHeader, Shown};
-use ds::style::icon::render::{IconPx, IconSize};
-use ds_core::word::Word;
+use ui_components::components::content::image_source::ImageSource;
+use ui_components::components::controls::chip::{Chip, ChipVariant};
+use ui_components::components::controls::disclosure::Disclosure;
+use ui_components::prelude::{Icon, IconSource, IconView, SectionHeader};
+use ui_components::style::icon::render::{IconPx, IconSize};
 
 /// The side of the card's icon, in logical pixels.
 const GLYPH_SIDE: u8 = 64;
@@ -63,7 +63,7 @@ pub(crate) fn InfoCard(
     #[props(default)] note: Option<String>,
     #[props(default)] actions: Option<Element>,
 ) -> Element {
-    let mut details = use_signal(|| Shown::Visible);
+    let mut details = use_signal(|| true);
     let summary = facts.summary();
     let chips = chips_of(&facts);
     let sections = facts.sections();
@@ -104,7 +104,7 @@ pub(crate) fn InfoCard(
                     Disclosure {
                         shown: details(),
                         label: Some("Details".to_owned()),
-                        on_toggle: move |next: Shown| details.set(next),
+                        on_toggle: move |next: bool| details.set(next),
                         for (group , rows) in sections {
                             Fragment { key: "{group.slug()}",
                                 if titled {

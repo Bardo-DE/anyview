@@ -9,17 +9,18 @@ use anyview_core::{
     ZipEntries, sniff, sniff_zip,
 };
 use anyview_media::AudioDriver;
-use anyview_platform::testing::{
-    FakeLinks, FakeMediaSession, FakePicker, FakePrinter, FakeReveal, FakeSettings, FakeShare,
+use anyview_store_writer::Clock;
+use anyview_system::{PickOutcome, PrintOutcome};
+use anyview_system::{
+    testing::FakeLinks, testing::FakeMediaSession, testing::FakePicker, testing::FakePrinter,
+    testing::FakeReveal, testing::FakeSettings, testing::FakeShare,
 };
-use anyview_platform::{PickOutcome, PrintOutcome};
-use anyview_store::{Clock, Viewed};
 use anyview_ui::{Opened, StageFamily, family_of};
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// The time every view is stamped with.
-pub const NOW: Viewed = Viewed(1_700_000_000);
+pub const NOW: u64 = 1_700_000_000;
 
 pub const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0";
 pub const PDF: &[u8] = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n";
@@ -37,7 +38,7 @@ pub fn probed(at: &Path, name: &str, bytes: &[u8]) -> Opened {
         // A zip is told what is inside it, as the host's probe would read: the fixtures that are
         // zips are workbooks.
         SniffStep::LookInside(probe) => sniff_zip(
-            probe,
+            &probe,
             &ZipEntries::new(["[Content_Types].xml", "xl/workbook.xml"], None),
         ),
     };
@@ -154,7 +155,7 @@ pub fn services(scratch: &Path, fakes: &Fakes, helpers: Option<Arc<HelperHost>>)
         scratch: scratch.join("cache"),
     };
     Services {
-        versions: anyview_store::Versions::under_state(&scratch.join("state")),
+        versions: anyview_store_writer::Versions::under_state(&scratch.join("state")),
         store: Store::new(&scratch.join("store"), now),
         media,
         helpers,

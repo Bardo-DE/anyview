@@ -4,9 +4,7 @@
 
 mod player;
 
-use anyview_core::{
-    FilePath, FileStamp, NonEmpty, PanelKept, PanelOpen, Resume, Sequence, SequenceOrigin,
-};
+use anyview_core::{FilePath, FileStamp, NonEmpty, PanelKept, Resume, Sequence, SequenceOrigin};
 use anyview_image::Rgba8;
 use anyview_peek::StillSource;
 pub use player::{Answer, FakeLine, FakePlayer};
@@ -17,18 +15,18 @@ use anyview_ui::{
     VersionSource, ViewerApp, Work, WorkKind, WorkLane, Workers,
 };
 use dioxus::prelude::*;
-use ds::prelude::Appearance;
-use ds::prelude::{Point, Px, ShortcutKey};
-use ds::window::host::{HostWindow, use_window_host_provider};
-use ds::window::vocab::{ResizeEdge, TileError, WindowState, WindowTile, Zoom};
-use ds_harness::Input;
-use ds_harness::{Backend, Clock, Harness, HarnessConfig, Viewport};
 use image::RgbaImage;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use ui_components::prelude::Appearance;
+use ui_components::prelude::{Point, Px, ShortcutKey};
+use ui_components::window::host::{HostWindow, use_window_host_provider};
+use ui_components::window::vocab::{ResizeEdge, TileError, WindowState, WindowTile, Zoom};
+use ui_harness::Input;
+use ui_harness::{Backend, Clock, Harness, HarnessConfig, Viewport};
 
 /// The window's size in the tests.
 pub const VIEW: Viewport = Viewport {
@@ -51,13 +49,17 @@ impl Workers for Inline {
 /// The requests the window made of its host.
 pub type Requests = Arc<Mutex<Vec<HostRequest>>>;
 
-/// The fixture folders of the back-end crates.
+/// A fixture of `crate_dir`. One rule: the fixtures of a format whose reader moved to bardo
+/// (`anyview-image`, `anyview-peek`, `anyview-text`) live in `<repo>/fixtures/<that crate>`; every
+/// other crate keeps its own in `crates/<crate>/tests/fixtures`.
 pub fn fixture(crate_dir: &str, name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(crate_dir)
-        .join("tests/fixtures")
-        .join(name)
+    const MOVED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    if MOVED.contains(&crate_dir) {
+        root.join("../fixtures").join(crate_dir).join(name)
+    } else {
+        root.join(crate_dir).join("tests/fixtures").join(name)
+    }
 }
 
 /// A scratch folder holding copies of `files` (crate folder, fixture name, name to give it), and
@@ -319,7 +321,7 @@ pub struct Wiring {
     /// what the window starts as when none.
     pub sidebar: Option<Arc<KeptPanel>>,
     /// The platform whose keymap the window reads; the harness's own desktop when none.
-    pub keys: Option<chordkit::Platform>,
+    pub keys: Option<keymap::Platform>,
 }
 
 /// What a test sees of the sidebar when its window has opened.
@@ -345,7 +347,7 @@ impl KeptPanel {
     pub fn closed() -> Arc<KeptPanel> {
         Arc::new(KeptPanel {
             kept: Mutex::new(Some(PanelKept {
-                open: PanelOpen::Closed,
+                open: false,
                 view: None,
             })),
         })
@@ -434,7 +436,7 @@ impl HostWindow for CountsMoves {
     fn minimize(&self) {}
     fn close(&self) {}
     fn tile(&self, _tile: WindowTile) -> Result<(), TileError> {
-        Err(TileError::Unsupported)
+        Err(TileError)
     }
     fn supports(&self, _tile: WindowTile) -> bool {
         false

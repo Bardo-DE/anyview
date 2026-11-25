@@ -4,9 +4,9 @@
 use crate::require_ffmpeg;
 use crate::support;
 
-use anyview_platform::{PlatformError, PluginRunner};
 use anyview_plugin::{Provision, TargetName};
 use anyview_plugin_protocol::{Capability, Hello, PluginMessage, read_frame};
+use anyview_system::{PluginRunner, SystemError};
 use std::io::Read;
 use std::process::{Command, Stdio};
 use support::{Scratch, file, fixture};
@@ -117,7 +117,7 @@ fn without_ffmpeg_it_lists_nothing_logs_why_and_the_host_is_told_it_lacks_the_ca
     assert!(
         matches!(
             error,
-            PlatformError::PluginLacks {
+            SystemError::PluginLacks {
                 capability: Capability::Probe,
                 ..
             }

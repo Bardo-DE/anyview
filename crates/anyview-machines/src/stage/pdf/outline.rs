@@ -6,9 +6,9 @@
 //! to its parent, as Finder's and Preview's outlines do.
 
 use crate::stage::row::{RowNo, RowStep};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
 use std::collections::BTreeSet;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 /// How deep each bookmark sits, in reading order: what the machine needs of the document.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -131,8 +131,8 @@ pub enum OutlineIn {
     Elapsed,
 }
 
-impl From<ds_core::machine::Elapsed> for OutlineIn {
-    fn from(_: ds_core::machine::Elapsed) -> Self {
+impl From<ui_core::machine::Elapsed> for OutlineIn {
+    fn from(_: ui_core::machine::Elapsed) -> Self {
         OutlineIn::Elapsed
     }
 }

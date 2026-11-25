@@ -7,8 +7,8 @@ use crate::families::LoadedDoc;
 use anyview_core::{Resume, Sniffed, Source};
 use anyview_peek::StillSource;
 use anyview_text::Highlighter;
-use ds_blitz::TextureHandle;
 use std::sync::Arc;
+use ui_blitz::TextureHandle;
 
 /// What an open needs from the window: the texture a picture is uploaded into (one per open, made
 /// on the UI thread from the window's `Gpu`), the one highlighter every file shares, and the

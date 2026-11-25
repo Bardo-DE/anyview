@@ -4,16 +4,16 @@
 use crate::support;
 
 use anyview_core::{PixelArea, PixelLen};
-use anyview_platform::{PlatformError, PluginRunner, Timeouts};
 use anyview_plugin_protocol::{
     Capability, DecodeRequest, ErrorCode, HostMessage, PluginMessage, read_frame, write_frame,
 };
+use anyview_system::{PluginRunner, SystemError, Timeouts};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 use support::{Scratch, file, gone, with_dec, with_thumbnailer};
 
-fn failure(error: &PlatformError, wanted: ErrorCode) -> bool {
-    matches!(error, PlatformError::PluginFailed { code, .. } if *code == wanted)
+fn failure(error: &SystemError, wanted: ErrorCode) -> bool {
+    matches!(error, SystemError::PluginFailed { code, .. } if *code == wanted)
 }
 
 #[test]
@@ -122,7 +122,7 @@ fn a_tool_that_is_not_there_leaves_the_plugin_offering_nothing() {
     assert!(
         matches!(
             &error,
-            PlatformError::PluginLacks {
+            SystemError::PluginLacks {
                 capability: Capability::Decode,
                 ..
             }
@@ -196,7 +196,7 @@ fn a_host_that_gives_up_waiting_kills_the_tool_with_the_plugin() {
         .decode(&plugin, &file(&scratch.heic()), PixelArea(1_000))
         .unwrap_err();
     assert!(
-        matches!(error, PlatformError::PluginSilent { .. }),
+        matches!(error, SystemError::PluginSilent { .. }),
         "{error:?}"
     );
     assert!(gone(&pid), "the stand-in tool is still running");

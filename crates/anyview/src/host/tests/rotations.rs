@@ -7,8 +7,8 @@ use anyview_core::{Axis, Edit, QuarterTurn};
 use anyview_image::ExifFacts;
 use anyview_ui::{EditRequest, Opened};
 
-const JPEG: &[u8] = include_bytes!("../../../../anyview-image/tests/fixtures/rotated.jpg");
-const QUADRANTS: &[u8] = include_bytes!("../../../../anyview-image/tests/fixtures/quadrants.png");
+const JPEG: &[u8] = include_bytes!("../../../../../fixtures/anyview-image/rotated.jpg");
+const QUADRANTS: &[u8] = include_bytes!("../../../../../fixtures/anyview-image/quadrants.png");
 
 fn pixels(file: &Opened) -> image::RgbaImage {
     image::open(file.source.path().as_path())

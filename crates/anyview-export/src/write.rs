@@ -1,7 +1,8 @@
 //! Writing a file whole: to a temporary file beside the destination, then given its name.
 
 use crate::error::ExportError;
-use anyview_store::{StoreError, is_taken, link_new, partial_beside, sweep_leftovers};
+use anyview_store_writer::WriterError;
+use anyview_store_writer::{is_taken, link_new, partial_beside, sweep_leftovers};
 use std::io::Write;
 use std::path::Path;
 
@@ -29,13 +30,13 @@ pub fn write_new(bytes: &[u8], to: &Path) -> Result<(), ExportError> {
             error if is_taken(&error) => ExportError::Exists {
                 path: to.to_path_buf(),
             },
-            StoreError::Io { kind, .. } => ExportError::Write {
+            WriterError::Io { kind, .. } => ExportError::Write {
                 path: to.to_path_buf(),
                 kind,
             },
-            StoreError::Corrupt { .. }
-            | StoreError::NoSuchVersion { .. }
-            | StoreError::PathNotUtf8 { .. } => ExportError::Write {
+            WriterError::Corrupt { .. }
+            | WriterError::NoSuchVersion { .. }
+            | WriterError::PathNotUtf8 { .. } => ExportError::Write {
                 path: to.to_path_buf(),
                 kind: std::io::ErrorKind::Other,
             },

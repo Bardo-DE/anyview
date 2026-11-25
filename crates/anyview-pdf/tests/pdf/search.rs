@@ -3,9 +3,7 @@
 
 use crate::support;
 
-use anyview_core::{
-    CaseMatch, Dpi, Edit, FindOptions, PageIndex, PageRect, QuarterTurn, WordMatch,
-};
+use anyview_core::{Dpi, Edit, FindOptions, PageIndex, PageRect, QuarterTurn};
 use anyview_pdf::{
     PdfDocument, PdfWorker, SearchQuery, Stop, apply, page_op, search_document, search_page,
 };
@@ -19,67 +17,50 @@ fn pages_of(doc: &PdfDocument, query: &SearchQuery) -> Vec<u32> {
 #[test]
 fn hits_come_in_document_order_under_each_option() {
     let doc = fixture();
-    let query = |text: &str, case: CaseMatch, words: WordMatch| {
-        SearchQuery::new(text)
-            .with_options(FindOptions::default().with_case(case).with_words(words))
+    let query = |text: &str, match_case: bool, whole_words: bool| {
+        SearchQuery::new(text).with_options(
+            FindOptions::default()
+                .with_match_case(match_case)
+                .with_whole_words(whole_words),
+        )
     };
     // name, query, pages of the hits
     let cases: [(&str, SearchQuery, &[u32]); 11] = [
         (
             "part of a word, any case",
-            query("fox", CaseMatch::Ignore, WordMatch::Part),
+            query("fox", false, false),
             &[0, 1, 1],
         ),
-        (
-            "whole word only",
-            query("fox", CaseMatch::Ignore, WordMatch::Whole),
-            &[0, 1],
-        ),
-        (
-            "exact case",
-            query("Fox", CaseMatch::Exact, WordMatch::Part),
-            &[1],
-        ),
-        (
-            "exact case, whole word",
-            query("Fox", CaseMatch::Exact, WordMatch::Whole),
-            &[],
-        ),
+        ("whole word only", query("fox", false, true), &[0, 1]),
+        ("exact case", query("Fox", true, false), &[1]),
+        ("exact case, whole word", query("Fox", true, true), &[]),
         (
             "a phrase across words",
-            query("quick brown", CaseMatch::Ignore, WordMatch::Part),
+            query("quick brown", false, false),
             &[0],
         ),
         (
             "a phrase over a page break is on the page it starts on",
-            query("dog. Chapter", CaseMatch::Ignore, WordMatch::Part),
+            query("dog. Chapter", false, false),
             &[0],
         ),
         (
             "a phrase over a page break, case and whole words kept",
-            query("quick. Appendix", CaseMatch::Exact, WordMatch::Whole),
+            query("quick. Appendix", true, true),
             &[1],
         ),
         (
             "words that no page break joins",
-            query("dog. Appendix", CaseMatch::Ignore, WordMatch::Part),
+            query("dog. Appendix", false, false),
             &[],
         ),
         (
             "a word on the last page",
-            query("appendix", CaseMatch::Ignore, WordMatch::Part),
+            query("appendix", false, false),
             &[2],
         ),
-        (
-            "nothing",
-            query("zebra", CaseMatch::Ignore, WordMatch::Part),
-            &[],
-        ),
-        (
-            "an empty query",
-            query("  ", CaseMatch::Ignore, WordMatch::Part),
-            &[],
-        ),
+        ("nothing", query("zebra", false, false), &[]),
+        ("an empty query", query("  ", false, false), &[]),
     ];
     for (name, query, want) in cases {
         assert_eq!(pages_of(&doc, &query), want, "{name}");

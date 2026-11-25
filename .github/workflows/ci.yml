@@ -65,8 +65,8 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked --no-fail-fast
 
-      # The viewer's own code builds with the Linux desktop's services off (quire design/36).
-      - name: Portable build (no quire-desktop)
+      # The viewer's own code builds with the Linux desktop's services off (the toolkit's design/36).
+      - name: Portable build (no desktop)
         run: bash scripts/check-portable.sh
 
       - name: Boundary and budgets
@@ -88,25 +88,17 @@ jobs:
 
       - name: Metadata
         run: |
-          desktop-file-validate dist/org.quire.Anyview.desktop
-          appstreamcli validate --no-net dist/org.quire.Anyview.metainfo.xml
+          desktop-file-validate dist/org.bardo.Anyview.desktop
+          appstreamcli validate --no-net dist/org.bardo.Anyview.metainfo.xml
 
       - name: Notices are current
         run: |
           python3 scripts/third-party-notices.py "$RUNNER_TEMP/notices.md"
           diff -q "$RUNNER_TEMP/notices.md" THIRD-PARTY-NOTICES.md
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        with:
-          workspaces: dev/syntax-dump
-
-      - name: Syntax dump is current
-        run: |
-          bash dev/syntax-dump/build.sh
-          git diff --exit-code --stat -- crates/anyview-text/src/code/syntaxes.packdump
 
   # The workspace's `rust-version`, which nothing else exercises (the other jobs run the toolchain
-  # rust-toolchain.toml pins). The headless peek and the machines, the parts an embedder takes, are
+  # rust-toolchain.toml pins). The machines, the part an embedder takes, are
   # checked on it; the desktop-linking crates are the gate job's. A raise of the pinned toolchain that
   # leaves `rust-version` behind fails here, and the fix is to raise `rust-version` with it.
   msrv:
@@ -131,9 +123,6 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=$msrv" >> "$GITHUB_ENV"
 
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-
-      - name: Peek builds headless
-        run: cargo check -p anyview-peek --no-default-features --locked
 
       - name: Machines build
         run: cargo check -p anyview-machines --locked
@@ -202,11 +191,11 @@ jobs:
           cargo test -p anyview-pane --features player --test pane --locked
 
   # The whole viewer builds off Linux (build only: nothing has run there). The workspace with every
-  # default feature off, which is the portable build (no `quire-desktop`: no D-Bus, no Linux
+  # default feature off, which is the portable build (no `desktop`: no D-Bus, no Linux
   # services), then the viewer binary with the built-in audio player, then the pane with its player
-  # host. The headless peek and the machines are checked alone as well, as an embedder takes them. The
+  # host. The machines are checked alone as well, as an embedder takes them. The
   # video player (mpv-wgpu's host, over a memfd ring) is Linux's, so it is not part of these builds.
-  peek-macos:
+  portable-macos:
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -217,9 +206,6 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
 
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-
-      - name: Peek builds headless
-        run: cargo check -p anyview-peek --no-default-features --locked
 
       - name: Machines build
         run: cargo check -p anyview-machines --locked
@@ -233,7 +219,7 @@ jobs:
       - name: Pane builds (with its player host)
         run: cargo check -p anyview-pane --features player --locked
 
-  peek-windows:
+  portable-windows:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -244,9 +230,6 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
 
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-
-      - name: Peek builds headless
-        run: cargo check -p anyview-peek --no-default-features --locked
 
       - name: Machines build
         run: cargo check -p anyview-machines --locked

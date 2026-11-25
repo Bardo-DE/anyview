@@ -1,4 +1,4 @@
-//! The viewer as a pane another quire app hosts in its own window.
+//! The viewer as a pane another Bardo app hosts in its own window.
 //!
 //! [`ViewerPane`] is a component a host draws in a region of its window, over a [`PaneEdge`] that
 //! carries the workers and the seams it has an implementation for. It is the viewer's window
@@ -59,9 +59,10 @@ pub use anyview_media::{AudioDriver, MpvHost};
 #[cfg(feature = "player")]
 pub use anyview_media_host::{AudioFocus, FixedMpv, MediaHub, PlayerHost, PlayerPlugins};
 pub use anyview_peek::StillSource;
+pub use anyview_store::STORE_FOLDER;
 /// The folder under the person's data directory where the viewer's windows keep their memory:
 /// give [`PaneEdge::with_store`] the same, so a pane shares one history with them.
-pub use anyview_store::{Clock, STORE_FOLDER};
+pub use anyview_store_writer::Clock;
 pub use anyview_ui::{
     DesktopService, EditRequest, ExportDraft, FileAccess, FileLocks, HelperSource, HitList,
     ImagePlugins, LoadFailure, Look, LookFeed, LookSender, MediaHost, MediaSupport, NaturalSize,

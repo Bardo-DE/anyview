@@ -5,8 +5,9 @@
 use super::outcome::Outcome;
 use anyview_core::{FilePath, FormatKind, MarkupSave};
 use anyview_pdf::{PdfDocument, apply, page_op, write_markup};
-use anyview_store::{
-    DEFAULT_KEEP, Durability, Pending, SavedAt, StoreError, VersionId, Versions, Written,
+use anyview_store_writer::WriterError;
+use anyview_store_writer::{
+    DEFAULT_KEEP, Durability, Pending, SavedAt, VersionId, Versions, Written,
 };
 use anyview_ui::{EditRequest, Opened, TextSave, VersionKey, VersionRow};
 
@@ -29,11 +30,11 @@ enum SaveError {
     #[error("cannot save the edit: {0}")]
     Edit(#[from] EditError),
     #[error("cannot keep the original before saving: {0}")]
-    KeepOriginal(StoreError),
+    KeepOriginal(WriterError),
     #[error("cannot save the file: {0}")]
-    Write(StoreError),
+    Write(WriterError),
     #[error("cannot go back to that version: {0}")]
-    Restore(StoreError),
+    Restore(WriterError),
 }
 
 /// The bytes `file` becomes under `request`.
@@ -204,7 +205,7 @@ fn outcome_of(result: Result<VersionId, SaveError>, path: &FilePath) -> Outcome 
 /// A copy of `file` at `to`, written whole or not at all and never over a file that is there:
 /// the source is only read.
 pub(super) fn save_copy(file: &FilePath, to: &FilePath) -> Outcome {
-    match anyview_store::copy_new(file.as_path(), to.as_path()) {
+    match anyview_store_writer::copy_new(file.as_path(), to.as_path()) {
         Ok(()) => Outcome::Wrote(to.clone()),
         Err(error) => Outcome::Failed(format!("cannot save the copy: {error}")),
     }

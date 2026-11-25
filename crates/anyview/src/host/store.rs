@@ -2,7 +2,8 @@
 //! has one writer (anyview-store), so every window of the process goes through this one lock.
 
 use anyview_core::{FilePath, FileStamp, FormatKind, PanelKept, Resume};
-use anyview_store::{Clock, HistoryCap, SavedAt, StoreError, StoreWriter};
+use anyview_store_writer::WriterError;
+use anyview_store_writer::{Clock, HistoryCap, SavedAt, StoreWriter};
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 
@@ -31,11 +32,11 @@ impl Store {
     /// The time as the program's clock reads it now, for a version kept.
     #[must_use]
     pub fn saved_at(&self) -> SavedAt {
-        SavedAt((self.now)().0)
+        SavedAt((self.now)())
     }
 
     /// `path` was shown. Blocking.
-    pub fn viewed(&self, path: &FilePath, kind: FormatKind) -> Result<(), StoreError> {
+    pub fn viewed(&self, path: &FilePath, kind: FormatKind) -> Result<(), WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer
             .record_view(path, kind, (self.now)(), &Resume::Nothing)
@@ -48,37 +49,37 @@ impl Store {
         path: &FilePath,
         stamp: FileStamp,
         resume: &Resume,
-    ) -> Result<(), StoreError> {
+    ) -> Result<(), WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.save_resume(path, stamp, resume)
     }
 
     /// Where the person left `path`, if the file is as it was then. Blocking.
-    pub fn resume(&self, path: &FilePath, stamp: FileStamp) -> Result<Option<Resume>, StoreError> {
+    pub fn resume(&self, path: &FilePath, stamp: FileStamp) -> Result<Option<Resume>, WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.load_resume(path, stamp)
     }
 
     /// The width the person left the left panel at, if one was kept. Blocking.
-    pub fn panel_width(&self) -> Result<Option<u32>, StoreError> {
+    pub fn panel_width(&self) -> Result<Option<u32>, WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.load_panel_width()
     }
 
     /// Keep the width the person left the left panel at. Blocking.
-    pub fn keep_panel_width(&self, width: u32) -> Result<(), StoreError> {
+    pub fn keep_panel_width(&self, width: u32) -> Result<(), WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.save_panel_width(width)
     }
 
     /// Whether the person left the left panel open, and on which view, if that was kept. Blocking.
-    pub fn panel_view(&self) -> Result<Option<PanelKept>, StoreError> {
+    pub fn panel_view(&self) -> Result<Option<PanelKept>, WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.load_panel_view()
     }
 
     /// Keep whether the person left the left panel open, and on which view. Blocking.
-    pub fn keep_panel_view(&self, kept: &PanelKept) -> Result<(), StoreError> {
+    pub fn keep_panel_view(&self, kept: &PanelKept) -> Result<(), WriterError> {
         let writer = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
         writer.save_panel_view(kept)
     }

@@ -10,10 +10,10 @@ use anyview_core::{
     RasterExport, RasterTarget, Resize, TextExport,
 };
 use anyview_ui::{ExportDraft, HostRequest};
-use ds::prelude::{Appearance, ShortcutKey};
-use ds_harness::{Harness, Input, Viewport};
 use std::path::PathBuf;
 use support::{Requests, Wiring, settle, text_file, wired};
+use ui_components::prelude::{Appearance, ShortcutKey};
+use ui_harness::{Harness, Input, Viewport};
 
 const SCALES: [u16; 2] = [100, 200];
 

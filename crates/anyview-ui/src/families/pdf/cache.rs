@@ -6,8 +6,8 @@
 use super::scene::distance;
 use anyview_core::{PageIndex, PixelSize};
 use anyview_pdf::{TileKey, ZoomBucket};
-use ds_blitz::TextureHandle;
 use std::collections::HashMap;
+use ui_blitz::TextureHandle;
 
 /// The most pixel memory the tiles may hold: 192 full tiles.
 pub(super) const BUDGET: u64 = 192 * 1024 * 1024;

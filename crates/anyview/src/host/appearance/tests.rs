@@ -1,21 +1,25 @@
 use super::*;
 use anyview_ui::Look;
-use ds::prelude::{Scheme, SystemPrefs, Theme};
-use ds::style::kit::{CustomStyles, Slot};
-use ds_blitz::TokioSpawner;
-use ds_extensions::Search;
-use ds_settings::{AppName, ConfigRoot};
+use settings_store_fs::ConfigRoot;
+use settings_types::AppName;
 use std::path::Path;
 use std::time::Duration;
+use ui_components::prelude::{Scheme, SystemSettings, Theme};
+use ui_components::style::kit::Slot;
+use ui_extensions::Search;
+use ui_host_hooks::TokioSpawner;
 
 fn store(dir: &Path) -> Store {
-    Store::new(ConfigRoot::Scratch(dir.to_path_buf()), AppName::QUIRE)
+    Store::new(ConfigRoot::Scratch(dir.to_path_buf()), AppName::BARDO)
 }
 
-/// The program's styling in a scratch directory: its `style.css` is `dir/anyview/style.css`.
+/// The program's styling in a scratch directory: its `style.css` is `dir/anyview/style.css` (the program is not part of the desktop).
 fn styling(dir: &Path) -> Styling {
     Styling::new(
-        Store::new(ConfigRoot::Scratch(dir.to_path_buf()), AppName("anyview")),
+        Store::new(
+            ConfigRoot::Scratch(dir.to_path_buf()),
+            AppName::foreign("anyview"),
+        ),
         Search::new(&dir.join("data"), &[]),
         dir.join("state"),
     )
@@ -32,8 +36,8 @@ fn replace(path: &Path, text: &str) {
     std::fs::rename(&sibling, path).unwrap();
 }
 
-fn dark_system() -> SystemPrefsSource {
-    SystemPrefsSource::Fixed(SystemPrefs::default().with_scheme(Scheme::Dark))
+fn dark_system() -> SystemSettingsSource {
+    SystemSettingsSource::Fixed(SystemSettings::default().with_scheme(Scheme::Dark))
 }
 
 #[test]
@@ -92,7 +96,7 @@ fn a_desktop_with_no_file_gets_the_defaults_and_the_program_writes_none() {
     let appearances = runtime.block_on(Appearances::follow(
         store,
         styling(dir.path()),
-        SystemPrefsSource::Fixed(SystemPrefs::default()),
+        SystemSettingsSource::Fixed(SystemSettings::default()),
         Arc::new(TokioSpawner::on(runtime.handle().clone())),
     ));
     assert_eq!(theme_of(&appearances.current()), Theme::System);
@@ -127,7 +131,7 @@ fn the_apps_style_css_reaches_the_look_and_the_switch_decides_whether_it_is_draw
     const SHEET: &str = ".viewer { --probe: 1; }\n";
     let cases = [
         ("use", "", true),
-        ("off", "[appearance]\ncustom_styles = \"off\"\n", false),
+        ("off", "[appearance]\ncustom_styles = false\n", false),
     ];
     for (name, appearance, drawn) in cases {
         let runtime = tokio::runtime::Runtime::new().unwrap();
@@ -156,7 +160,7 @@ fn the_apps_style_css_reaches_the_look_and_the_switch_decides_whether_it_is_draw
             .collect();
         assert_eq!(slots == [Slot::App], drawn, "{name}: drawn {slots:?}");
         if !drawn {
-            assert_eq!(look.custom_styles, CustomStyles::Off, "{name}");
+            assert!(!look.custom_styles, "{name}");
         }
     }
 }

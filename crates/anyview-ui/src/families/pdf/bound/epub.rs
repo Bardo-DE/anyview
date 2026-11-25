@@ -8,8 +8,8 @@ use anyview_core::work::{Interrupt, Stop};
 use anyview_core::{FactLabel, FactValue, Facts, FilePath, SectionIndex};
 use anyview_fs::OnDisk;
 use anyview_pdf::{Bookmark, bind as bind_parts};
-use ds_blitz::{Margins, PageSize, PageSpec, Pt};
 use std::collections::HashMap;
+use ui_blitz::{Margins, PageSize, PageSpec, Pt};
 
 /// The book's page stylesheet.
 const PAGE: &str = include_str!("book.css");
@@ -75,7 +75,7 @@ pub(super) fn bind(
             .chapter_until(SectionIndex(at), stop)
             .ok()
             .and_then(|chapter| {
-                ds_blitz::pdf(&chapter_html(&chapter.styles, &chapter.body), spec()).ok()
+                ui_blitz::pdf(&chapter_html(&chapter.styles, &chapter.body), spec()).ok()
             });
         part_of.push(laid.map(|bytes| {
             parts.push(bytes);

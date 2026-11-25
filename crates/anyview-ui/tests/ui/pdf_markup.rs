@@ -10,10 +10,10 @@ use anyview_core::{
 };
 use anyview_pdf::{PdfDocument, write_markup};
 use anyview_ui::HostRequest;
-use ds::prelude::{Appearance, Point, Px, ShortcutKey};
-use ds_harness::{Harness, Input};
 use std::path::PathBuf;
 use support::{Requests, chord, press, settle, type_text, window};
+use ui_components::prelude::{Appearance, Point, Px, ShortcutKey};
+use ui_harness::{Harness, Input};
 
 fn written(name: &str, bytes: Vec<u8>) -> (tempfile::TempDir, Harness, Requests) {
     let dir = tempfile::tempdir().unwrap();

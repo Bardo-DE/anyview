@@ -5,9 +5,9 @@ use crate::support;
 
 use anyview_core::FilePath;
 use anyview_ui::{HostRequest, LoadFailure, NotOpened};
-use ds::prelude::Appearance;
-use ds_harness::Input;
 use support::{Wiring, settle, text_file, wired};
+use ui_components::prelude::Appearance;
+use ui_harness::Input;
 
 #[test]
 fn a_file_deleted_while_it_is_open_says_so_instead_of_showing_the_stale_copy() {

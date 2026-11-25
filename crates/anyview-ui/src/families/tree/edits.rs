@@ -11,7 +11,7 @@ use crate::{
     RowOrder, Stage, StageIn, StageOut, TreeIn, TreeOut,
 };
 use anyview_core::{OpenNodes, TreePath};
-use anyview_text::{Tree, TreeSession, Undid};
+use anyview_text::{Tree, TreeSession};
 
 /// What the stage is told of the edits `session` holds.
 pub(super) fn log_of(session: &TreeSession) -> EditLog {
@@ -102,12 +102,11 @@ pub(super) fn carry(doc: &TreeDoc, stage: &Stage, out: &StageOut) -> EditDone {
                 Rewind::Undo => session.undo(),
                 Rewind::Redo => session.redo(),
             };
-            match done {
-                Undid::Something => {
-                    let now = session.tree().clone();
-                    told(vec![logged(session), reshaped(&now, open, shown.row())])
-                }
-                Undid::Nothing => EditDone::default(),
+            if done {
+                let now = session.tree().clone();
+                told(vec![logged(session), reshaped(&now, open, shown.row())])
+            } else {
+                EditDone::default()
             }
         }
         TreeOut::Session(EditSessionOut::Save) => EditDone {
@@ -117,8 +116,8 @@ pub(super) fn carry(doc: &TreeDoc, stage: &Stage, out: &StageOut) -> EditDone {
         TreeOut::Session(EditSessionOut::Discard) => {
             // Back to the state the file holds: taken back as far as the last save, or done again
             // up to it if the person had gone back past it.
-            while session.is_modified() && session.undo() == Undid::Something {}
-            while session.is_modified() && session.redo() == Undid::Something {}
+            while session.is_modified() && session.undo() {}
+            while session.is_modified() && session.redo() {}
             let now = session.tree().clone();
             told(vec![logged(session), reshaped(&now, open, shown.row())])
         }

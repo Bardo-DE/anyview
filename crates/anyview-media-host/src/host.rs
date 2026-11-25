@@ -9,12 +9,12 @@ use super::plugins::{PlayRoute, PlayerPlugins, Playing, Reading};
 use super::sink::WindowSink;
 use super::snapshot::Snapshot;
 use anyview_core::{Facts, FormatKind, MediaTags};
-use anyview_platform::{Ability, Artwork, TrackSerial};
 use anyview_plugin::Subject;
 use anyview_runtime::{Actor, Mailbox, UiWaker};
+use anyview_system::{Ability, Artwork, TrackSerial};
 use anyview_ui::{MediaHost, MediaPlayback, MediaStart, MediaStarted, MediaWake, Need, OpenError};
-use ds::components::content::image_source::ImageSource;
 use std::sync::Arc;
+use ui_components::components::content::image_source::ImageSource;
 
 /// Starts a player on its own media thread for each window or pane that asks.
 #[derive(Debug, Clone)]

@@ -8,17 +8,17 @@ use super::press::press_of;
 use crate::io::{DesktopService, Done, HostRequest};
 use crate::{Act, Chords, Edge, Look, Press, stylesheet};
 use anyview_core::FilePath;
-use chordkit::Context;
 use dioxus::prelude::*;
-use ds::components::chrome::titlebar_parts::TitleParts;
-use ds::components::chrome::window_frame::WindowTitlebar;
-use ds::components::controls::button_model::Answers;
-use ds::file_drop::hook::use_file_drop;
-use ds::focus::soon::focus_soon;
-use ds::prelude::*;
 use futures_util::StreamExt;
+use keymap::Context;
+use ui_components::components::chrome::titlebar_parts::TitleParts;
+use ui_components::components::chrome::window_frame::WindowTitlebar;
+use ui_components::components::controls::button_model::Answers;
+use ui_components::file_drop::hook::use_file_drop;
+use ui_components::focus::soon::focus_soon;
+use ui_components::prelude::*;
 
-/// The root of the welcome window: a quire `Ds` root, the stylesheet and the welcome. It reads its
+/// The root of the welcome window: a toolkit `Ds` root, the stylesheet and the welcome. It reads its
 /// `Edge` from the context the binary provides, as the viewer's does.
 #[component]
 pub fn WelcomeApp() -> Element {
@@ -71,7 +71,7 @@ fn Welcome() -> Element {
         }
     });
     let dropped = edge.clone();
-    let drop = use_file_drop(move |files: ds::file_drop::drag::FileDrop| {
+    let drop = use_file_drop(move |files: ui_components::file_drop::drag::FileDrop| {
         let paths: Vec<FilePath> = files
             .paths
             .iter()
@@ -113,7 +113,7 @@ fn Welcome() -> Element {
             WindowTitlebar {
                 title: anyview_core::APP_NAME.to_owned(),
                 parts: TitleParts::default(),
-                lights: Shown::Visible,
+                lights: true,
             }
             div { class: "viewer-welcome-body",
                 EmptyState {

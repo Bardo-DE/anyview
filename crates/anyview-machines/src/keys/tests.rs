@@ -13,10 +13,10 @@ use crate::stage::{
 use crate::typed::TypedText;
 use crate::{DesktopService, PlatformAbilities};
 use anyview_core::{DocPoint, DocUnit, PageIndex, Permille};
-use ds_core::vocab::ShortcutKey::{
+use ui_core::vocab::ShortcutKey::{
     Char, Down, Enter, Escape, Left, PageDown, Right, Shift, Space, Tab, Up,
 };
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const OPEN_PALETTE: Palette = Palette::open(TypedText::from_static(""), PaletteIndex(0));
 const INFO: Panel = Panel::Shown {

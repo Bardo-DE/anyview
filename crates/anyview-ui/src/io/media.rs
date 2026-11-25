@@ -12,11 +12,11 @@ use anyview_core::{
     Facts, FilePath, MediaChapter, MediaLength, MediaTags, MediaTime, MediaTrack, Sniffed, Source,
     Speed, VideoPresence,
 };
-use ds::components::content::image_source::ImageSource;
-use ds_blitz::TextureHandle;
 use std::fmt::Debug;
 use std::num::NonZeroU32;
 use std::sync::Arc;
+use ui_blitz::TextureHandle;
+use ui_components::components::content::image_source::ImageSource;
 
 /// The size of the picture the player is to draw, in physical pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

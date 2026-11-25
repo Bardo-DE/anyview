@@ -6,13 +6,13 @@
 use crate::MarkupIn;
 use crate::views::press::CHORD_KEYS;
 use anyview_core::{FormWidget, WidgetKind};
+use base_words::Word;
 use dioxus::html::ModifiersInteraction as _;
 use dioxus::prelude::*;
-use ds::components::fields::text_field_model::FieldRows;
-use ds::components::menus::pop_up_button::PopUpButton;
-use ds::focus::soon::focus_soon;
-use ds::prelude::{Common, FieldBezel, FieldFocus, FieldKind, MenuItem, Shown, TextField};
-use ds_core::word::Word;
+use ui_components::components::fields::text_field_model::FieldRows;
+use ui_components::components::menus::pop_up_button::PopUpButton;
+use ui_components::focus::soon::focus_soon;
+use ui_components::prelude::{Common, FieldFocus, FieldKind, MenuItem, TextField};
 
 /// How a field is, to the person.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Word)]
@@ -46,7 +46,7 @@ fn typed(event: &KeyboardEvent) -> bool {
 /// Escape lets go, and the rest is typing, which the window does not hear.
 fn keyed(event: &KeyboardEvent, index: usize, mark: EventHandler<MarkupIn>) {
     let key = event.key();
-    if key == Key::Tab {
+    if key == Key::Named(NamedKey::Tab) {
         event.prevent_default();
         event.stop_propagation();
         mark.call(if event.modifiers().contains(Modifiers::SHIFT) {
@@ -54,7 +54,7 @@ fn keyed(event: &KeyboardEvent, index: usize, mark: EventHandler<MarkupIn>) {
         } else {
             MarkupIn::Next
         });
-    } else if key == Key::Escape {
+    } else if key == Key::Named(NamedKey::Escape) {
         event.prevent_default();
         event.stop_propagation();
         mark.call(MarkupIn::Blur(index));
@@ -118,7 +118,7 @@ pub(super) fn FormField(view: FieldView, mark: EventHandler<MarkupIn>) -> Elemen
                     value,
                     kind: field_kind,
                     rows,
-                    bezel: FieldBezel::Plain,
+                    bezeled: false,
                     focus: if held { FieldFocus::OnMount } else { FieldFocus::Manual },
                     oninput: move |text: String| mark.call(MarkupIn::Type { widget: index, text }),
                     onfocus: move |()| mark.call(MarkupIn::Focus(index)),
@@ -164,10 +164,10 @@ pub(super) fn FormField(view: FieldView, mark: EventHandler<MarkupIn>) -> Elemen
                 PopUpButton::<String> {
                     items,
                     value: Some(value),
-                    start: if held && pressed() { Shown::Visible } else { Shown::Hidden },
+                    start: held && pressed(),
                     onpick: move |text: String| mark.call(MarkupIn::Type { widget: index, text }),
-                    on_open_change: move |shown: Shown| {
-                        if shown == Shown::Hidden {
+                    on_open_change: move |shown: bool| {
+                        if !shown {
                             pressed.set(false);
                             mark.call(MarkupIn::Blur(index));
                         }

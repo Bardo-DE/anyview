@@ -7,10 +7,10 @@ use super::content::{GUTTER, PINNED};
 use crate::families::rows::scaled_px;
 use crate::{ColumnSort, ContentScale, SortDirection};
 use anyview_text::{Coverage, Tally};
-use ds::components::lists::table::model::SortDirection as Way;
-use ds::components::lists::table::model::{CellAlign, Sort, Sorting, TableColumn};
-use ds::components::lists::virtual_table::row_pitch;
-use ds::prelude::Px;
+use ui_components::components::lists::table::model::SortDirection as Way;
+use ui_components::components::lists::table::model::{CellAlign, Sort, TableColumn};
+use ui_components::components::lists::virtual_table::row_pitch;
+use ui_components::prelude::Px;
 
 /// How many rows a page up or down moves by: the room's height in rows, less one for the header,
 /// so the row the cursor left stays in view.
@@ -35,7 +35,7 @@ pub(super) fn columns_of(sheet: &SheetDoc, scale: ContentScale) -> Vec<TableColu
     let pitch = row_pitch().0 * scale.factor();
     let gutter = TableColumn::new(GUTTER, "#", Px(pitch * 2.0))
         .aligned(CellAlign::Trailing)
-        .sorting(Sorting::Fixed);
+        .sortable(false);
     let data = sheet.widths.iter().enumerate().map(|(at, chars)| {
         // Numbers stand at the end, a yes or no's tick and its title in the middle.
         let align = match sheet.kinds.get(at) {
@@ -46,12 +46,12 @@ pub(super) fn columns_of(sheet: &SheetDoc, scale: ContentScale) -> Vec<TableColu
             }
         };
         let id = u32::try_from(at).unwrap_or(GUTTER - 1);
-        let width = Px(f32::from(chars.0) * pitch / 4.0 + pitch);
+        let width = Px(f32::from(*chars) * pitch / 4.0 + pitch);
         TableColumn::new(id, title(sheet, at), width).aligned(align)
     });
     std::iter::once(gutter).chain(data).collect()
 }
-/// The sort the machine keeps, as quire's header draws it.
+/// The sort the machine keeps, as the toolkit's header draws it.
 pub(super) fn drawn(by: ColumnSort) -> Sort<u32> {
     Sort {
         column: by.column,
@@ -83,7 +83,7 @@ pub(super) fn status_of(sheet: &SheetDoc, rows: u32, picked: usize) -> String {
         Coverage::Whole => Tally::Exact(rows),
         Coverage::Prefix => Tally::AtLeast(rows),
     };
-    let columns = sheet.table.columns().0;
+    let columns = sheet.table.columns();
     format!(
         "{} {} · {} {}",
         rows.text(),
@@ -97,7 +97,7 @@ pub(super) fn status_of(sheet: &SheetDoc, rows: u32, picked: usize) -> String {
     )
 }
 /// How many of the sheet's columns are held in place: the gutter and the first column, but never
-/// all of them (quire always leaves one to scroll).
+/// all of them (the toolkit always leaves one to scroll).
 pub(super) fn held_columns(sheet: &SheetDoc) -> usize {
     PINNED.min(sheet.widths.len())
 }

@@ -8,12 +8,12 @@ use crate::families::{UnavailableCard, listed, note_of};
 use crate::io::SlotPixels;
 use crate::{MediaError, MediaIn, MediaStage, Need, Stage, StageIn};
 use anyview_core::{FormatKind, VideoPresence};
+use base_words::Word;
 use dioxus::prelude::*;
-use ds::prelude::{Icon, IconSource, IconView};
-use ds::style::icon::render::{IconPx, IconSize};
-use ds_blitz::{Sampling, TextureFit, TextureLayer};
-use ds_core::word::Word;
 use std::num::NonZeroU32;
+use ui_blitz::{Sampling, TextureFit, TextureLayer};
+use ui_components::prelude::{Icon, IconSource, IconView};
+use ui_components::style::icon::render::{IconPx, IconSize};
 
 /// The room as the player's slot: physical pixels, at least one each way.
 fn slot_of(area: Area) -> Option<SlotPixels> {

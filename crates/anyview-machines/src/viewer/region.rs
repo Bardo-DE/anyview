@@ -1,8 +1,8 @@
 //! Stepping one region of the viewer and lifting what it wants into the root's outputs.
 
 use super::model::{Viewer, ViewerOut, ViewerParams};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 pub(super) type Step = (Viewer, Vec<ViewerOut>);
 

@@ -27,10 +27,10 @@ use crate::{
 use anyview_core::work::Stop;
 use anyview_core::{Facts, FindOptions, FormatKind, LineIndex, Resume, Sniffed, Source};
 use dioxus::prelude::*;
-use ds::components::chrome::capsule::model::CapsuleSlot;
-use ds::components::chrome::capsule::priority::{RankedSlot, essentials};
-use ds::prelude::Icon;
 use std::sync::Arc;
+use ui_components::components::chrome::capsule::model::CapsuleSlot;
+use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
+use ui_components::prelude::Icon;
 
 /// The views a file of `kind` has: Markdown has its page and its source, everything else its
 /// source only.
@@ -87,7 +87,7 @@ impl StageView for TextStageView {
         StageParams::default().with_text(TextParams {
             views,
             extent: TextExtent {
-                lines: LineTotal(doc.line_count().0),
+                lines: LineTotal(doc.line_count()),
                 page: PageLines(0),
             },
             editable: doc.editable(),

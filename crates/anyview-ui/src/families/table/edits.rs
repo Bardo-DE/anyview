@@ -13,7 +13,7 @@ use crate::{
     Changes, ColumnSort, EditDepth, EditLog, EditRevision, EditSessionIn, EditSessionOut, Rewind,
     RowNo, RowOrder, SheetNo, Stage, StageIn, StageOut, TableIn, TableOut, Ticket,
 };
-use anyview_text::{RowRef, Table, TableEdits, Undid};
+use anyview_text::{RowRef, Table, TableEdits};
 use std::sync::Arc;
 
 /// What the stage is told of the edits `edits` holds.
@@ -153,13 +153,12 @@ pub(super) fn carry(
                 Rewind::Undo => edits.undo(),
                 Rewind::Redo => edits.redo(),
             };
-            match done {
-                Undid::Something => {
-                    let mut tell = vec![logged(edits)];
-                    tell.extend(cursor_on(edits, cursor));
-                    told(tell)
-                }
-                Undid::Nothing => EditDone::default(),
+            if done {
+                let mut tell = vec![logged(edits)];
+                tell.extend(cursor_on(edits, cursor));
+                told(tell)
+            } else {
+                EditDone::default()
             }
         }
         TableOut::Session(EditSessionOut::Save) => EditDone {
@@ -174,8 +173,8 @@ pub(super) fn carry(
         TableOut::Session(EditSessionOut::Discard) => {
             // Back to the state the file holds: taken back as far as the last save, or done again
             // up to it if the person had gone back past it.
-            while edits.is_modified() && edits.undo() == Undid::Something {}
-            while edits.is_modified() && edits.redo() == Undid::Something {}
+            while edits.is_modified() && edits.undo() {}
+            while edits.is_modified() && edits.redo() {}
             let mut tell = vec![logged(edits)];
             tell.extend(cursor_on(edits, cursor));
             told(tell)

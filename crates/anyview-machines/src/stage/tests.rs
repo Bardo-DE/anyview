@@ -3,9 +3,9 @@ use crate::command::StageCommand;
 use crate::keys::{Act, Press};
 use crate::typed::TypedText;
 use anyview_core::{LineIndex, MediaLength, MediaTime, Zoom};
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
-use ds_core::vocab::{Shortcut, ShortcutKey};
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
+use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const MEDIA: MediaStage = MediaStage::Opening;
 
@@ -236,7 +236,7 @@ fn escape_undoes_what_the_stage_has_open() {
     // A find over a table is put away before the cursor is.
     let table_finding = Stage::Table(TableStage::Selected {
         sheet: SheetNo(0),
-        rows: ds_core::selection::RowSelection::single(2),
+        rows: ui_core::selection::RowSelection::single(2),
         sort: None,
         find: Some(StageFind::asked(TypedText::from_static("cat"))),
         scale: ContentScale::ACTUAL,
@@ -449,7 +449,7 @@ fn editing_commands_are_offered_only_where_the_open_file_takes_them() {
     };
     let saved = Stage::Table(TableStage::Selected {
         sheet: SheetNo(0),
-        rows: ds_core::selection::RowSelection::single(2),
+        rows: ui_core::selection::RowSelection::single(2),
         sort: None,
         find: None,
         scale: ContentScale::ACTUAL,
@@ -457,7 +457,7 @@ fn editing_commands_are_offered_only_where_the_open_file_takes_them() {
     });
     let unsaved = Stage::Table(TableStage::Selected {
         sheet: SheetNo(0),
-        rows: ds_core::selection::RowSelection::single(2),
+        rows: ui_core::selection::RowSelection::single(2),
         sort: None,
         find: None,
         scale: ContentScale::ACTUAL,

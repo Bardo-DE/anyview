@@ -9,8 +9,8 @@ use crate::viewer::{Viewer, ViewerIn, ViewerParams};
 use anyview_core::{
     AudioTarget, Fact, FactLabel, FactValue, FileAction, Helper, MediaExport, MediaExportKind,
 };
-use ds_core::machine::Machine;
-use ds_core::time::stamp::Stamp;
+use ui_core::machine::Machine;
+use ui_core::time::stamp::Stamp;
 
 fn needs() -> Fact {
     Fact::new(

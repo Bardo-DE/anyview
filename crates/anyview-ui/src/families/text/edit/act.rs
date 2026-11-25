@@ -7,13 +7,13 @@ use super::place::{caret_position, drawn_col, offset_at, position_of};
 use crate::Changes;
 use anyview_text::{Motion, Revision, Session};
 use dioxus::prelude::*;
-use ds::edit::handle::EditHandle;
-use ds::edit::input::{Composition, EditInput, KeyInput};
-use ds::edit::pointer::{EditPointer, Extend};
-use ds::host::captured::PointerPhase;
-use ds::host::pasted::Pasted;
-use ds::host::position::TextPosition;
-use ds::prelude::{Keys, Point, Px, Rect};
+use ui_components::edit::handle::EditHandle;
+use ui_components::edit::input::{Composition, EditInput, KeyInput};
+use ui_components::edit::pointer::{EditPointer, Extend};
+use ui_components::host::captured::PointerPhase;
+use ui_components::host::pasted::Pasted;
+use ui_components::host::position::TextPosition;
+use ui_components::prelude::{Keys, Point, Px, Rect};
 
 /// The editor's state and its way out, all of it `Copy`: a handler takes a copy.
 #[derive(Clone, Copy)]
@@ -76,12 +76,12 @@ impl Act {
                 self.goal_x.set(None);
                 if let Some(Some(text)) = self.with(Session::cut) {
                     // A clipboard that cannot be written leaves the text cut, as any editor does.
-                    let _unwritten = ds_blitz::clipboard::write_text(&text);
+                    let _unwritten = ui_host_hooks::clipboard::write_text(&text);
                 }
             }
             EditInput::Copy => {
                 if let Some(Some(text)) = self.read(Session::selected_text) {
-                    let _unwritten = ds_blitz::clipboard::write_text(&text);
+                    let _unwritten = ui_host_hooks::clipboard::write_text(&text);
                 }
             }
         }

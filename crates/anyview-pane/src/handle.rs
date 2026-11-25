@@ -1,7 +1,7 @@
 //! The pane's commands, handed to the host as data for its own palette.
 //!
 //! The host makes a [`PaneHandle`] with [`use_pane_handle`] and passes it to the pane as its
-//! `handle`, the way a quire component takes the handle its owner made (`use_edit_handle`). The
+//! `handle`, the way a toolkit component takes the handle its owner made (`use_edit_handle`). The
 //! owner makes it because the host's palette is a sibling of the pane, not its child: a context
 //! flows down from the host, and a callback from the pane would hand the host a handle only after
 //! its first render, with nothing for the host to read until then. A handle the host already holds
@@ -27,8 +27,8 @@
 //! ```
 
 use anyview_ui::{HitList, PaneLink, TypedText, use_pane_link};
-use ds::components::lists::row::chord::RowChord;
-use ds::components::menus::palette::palette_group::{PaletteGroup, PaletteRow};
+use ui_components::components::lists::row::chord::RowChord;
+use ui_components::components::menus::palette::palette_group::{PaletteGroup, PaletteRow};
 
 /// One thing the pane can do: a row of the viewer's own palette (Zoom to Fit, Rotate Left, Share,
 /// Move to Trash…), with its label and its keys.

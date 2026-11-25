@@ -115,28 +115,30 @@ RULES=(
 # themselves, so a texture is made through `ui-blitz`'s `TextureLayer`, a page through its
 # `PdfFileThumb` cache, and nothing here spawns.
 DIRECT=(
-  "anyview: cpal symphonia zbus ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_hybrid vello_hybrid blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
+  "anyview: cpal symphonia zbus ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
   "anyview-ui: pdfrum pdfrum-anyrender pdfrum-edit"
   "anyview-pane: wgpu tokio pdfrum pdfrum-anyrender pdfrum-edit"
-  "anyview-export: wgpu pdfrum pdfrum-anyrender pdfrum-edit image tokio mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next anyrender anyrender_vello_hybrid vello_hybrid blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
+  "anyview-export: wgpu pdfrum pdfrum-anyrender pdfrum-edit image tokio mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
 )
 
 # The most distinct packages (name and version) `cargo tree -p <crate>` may list, normal and build
 # dependencies only: growth here is growth of the binary, so raise a budget in the change that adds the
 # dependency, with the reason (FINDINGS). The viewer (anyview) carries the window (ui-components and
 # ui-blitz, with Blitz, the renderer and wgpu), the system edge, the plugin registry and the readers; the
-# pane the same without the bus. The numbers were counted before the crates of the desktop moved into one
-# repository: measure them again and write down what each one holds.
+# pane the same without the bus. Measured again on bardo v0.1.2: the desktop's crates are split finer there
+# (base-*, settings-types/-store, keymap with its GNOME and KDE tables), the renderer is vello_gpu where it was
+# vello_hybrid, dioxus 0.8 and parley bring a few crates of their own, and the viewer's writes are
+# anyview-store-writer.
 BUDGETS=(
-  "anyview: 721"
+  "anyview: 763"
   "anyview-machines: 34"
-  "anyview-pane: 593"
+  "anyview-pane: 617"
   "anyview-runtime: 34"
-  "anyview-media-host: 620"
+  "anyview-media-host: 646"
 )
 # The pane with its `player` feature: what a host that plays recordings in a pane links.
 PANE_PLAYER_FORBIDDEN=(zbus ashpd action-provider action-core account-core provenance rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys symphonia)
-PANE_PLAYER_BUDGET=621
+PANE_PLAYER_BUDGET=647
 fail=0
 
 # The features that were on by default before a crate's default became empty (the viewer and the other

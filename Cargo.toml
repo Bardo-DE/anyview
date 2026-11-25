@@ -34,13 +34,13 @@ publish = false
 
 [workspace.dependencies]
 anyview = { path = "crates/anyview" }
-anyview-archive = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-anyview-book = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-anyview-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-archive = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+anyview-book = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+anyview-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 anyview-export = { path = "crates/anyview-export" }
-anyview-font = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-anyview-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-anyview-image = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-font = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+anyview-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+anyview-image = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # The viewer's pure state machines: no Dioxus and no ds, so a host that is not the window can drive them.
 anyview-machines = { path = "crates/anyview-machines" }
 anyview-media = { path = "crates/anyview-media", default-features = false }
@@ -51,7 +51,7 @@ anyview-pane = { path = "crates/anyview-pane" }
 # No default features: the viewer binary asks for the Linux desktop's services through its own
 # `desktop` feature, and a crate that needs only the portable half (plugin discovery) does not
 # bring zbus along. `sill` takes the path directly and so gets the crate's own default.
-anyview-platform = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+anyview-platform = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 anyview-plugin-fake = { path = "crates/anyview-plugin-fake" }
 anyview-plugin = { path = "crates/anyview-plugin" }
 anyview-plugin-protocol = { path = "crates/anyview-plugin-protocol" }
@@ -60,14 +60,14 @@ anyview-runtime = { path = "crates/anyview-runtime" }
 # No default features: the window (`anyview-ui`) takes the peek for its probe and its cards and draws and
 # plays with its own parts, and the binary asks for `media` and `pane`. `sill` takes the path directly and
 # so gets the crate's own default.
-anyview-peek = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+anyview-peek = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 anyview-pdf = { path = "crates/anyview-pdf" }
-anyview-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # The write half of the store (the history, view memory, kept versions, safe saving); `anyview-store` is the read half.
 anyview-store-writer = { path = "crates/anyview-store-writer" }
 # The viewer's own services at the system's edge: media session, print, share, reveal, chooser, links, Settings, stacking, programs and plugins (`anyview-platform` keeps single instance and the thumbnail cache).
 anyview-system = { path = "crates/anyview-system", default-features = false }
-anyview-text = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+anyview-text = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 anyview-ui = { path = "crates/anyview-ui" }
 anyview-ffmpeg = { path = "plugins/anyview-ffmpeg" }
 # What the plugins share without dragging `image` or `serde` in: fitting a picture, finding a program.
@@ -79,35 +79,35 @@ anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
 # handling), generic over the capability type. No default features: a crate that
 # only speaks the wire (the plugin programs) gets serde and nothing else, and the crates that run
 # plugins ask for `host`.
-plugin-host = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+plugin-host = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 # The desktop's crates, from the bardo monorepo, pinned by one tag: the one place to bump it is every
 # line that names it. A local checkout is used by a [patch."https://github.com/Bardo-DE/bardo"] block
 # in a parent workspace, never here.
-ui-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # The design system and its Blitz host (the pane's components, `PdfFileThumb`'s page and
 # `TextureLayer`), and the test driver and lint (dev-dependencies only).
-ui-components = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-ui-blitz = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-components = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+ui-blitz = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # What a component calls on the document that hosts it: the styles guard, the clipboard, the app and
 # window control, the runtime spawner.
-ui-host-hooks = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-host-hooks = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # The one desktop appearance (`bardo/appearance.toml` and the settings portal): the binary follows it.
-ui-settings = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+ui-settings = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 # Extensions: the folder scan (`<data>/bardo/extensions/<id>/extension.toml`), the envelope checks, the
 # `bardo/extensions.toml` that turns some off, and the chosen look's stylesheet (`appearance.look`).
 # anyview's plugins are Extensions; `anyview-platform` scans with it.
-ui-extensions = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-extensions = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # The missing-helper prompt: the sheet (ds-shell, drawn by the views) and the catalog, probe and
 # PackageKit install behind it (ds-helpers; its `desktop` PackageKit backend is the binary's).
 # Without that feature ds-helpers is std plus thiserror, serde and toml: anyview-fs, -store and
 # -platform read and write the person's files through its `read_capped` and `write_atomic`.
-ui-helpers = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+ui-helpers = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 # Which of the desktop's services answer (PackageKit, for installing a missing tool). Without its
 # `dbus` feature, which `desktop` turns on, every service is absent and no D-Bus crate is linked.
-ui-desktop = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-ui-shell = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-ui-harness = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-ui-lint = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+ui-desktop = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+ui-shell = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+ui-harness = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+ui-lint = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 
 # ---- BEGIN PINNED BLOCK (source of truth: the bardo repository's workspace dependencies) ----
 # Copied verbatim into [workspace.dependencies] of every app of the desktop. Bumped only by a
@@ -117,11 +117,11 @@ ui-lint = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 
 # The portable Blitz repairs (own repo, public). Local checkouts redirect it to a sibling path through
 # each workspace root's [patch] (the bardo repository's CONSUMING.md, section 1); git consumers get this rev.
-blitz-embed = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", default-features = false }
+blitz-embed = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 
 # The portable keymap core (own repo, public): actions, chords, the resolver and per-platform
 # sources. ui-components is the one toolkit integration (`ui_components::keys`); apps declare their actions with it.
-keymap = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+keymap = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 
 # Blitz: git main, pinned by rev (crates.io dioxus-native 0.8 alpha does not build with
 # blitz 0.3.0-beta.2). The in-tree dioxus-native-dom targets dioxus 0.7.x.
@@ -129,20 +129,20 @@ keymap = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
 # bf588142 (restyles elements whose animation was cancelled mid-way) and 1b23fbd9 (attributes carry no
 # namespace, so `[data-x=y]` matches) (sill G295), and the later fixes the bardo repository's pinned block lists, up to 851fa7dd (text-overflow: ellipsis), then 0be21979 (a cancelled press resets the drag state) and 41134ff3 (a text input takes its element's font, Return adds one line, a table cell holds its content), then 7649ca62 (a node dropped before the flush that queued it is skipped) and 841386a7 (a table row's block-level child gets an anonymous cell; dragging a selection past a scroller's edge scrolls it). Move back
 # to DioxusLabs/blitz when a toolchain-bump wave finds the fix (or its equivalent) upstream.
-blitz-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["svg", "system-fonts", "custom-widget", "accessibility"] }
-blitz-paint = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", features = ["custom-widget"] }
-blitz-traits = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95" }
+blitz-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", default-features = false, features = ["svg", "system-fonts", "custom-widget", "accessibility"] }
+blitz-paint = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", features = ["custom-widget"] }
+blitz-traits = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee" }
 # The HTML parser (html5ever 0.39): an `<iframe srcdoc>` builds a real sub-document. ds-blitz
 # installs it in headless documents; the window gets it through dioxus-native's `html` feature.
-blitz-html = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95" }
-dioxus-native-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["svg", "system-fonts", "accessibility"] }
+blitz-html = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee" }
+dioxus-native-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", default-features = false, features = ["svg", "system-fonts", "accessibility"] }
 # The portable window path for apps (winit); the shell uses shell-host instead.
-dioxus-native = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false, features = ["vello-hybrid", "svg", "system-fonts", "accessibility"] }
+dioxus-native = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", default-features = false, features = ["vello-hybrid", "svg", "system-fonts", "accessibility"] }
 # The window shell under dioxus-native, named for `ds_blitz::open_window`: its proxy and window
 # config types build a second DioxusNativeApplication on the same event loop. dioxus-native's
 # own `dioxus:` asset resolver and link opener come with it (both already in the tree through
 # dioxus-native, same versions), since ds-blitz now builds the window's document itself.
-blitz-shell = { git = "https://github.com/Bardo-DE/blitz", rev = "89b978c3aa5c52762467f9450d2409d6beb4ed95", default-features = false }
+blitz-shell = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", default-features = false }
 dioxus-asset-resolver = { version = "0.8.0-alpha.3", features = ["native"] }
 webbrowser = { version = "1.0" }
 # The system clipboard's text/html, for an edit surface's paste (ds-blitz): blitz-shell's own
@@ -251,23 +251,23 @@ clap = { version = "4", features = ["derive"] }
 # at the revs docket itself pins, with the same URL spelling, so Cargo sees one copy of each. `docket-provider`'s `dbus` feature serves
 # `org.bardo.IntentProvider1`; `docket-dbus` names who may call it; `prov` is the label and name
 # vocabulary its signatures use.
-action-provider = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1", features = ["dbus"] }
-action-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-action-dbus = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-action-vocab = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-action-manifest = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-action-wire = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-provenance = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-account-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-base-ids = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-base-words = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-base-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-base-time = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-base-testkit = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-settings-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-settings-store-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-settings-types = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
-service-locator = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.1" }
+action-provider = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", features = ["dbus"] }
+action-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+action-dbus = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+action-vocab = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+action-manifest = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+action-wire = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+provenance = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+account-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+base-ids = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+base-words = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+base-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+base-time = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+base-testkit = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+settings-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+settings-store-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+settings-types = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+service-locator = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # ---- Companion / agent stack (agent-spec section 1.4) ----
 # Policy point: cedar-policy's lalrpop tree passes `cargo deny check licenses` (spike S-Cedar).
 cedar-policy = { version = "4.13" }
@@ -454,8 +454,31 @@ anyrender = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971
 anyrender_svg = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
 anyrender_vello_cpu = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
 anyrender_vello_gpu = {git = "https://github.com/Bardo-DE/anyrender", rev = "a494b4848f971650cd9fb54fe06bec4dda7805a3"}
+dioxus = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-asset-resolver = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-cli-config = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-config-macros = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-const-vec = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-core = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-core-macro = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-core-template = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-core-types = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-document = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-history = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-hooks = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-html = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-html-internal-macro = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-rsx = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-signals = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-ssr = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-stores = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+dioxus-stores-macro = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+generational-box = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
 glifo = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
+lazy-js-bundle = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
 pdfrum-anyrender = {git = "https://github.com/PoHsuanLai/pdfrum", rev = "dea36b2adf11c1a53f5e92bfdafeba17cdf2b1de"}
+subsecond = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
+subsecond-types = {git = "https://github.com/Bardo-DE/dioxus", rev = "c846221c5e4ca7a6c356a7b5df95cbe79525e247"}
 vello_common = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
 vello_cpu = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}
 vello_gpu = {git = "https://github.com/Bardo-DE/vello", rev = "b73a8dfa23c4e34eeda7f73c1bb2beb10ead5a6a"}

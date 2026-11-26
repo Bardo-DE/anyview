@@ -190,7 +190,7 @@ serde_json = { version = "1" }
 # Safe syscalls where std has none: SOCK_SEQPACKET for the mouse-gestures socket (the
 # shell's input code, mouse-gestures), hidraw/uinput ioctls (mouse-gestures). Already in every tree through
 # wayland-backend at 1.1.x; the features are the union of both users.
-rustix = { version = "1.1", default-features = false, features = ["std", "event", "fs", "net", "time", "process"] }
+rustix = { version = "1.1.6", default-features = false, features = ["std", "event", "fs", "net", "time", "process"] }
 futures-timer = { version = "3" }
 cssparser = { version = "0.37" }
 notify = { version = "8.2" }

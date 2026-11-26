@@ -21,7 +21,7 @@ step() {
 }
 
 # The prefix when none is given: /usr/local for root, the person's own ~/.local otherwise (the
-# way keycap installs system-wide and a user install stays in $HOME).
+# way the key remapper installs system-wide and a user install stays in $HOME).
 default_prefix() {
   if [[ "$(id -u)" == 0 ]]; then
     printf '%s' /usr/local

@@ -1,7 +1,7 @@
 //! The plugin protocol, version 1 (ARCHITECTURE section 2l): what a viewer and a plugin say to
-//! each other. How a message is framed on a pipe is bayonet's wire, re-exported here so a plugin's
+//! each other. How a message is framed on a pipe is plugin-host's wire, re-exported here so a plugin's
 //! main loop reaches `read_frame` and `write_frame` from the one crate. The crate has no I/O of
-//! its own, and it depends on `bayonet` without its host half, `serde` and `thiserror` only, so a
+//! its own, and it depends on `plugin-host` without its host half, `serde` and `thiserror` only, so a
 //! plugin written in Rust depends on this crate and nothing of the viewer's.
 //!
 //! A plugin greets the host, and the host reads the greeting back as the same message:

@@ -1,4 +1,4 @@
-//! The one error the protocol crate returns of its own: the framing's errors are bayonet's
+//! The one error the protocol crate returns of its own: the framing's errors are plugin-host's
 //! `WireError`.
 
 /// Pixels announced by an image header do not match the payload.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the viewer: the binary, the desktop entry, the D-Bus service files, docket's intents manifest and
+# Install the viewer: the binary, the desktop entry, the D-Bus service files, the intents router's manifest and
 # skill, and the icons. Safe to
 # run again: a file already in place and identical is left alone.
 #
@@ -316,9 +316,9 @@ else
   install_file 644 "$rendered" "$service"
 fi
 
-# The agent layer (docket): the viewer's second bus name, org.bardo.Anyview, is the one docket's router
+# The agent layer (the intents router): the viewer's second bus name, org.bardo.Anyview, is the one the intents router
 # calls, so it gets its own activation file (the viewer owns both names; whichever is called first starts
-# it), and the intents manifest and the skill are installed where docket looks for them
+# it), and the intents manifest and the skill are installed where the intents router looks for them
 # ($XDG_DATA_DIRS/bardo/intents and /bardo/skills).
 agent_service="$PREFIX/share/dbus-1/services/$APP_ID.service"
 if [[ "$DRY_RUN" == yes ]]; then

@@ -8,14 +8,14 @@ TryExec=anyview
 Icon=org.bardo.Anyview
 StartupWMClass=org.bardo.Anyview
 Terminal=false
-# sill reads this entry and tells keycap to keep Command as Super for an app that resolves its keys
-# through the keymap, as the viewer does. Plasma ignores the line.
-X-Keycap-Profile=keymap-aware
-# The names sill reads through ds-helpers' AppIdentity. The first viewer owns org.bardo.Anyview1
-# (its own single-instance interface) and org.bardo.Anyview (docket's intents agent); the intents
+# The shell reads this entry and tells the key remapper to keep Command as Super for an app that
+# resolves its keys through the keymap, as the viewer does. Plasma ignores the line.
+X-Key-Remap-Profile=keymap-aware
+# The names the shell reads through ui-helpers' AppIdentity. The first viewer owns org.bardo.Anyview1
+# (its own single-instance interface) and org.bardo.Anyview (the intents router's agent); the intents
 # manifest's app is org.bardo.Anyview. Neither is org.freedesktop.Application, so the entry has no
 # DBusActivatable line and the desktop starts the viewer by Exec. The two dist/*.service files are
-# for the viewer's own launcher and docket's router.
+# for the viewer's own launcher and the intents router.
 X-Bardo-BusNames=org.bardo.Anyview1;org.bardo.Anyview;
 X-Bardo-IntentsApp=org.bardo.Anyview
 Categories=Graphics;Viewer;

@@ -1,10 +1,10 @@
 //! Plugins as values (ARCHITECTURE section 2l). Codecs and every other piece of code that
 //! is copyleft or patent-encumbered run as separate programs the person installs; this crate is
-//! the pure half of knowing about them: the manifest a plugin installs (`Manifest`, bayonet's
+//! the pure half of knowing about them: the manifest a plugin installs (`Manifest`, plugin-host's
 //! envelope around the viewer's `Provision`s), the registry that says which plugin serves a kind
 //! and capability (`Plugins`), the package to suggest when none does (`MissingPlugin`) and the
 //! Extension to turn on when one would serve it and is off (`OffPlugin`).
-//! The envelope, the ranking and the package type are bayonet's, generic over the capability;
+//! The envelope, the ranking and the package type are plugin-host's, generic over the capability;
 //! the capabilities and what each handles are this crate's. Finding the manifests on disk and
 //! talking to the programs belong to `anyview-platform`.
 //!

@@ -1,4 +1,4 @@
-//! The plugin's main loop: bayonet's fake greets and misbehaves on the wire, this answers the one
+//! The plugin's main loop: plugin-host's fake greets and misbehaves on the wire, this answers the one
 //! request that arrives.
 
 use anyview_plugin_protocol::{
@@ -21,7 +21,7 @@ const STEP: Duration = Duration::from_millis(40);
 
 type Talk<'a, W> = Conversation<'a, W, HostMessage>;
 
-/// The faults that need the viewer's messages; the rest are bayonet's.
+/// The faults that need the viewer's messages; the rest are plugin-host's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Own {
     /// A picture request is answered with one pixel too few.

@@ -1,6 +1,6 @@
 [package]
 name = "anyview-plugin-protocol"
-description = "The plugin protocol, version 1: the messages a viewer and a plugin exchange, over bayonet's framing. Pure, so a plugin author depends on this crate alone."
+description = "The plugin protocol, version 1: the messages a viewer and a plugin exchange, over plugin-host's framing. Pure, so a plugin author depends on this crate alone."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

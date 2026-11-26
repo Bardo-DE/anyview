@@ -1,6 +1,6 @@
 [package]
 name = "anyview-machines"
-description = "The viewer's pure state machines (chrome, panel, palette, sheet, navigation, presentation, loading, the stages, key routing, the root) as ds-core machines: no Dioxus, no ds, no window."
+description = "The viewer's pure state machines (chrome, panel, palette, sheet, navigation, presentation, loading, the stages, key routing, the root) as ui-core machines: no Dioxus, no ds, no window."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

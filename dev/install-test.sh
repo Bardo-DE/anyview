@@ -97,10 +97,10 @@ check "the receipt lists the helpers file" grep -qx "file $prefix/share/bardo/he
 check "the service names the bus" grep -qx "Name=org.bardo.Anyview1" "$service"
 check "the service runs the installed binary, without DESTDIR" grep -qx "Exec=$prefix/bin/anyview" "$service"
 agent_service="$installed/share/dbus-1/services/org.bardo.Anyview.service"
-check "the agent service names the bus docket calls" grep -qx "Name=org.bardo.Anyview" "$agent_service"
+check "the agent service names the bus the intents router calls" grep -qx "Name=org.bardo.Anyview" "$agent_service"
 check "the agent service runs the installed binary, without DESTDIR" grep -qx "Exec=$prefix/bin/anyview" "$agent_service"
-check "the intents manifest is installed where docket looks for it" cmp -s "$repo/dist/intents/org.bardo.Anyview.toml" "$installed/share/bardo/intents/org.bardo.Anyview.toml"
-check "the skill is installed where docket looks for it" bash -c "cmp -s '$repo/dist/skills/files-viewer/SKILL.md' '$installed/share/bardo/skills/files-viewer/SKILL.md' && cmp -s '$repo/dist/skills/files-viewer/skill.toml' '$installed/share/bardo/skills/files-viewer/skill.toml'"
+check "the intents manifest is installed where the intents router looks for it" cmp -s "$repo/dist/intents/org.bardo.Anyview.toml" "$installed/share/bardo/intents/org.bardo.Anyview.toml"
+check "the skill is installed where the intents router looks for it" bash -c "cmp -s '$repo/dist/skills/files-viewer/SKILL.md' '$installed/share/bardo/skills/files-viewer/SKILL.md' && cmp -s '$repo/dist/skills/files-viewer/skill.toml' '$installed/share/bardo/skills/files-viewer/skill.toml'"
 check "the 16 icon is in place" cmp -s "$icons/16.png" "$installed/share/icons/hicolor/16x16/apps/org.bardo.Anyview.png"
 check "the 256 icon is in place" cmp -s "$icons/256.png" "$installed/share/icons/hicolor/256x256/apps/org.bardo.Anyview.png"
 want="$(printf '%s\n' ./opt ./opt/av ./opt/av/bin ./opt/av/bin/anyview ./opt/av/share ./opt/av/share/anyview ./opt/av/share/anyview/install-receipt ./opt/av/share/applications \

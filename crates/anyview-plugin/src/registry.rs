@@ -1,5 +1,5 @@
 //! Which plugin serves a kind and capability: the registry built from what discovery found. The
-//! ranking is bayonet's; what "serves a kind" means is the viewer's.
+//! ranking is plugin-host's; what "serves a kind" means is the viewer's.
 
 use crate::extension_id::package_extension_id;
 use crate::handles::Subject;

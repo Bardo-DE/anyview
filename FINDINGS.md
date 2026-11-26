@@ -10,8 +10,9 @@ on. It is a reference, not a log: how each was found lives in git history.
   libraries pinned by rev.** Forks of other projects: vello (five crates, `[patch.crates-io]`; ends when the
   changes are released upstream), anyrender (five; the same), dioxus (five; the dirty-task fix, ends when a
   dioxus release has it) and blitz (with taffy reached through it; ends when its changes are released upstream).
-  The owner's own libraries, none yet a crates.io release: the toolkit, blitz-kit, chordkit, bayonet, docket, porter
-  (with almanac, stoker and peephole), latchkey and mpv-wgpu (each ends when it is published). `deny.toml` allows
+  The owner's own libraries, none yet a crates.io release: bardo's crates (the UI kit, `blitz-embed`, `keymap`, `plugin-host`,
+  the intents router, the accounts service with the memory and model layers and the caller-identity crates, and
+  `service-locator`) and mpv-wgpu (each ends when it is published). `deny.toml` allows
   each git source by name. A source build is reproducible while those repositories keep the revs (`Cargo.lock` is
   committed, CI builds with `--locked`). The tag workflow (`.github/workflows/release.yml`) builds the Linux
   tarball from that lock and drafts a GitHub release; it never publishes to crates.io, which refuses a git
@@ -76,7 +77,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   whose chapters are a few long files lists its parts by fragment (`file.xhtml#part-2`); the binder does not
   know where a fragment fell, so it takes the first page, from the previous line's on, whose text holds the
   line's words (`anyview_pdf::bind`). A title the text does not repeat (a contents line "I" over a heading
-  "Chapter the First") stays on the previous line's page. Ends if `ds_blitz::pdf` reports where each
+  "Chapter the First") stays on the previous line's page. Ends if `ui_blitz::pdf` reports where each
   `id` landed.
 - **A book has no export or print.** `anyview-export` reads the file named by the path as the PDF it is, and a
   book's PDF exists only in the window (`bound`), so the Export and Print rows stay off the book's menu
@@ -84,7 +85,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   moves to a crate the exporter can name, or the host lends the kept bytes.
 - **`Resume::Book` is not written any more.** A book remembers a page and an offset as a PDF does
   (`Resume::Pdf`). The variant stays in `anyview-core` so an old store file still reads (and is ignored), and
-  because sill matches the enum exhaustively. Ends with sill's next release that drops it.
+  because the shell matches the enum exhaustively. Ends with the shell's next release that drops it.
 - **Times follow the zone the system reports when a file is opened.** File, PDF and EXIF times read as
   `2 Oct 2026 at 22:30` in the person's zone (`LocalZone::system`, over `jiff`, which added two packages to the dependency budgets, read when the facts are built), with no
   zone name. A camera time with no `OffsetTime` is taken as written, since a camera clock is the owner's own; a PDF
@@ -98,7 +99,7 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **A tiled window is still resized by a new file, until the blitz fork patches winit.** `WindowFit::loaded`
   leaves a maximized, fullscreen or tiled window alone: `holds_its_size` is `maximized || fullscreen ||
   tiled.any()`, with the tiled edges read from `WindowHost::tiled()` (the toolkit v0.3.1's `Tiled` and `TileEdge`).
-  The check is wired, but ds-blitz always reports `Tiled::NONE` because winit does not expose xdg_toplevel's
+  The check is wired, but ui-blitz always reports `Tiled::NONE` because winit does not expose xdg_toplevel's
   tiled states, so on a real desktop a snapped window is still resized (the compositor answers with its own
   size). It starts working when the blitz fork patches winit to report them. The unit test covers it
   through the vocabulary: a window told it is tiled on any edge is never asked for a size.
@@ -136,7 +137,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   Open..., Print and Share where their service is absent, so the portable build shows none of them
   (a launch with files, drag and drop and the command line still open files). Ends when a portable chooser is
   written: `NoPicker` is replaced and its `present()` says yes.
-- **The install offer follows PackageKit as the program started.** `ds-desktop`'s `Helpers` capability is probed
+- **The install offer follows PackageKit as the program started.** `ui-desktop`'s `Helpers` capability is probed
   once at start (`program::start::can_install`); a PackageKit that appears later is not noticed until a restart.
   Without `desktop` the probe has no bus, so no Install... is offered (the row still names the tool).
 - **The portable build compiles on macOS and Windows and has not been run on either.** CI builds the workspace
@@ -144,23 +145,23 @@ on. It is a reference, not a log: how each was found lives in git history.
   `windows-latest` (`cargo check --locked`; nothing is linked or run). `portable`'s opener command lines are
   table-tested for all three platforms. What is Linux's alone is left out of those builds: the video player
   (`anyview-media`'s `session/absent.rs` has its types and refuses to start one), the D-Bus services
-  (`desktop`) and, on Windows, the plugin runner (bayonet starts a plugin with a process group and a
+  (`desktop`) and, on Windows, the plugin runner (`plugin-host` starts a plugin with a process group and a
   poll on its pipes; `plugin/runner_absent.rs` answers every request that the plugin cannot be started, so
-  Windows shows only what the built-in readers give). the toolkit still pulls `zbus` (`ds-settings`, `ds-helpers`)
+  Windows shows only what the built-in readers give). the toolkit still pulls `zbus` (`ui-settings`, `ui-helpers`)
   into every build, unused off Linux. Ends when the viewer is built and run on a Mac and on Windows, a
-  bayonet runner for Windows (a job object and overlapped pipes) exists, and the video player has a
+  `plugin-host` runner for Windows (a job object and overlapped pipes) exists, and the video player has a
   portable frame transport.
 - **Single instance without the bus starts nothing.** The bus starts the viewer for a call to its name
-  (`dist/org.the toolkit.Anyview1.service`); the per-user socket (latchkey) does not, so a launcher cannot call a
+  (`dist/org.bardo.Anyview1.service`); the per-user socket (`service-locator`) does not, so a launcher cannot call a
   viewer that is not running. Linux with `desktop` keeps the bus for that, and `forward_over` stays the
-  launcher's call. Ends if a launcher without the bus needs it: `latchkey::spawn` is the closure it would pass.
-- **the toolkit's `PdfPage::Ready` carries a PNG `data:` URL.** The PDF peek goes through `ds_blitz::pdf_thumb_blocking`
+  launcher's call. Ends if a launcher without the bus needs it: `service_locator::spawn` is the closure it would pass.
+- **the toolkit's `PdfPage::Ready` carries a PNG `data:` URL.** The PDF peek goes through `ui_blitz::pdf_thumb_blocking`
   (the cache the launcher already uses), whose page is `ImageSource`, so a PDF's first page is the one
   picture here that is not a `TextureLayer`. Ends when the toolkit's `PdfPage::Ready` can hold pixels for a
   `TextureLayer` (a `TextureHandle` or a `Pixels`); then `PdfPeek` hands them over and the pane draws them
   the way it draws any picture.
 - **the toolkit's markup lint flags the toolkit's own `TextureLayer`.** The `object.ds-texture-layer` it renders has a
-  class no stylesheet rule defines (it styles itself inline), so `ds_lint::markup` reports
+  class no stylesheet rule defines (it styles itself inline), so `ui_lint::markup` reports
   `UnstyledClass` for any page that shows one. `crates/anyview-peek/tests/peek/pane.rs` skips exactly that selector. Ends when the toolkit
   gives the class a rule or the lint an allowance for it.
 - **A decoder we do not own cannot be stopped from outside, only its worker abandoned.** `PeekBudget::time` is a
@@ -175,15 +176,15 @@ on. It is a reference, not a log: how each was found lives in git history.
   thread until it returns: the `image` crate's decoders and `jxl-oxide`, `resvg`, pdfrum (a PDF's page, which
   has its own flag in the viewer but not in a peek), `calamine` reading a whole XLS or ODS, `symphonia`'s
   probe once it is inside a tag, `mp4parse` on a header already gathered, the `zip`, `sevenz-rust2` and
-  codec crates inside one call, `syntect` inside one line, and `ds_blitz::pdf` laying out one EPUB chapter.
-  The launcher abandons such a peek's worker (`h3`'s `sill.patch`), and the viewer's pool thread holds until the
+  codec crates inside one call, `syntect` inside one line, and `ui_blitz::pdf` laying out one EPUB chapter.
+  The launcher abandons such a peek's worker (the shell's launcher patch in `h3`), and the viewer's pool thread holds until the
   call returns. Ends when those decoders run in a plugin process the host can kill.
 - **A peek refuses a picture, font, book or office file over the budget's bytes.** The check is in
   `anyview_peek::peek` (`look` runs it), ahead of the peeks that read the file whole; a very large camera RAW file shows
   its facts card in the launcher until the image peek reads only the preview it needs.
-- **A PDF's page count and title are not known to a peek.** pdfrum is reached only through `ds-blitz`, whose
+- **A PDF's page count and title are not known to a peek.** pdfrum is reached only through `ui-blitz`, whose
   thumbnail answers the first page's raster and size; the facts list the page size in points, and the
-  Pages and Title rows wait for `anyview-pdf`. A PDF is read whole by `ds-blitz`, so `PdfPeek` refuses one
+  Pages and Title rows wait for `anyview-pdf`. A PDF is read whole by `ui-blitz`, so `PdfPeek` refuses one
   longer than the budget's bytes (`PeekError::OverBudget`): the launcher's budget must cover the PDFs it
   wants to show. Ends when `anyview-pdf` supplies a peek that reads only the first page (the registry arm
   names it instead).
@@ -270,7 +271,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   and `ExportChoice::Kind` must be a `Word` even for a format with no export. The impl lists no
   variants. Ends when the toolkit's derive accepts an empty enum.
 - **Two `Percent` types.** `anyview_core::Percent` is an unclamped whole percentage (a volume goes
-  to 150); `ds_core::vocab::Percent` clamps to 100. They share no definition because their ranges
+  to 150); `ui_core::vocab::Percent` clamps to 100. They share no definition because their ranges
   differ. Ends if the toolkit's grows an unclamped sibling.
 - **Export defaults and peek budgets are not settings yet.** The JPEG quality (90), the AVIF
   quality (65) and the default paper (A4, portrait) are constants in `export/`; `PeekBudget` has no
@@ -411,9 +412,9 @@ on. It is a reference, not a log: how each was found lives in git history.
   the keymap really binds it (Redo is Ctrl+Y on Windows), but the toolkit draws a `Shortcut` of the viewer's own
   as it was declared, so a person's own change to Info shows the old chord there. Ends when `Keys::text_of`
   draws an app action's live chord.
-- **Zoom to Fit and Actual Size are the viewer's own actions.** chordkit has no standard action for them:
+- **Zoom to Fit and Actual Size are the viewer's own actions.** `keymap` has no standard action for them:
   Bigger and Smaller are ⌘+ and ⌘−, Fit is ⌘0 and Actual Size ⌥⌘0, and Zoom to Width has only its key `9`.
-  ⌘1 and ⌘9 are left to the tab and Space convention. Ends when chordkit names them.
+  ⌘1 and ⌘9 are left to the tab and Space convention. Ends when `keymap` names them.
 - **Info is ⌘I because the viewer forgoes Italic.** The viewer never styles text and text editing is plain,
   so its registration gives `StandardAction::Italic` away (`Registration::forgo`). Ends if text editing ever
   needs Italic: Info then goes back to ⌥⌘I.
@@ -475,8 +476,8 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`anyview-platform`'s dependencies sit below the pinned block.** `md-5`, `percent-encoding`, `png` and
   `futures-util` are in no pinned list; `zbus` (with `tokio`), `dirs`, `memfd` and `freedesktop-desktop-entry`
   are. Ends at the next change to the toolkit's `docs/workspace-deps.toml`: add the four and copy the block here.
-  `ashpd` is not used: the print portal is called through `zbus` as `ds-blitz`'s `print` does, so the portal
-  code exists twice (the toolkit's blocking one and this async one). Ends if `ds-blitz` exposes its portal call or
+  `ashpd` is not used: the print portal is called through `zbus` as `ui-blitz`'s `print` does, so the portal
+  code exists twice (the toolkit's blocking one and this async one). Ends if `ui-blitz` exposes its portal call or
   the viewer prints through it.
 - **No clipboard in `Share`.** The plan's "copy" is the window's clipboard, which must outlive the call and
   belongs to the UI crate; `ShareTarget` has only `Mail` (`xdg-email --attach`). Ends when a freedesktop share
@@ -486,7 +487,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   compositor protocol (the shell's layer or a toplevel-management request) and the binary passes a
   window handle to `request`. The mini window asks for it and reports the refusal.
 - **MPRIS `Position` is not announced.** The spec says clients poll it, so `publish` emits no `Seeked`; a
-  position jump is visible only on the next read. Ends if a client (sill's now-playing) needs `Seeked`:
+  position jump is visible only on the next read. Ends if a client (the shell's now-playing) needs `Seeked`:
   `MediaState` then carries a position-jump marker.
 - **The thumbnail cache has no `fail/` directory and no `xx-large`.** A file that cannot be thumbnailed is
   retried every time, and the 1024-pixel size of spec 1.0 is not offered. Ends when the launcher's pane
@@ -534,7 +535,7 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`mpv-wgpu-player` and `pollster` sit below the pinned block.** They are `anyview-media`'s, the player at
   mpv-wgpu `d017756` (master) with only its `subprocess` feature (the person's `mpv` as a child process: no
   `rsmpv`, no libmpv), which resolves the one `wgpu` 29.0.4 the tree already has, and neither is shared with the toolkit,
-  shell-host or sill, so they stay outside the block like `jxl-oxide` (the block is for
+  layer-shell-host or the shell, so they stay outside the block like `jxl-oxide` (the block is for
   what the repos share). Ends if another repo links either: they then move into the toolkit's `docs/workspace-deps.toml`
   first.
 - **The media crate carries its own fixtures.** `crates/anyview-media/tests/fixtures/` holds `clip.mkv`
@@ -595,23 +596,23 @@ on. It is a reference, not a log: how each was found lives in git history.
   read once into `Env`; a name that is none of them is said and ignored. `null` plays nothing: it is how the
   tests and a run on a machine with a person asleep nearby are made quiet.
 - **A process that plays with no window stays up.** `Play` (the command line or the bus) starts a player with
-  no window, held by `ds_blitz::AppHandle::hold`; stopping it from the now-playing entry (or its recording
+  no window, held by `ui_blitz::AppHandle::hold`; stopping it from the now-playing entry (or its recording
   ending) lets the hold go, and the process exits one `WARM_FOR` later if no window opened.
 - **A pool shared by several back ends has one worker scratch per back end per thread.** A back end whose
   scratch is large (pdfrum's `RenderSession` caches) is held by every worker that ran one of its jobs, up
   to the pool size. Ends if memory shows it: give that back end its own smaller `Pool`.
-- **A bus activation starts the viewer with no window.** `dist/org.the toolkit.Anyview1.service` runs `anyview` with no
+- **A bus activation starts the viewer with no window.** `dist/org.bardo.Anyview1.service` runs `anyview` with no
   arguments (its `Exec=/usr/bin/anyview` assumes that install path), and the call that caused it arrives once the
   name is owned. A bus-claiming process with no file now starts its event loop at once with no window
   (`launch_idle`, `LastWindowClosed::StayFor(WARM_FOR)` counting from the start) and each request opens a window
   through the `AppHandle`; a launch with no files and no bus is still a usage error, answered before the loop
   starts. The windows carry the desktop
-  application id `org.the toolkit.Anyview`, for which no `.desktop` file is shipped yet: add a `org.the toolkit.Anyview.desktop` entry
+  application id `org.bardo.Anyview`, for which no `.desktop` file is shipped yet: add a `org.bardo.Anyview.desktop` entry
   (with `MimeType=` for the families and `Exec=anyview %F`) with the package.
 - **Requests the host does not carry out.** The few `HostRequest`s and file actions with no effect are logged as
   "not carried out" (`host::Declined`) and, where a person should hear of it, told too (`feedback`): `Present` of a
   quick look or a background session (a window becomes a window or the mini window, nothing offers the others),
-  `Run(CopyFile)` (the clipboard of `ds-blitz` holds text only, so the palette hides Copy File until it can hold a
+  `Run(CopyFile)` (the clipboard of `ui-blitz` holds text only, so the palette hides Copy File until it can hold a
   `text/uri-list`; a patch for the toolkit's `Clipboard` is the way), `Run(Print)` of anything that does not print and the
   edits of a kind that has none. Each ends with the feature it waits for.
 - **A renamed file keeps its window and its place.** The host tells the window (`Edge::moved`) and the window opens
@@ -639,7 +640,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   Linux, no bus) live in the binary because the crate is cross-platform. Ends if a platform needs its own: the trait
   then moves to `anyview-platform` beside the others.
 - **`trash` is below the pinned block.** It is `anyview`'s alone, MIT: it joins the toolkit's
-  `docs/workspace-deps.toml` when sill needs to trash a file.
+  `docs/workspace-deps.toml` when the shell needs to trash a file.
 - **The cold launch is over its budget, and the GPU stack is the reason.** PLAN section 7 sets 150 ms from the
   process starting to the first content of a JPEG cold, and 50 ms warm. Measured 2026-10-03 on the release binary
   with a real window (KWin on Wayland, a 1058 x 618 JPEG, no bus, 8 runs, a machine other builds were also using,
@@ -662,7 +663,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   inside 50 ms; a viewer with a window open and the arrow key to the next picture's first frame is 4.5 to 4.8 ms.
   The bare process (`anyview --help`, exec to exit) is a median 1.1 to 1.4 ms. `crates/anyview/tests/launch.rs`
   (ignored; `cargo test --release -p anyview --test launch -- --ignored --nocapture --test-threads=1`) runs under
-  `ds_harness` (no window, no compositor) and holds the ratchet: 300 ms cold, 15 ms warm and 5 ms for the bare
+  `ui_harness` (no window, no compositor) and holds the ratchet: 300 ms cold, 15 ms warm and 5 ms for the bare
   process, to be lowered whenever a run beats them and never raised. Two more are in the same file, with ratchets
   whose first run is still to be set from a quiet machine: a one-page PDF's cold peek (500 ms, the launcher's own
   time budget) and the first frame a seeded thumbnail cache paints for a 3000 by 2000 noise PNG (300 ms, printed
@@ -738,7 +739,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   manifest from `MPV_WGPU_MPV` and `MPV_WGPU_CPLUGIN`). The same checks run against a private bus in
   `crates/anyview/tests/anyview/mpris_bus.rs`.
 - **The viewer links `anyview-peek` for header facts.** The binary's tree is now the launcher's plus the window:
-  667 packages against a budget of 667 (660 before the built-in audio player and 664 before single instance over a socket: latchkey, interprocess and its proc macro doctest-file), with no libmpv or libav in it. Ends if the header readers move to a crate
+  667 packages against a budget of 667 (660 before the built-in audio player and 664 before single instance over a socket: `service-locator`, interprocess and its proc macro doctest-file), with no libmpv or libav in it. Ends if the header readers move to a crate
   of their own that the binary and the peek both link.
 - **Audio plays with no mpv, in a built-in player; video and Opus still need mpv.** `anyview-media`'s `audio`
   feature (on for the binary through its own `audio` feature) decodes with symphonia 0.6 and plays through cpal,
@@ -825,7 +826,7 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **A selection across lines draws no box over the line numbers only because the editor drops them.** The edit
   surface boxes every run of text between a selection's ends, the gutter's included; `families/text/edit`
   drops the boxes left of the text. the toolkit's `edit_tree` can leave unmarked text out itself (a small patch to
-  `ds-blitz`'s `edit_tree.rs`, not in v0.3.1); nothing here waits for it.
+  `ui-blitz`'s `edit_tree.rs`, not in v0.3.1); nothing here waits for it.
 - **Find in a pane is the host's palette, fed through the handle.** A pane draws no palette and lists no Find command
   (the host owns ⌘F), and its capsule has no Find button. The host opens its palette in a find mode, feeds each query
   to `PaneHandle::find` (the link sends the stage's own `find_input`, as the window's palette does through
@@ -890,12 +891,12 @@ on. It is a reference, not a log: how each was found lives in git history.
   under about 490 px (a window at its least width, or a wider one with a panel open) has no volume control in the
   capsule; the system's volume is still there.
 - **The missing-tool sheet is the toolkit's, and its pieces are not where the guide says.** `HelperSheet` and `HelperBody` are
-  exported by `ds_shell::prelude`, not by `ds_shell::helpers` (which holds `model::HelperPhase`). The sheet's one rule,
-  `.ds-helper-progress`, is in the shell's stylesheet, so the viewer's `Ds` root is given `ds_shell::stylesheet()` as
-  its `sheet`. `ds-helpers` names zbus with no runtime feature; in the viewer the tokio feature `anyview-platform`
+  exported by `ui_shell::prelude`, not by `ui_shell::helpers` (which holds `model::HelperPhase`). The sheet's one rule,
+  `.ds-helper-progress`, is in the shell's stylesheet, so the viewer's `Ds` root is given `ui_shell::stylesheet()` as
+  its `sheet`. `ui-helpers` names zbus with no runtime feature; in the viewer the tokio feature `anyview-platform`
   enables is unified in, so `Helpers::provide` must run on the platform's tokio runtime, as `Task::Provide` does
   (`subscribe` is runtime-free).
-- **`Availability` is only as live as someone's `refresh`.** `ds-helpers` announces a change only when `Helpers::refresh`
+- **`Availability` is only as live as someone's `refresh`.** `ui-helpers` announces a change only when `Helpers::refresh`
   (or `provide`) is called; nothing watches. The viewer watches the folders of `PATH` with `notify` (`host::PathWatch`,
   a burst settling for 750 ms) and calls `look_again` after each, and records what is there once at start so only changes
   are news.
@@ -905,8 +906,8 @@ on. It is a reference, not a log: how each was found lives in git history.
   `scripts/check-boundary.sh`: calamine and quick-xml for XLSX and ODS, with the crates they pull in. A workbook larger than the viewer opens, and a JSON file larger than the peek budget,
   are `Unsupported`, not damaged.
 - **The `[patch]` sections are the toolkit's, copied.** The root `Cargo.toml` carries the toolkit's `[patch.crates-io]` (the
-  vello and anyrender forks) and its `[patch."https://github.com/Bardo-DE/blitz-kit"]` path entry, because a
-  patch applies only at a workspace root and `anyview-ui` now names the render stack through `ds-blitz`. A
+  vello and anyrender forks) and its `[patch]` path entry for `blitz-embed`, because a
+  patch applies only at a workspace root and `anyview-ui` now names the render stack through `ui-blitz`. A
   change to either block in the toolkit's root is made here in the same change.
 
 - **`redb` cannot be shared between the viewer and the launcher.** It takes `flock(LOCK_EX)` on
@@ -919,20 +920,20 @@ on. It is a reference, not a log: how each was found lives in git history.
   lose an update and share the `.tmp` name. The viewer is a single instance.
 
 - **The pane and `wgpu`.** The plan says `anyview-peek` reaches none of `wgpu`, but the two things it needs from
-  the toolkit, `TextureLayer` (`use_gpu`) and the PDF thumbnail cache (`pdf` feature), both live in `ds-blitz`,
+  the toolkit, `TextureLayer` (`use_gpu`) and the PDF thumbnail cache (`pdf` feature), both live in `ui-blitz`,
   which depends on `wgpu`, the renderer and pdfrum unconditionally or by feature. So they are in
   `cargo tree -p anyview-peek` and cannot be forbidden there. The boundary is kept where it protects the
   launcher: its tree has no `mpv-wgpu-player`, `rsmpv`, `zbus` or `ashpd` (the script's RULES), its own
   manifest names none of `wgpu`, pdfrum, `tokio`, `anyrender` or the `blitz-*` and `vello` crates (the
-  script's DIRECT table), and the pane gets the device only from `ds_blitz::use_gpu`, calling
+  script's DIRECT table), and the pane gets the device only from `ui_blitz::use_gpu`, calling
   `Gpu::device().is_some()` without naming a `wgpu` type. The launcher is a Blitz window on the hybrid
   renderer, so it links all of it already. The dependency budget (`BUDGETS`) is 605 distinct packages (raised from 590 for the PSD,
   ICNS and OpenEXR/HDR still formats in `anyview-image`, which the peek links: `psd`, `icns`, `exr` and the
   inflate and SIMD crates `exr` needs, and one more for `roxmltree`, the EPUB package reader, and five more for `calamine` and `quick-xml`, which read XLSX and ODS);
-  `anyview-peek` is 605 today, of which `ds` and `ds-blitz` are about 530 and the container codecs of
+  `anyview-peek` is 605 today, of which `ds` and `ui-blitz` are about 530 and the container codecs of
   `anyview-archive`, `skrifa` and the media parsers the rest.
-- **The `[patch]` sections are copied from the toolkit's and sill's root manifests.** `blitz-kit` points at the
-  sibling checkout and the vello and anyrender crates at the `the toolkit-filters` forks, at the revs those
+- **The `[patch]` sections are copied from the UI kit's and the shell's root manifests.** `blitz-embed` points at the
+  sibling checkout and the vello and anyrender crates at the UI kit's filter forks, at the revs those
   manifests name; they apply only at a workspace root, so they live in this root. They were added with
   `anyview-peek`, the first crate here that names the renderer, since cargo warns about every unused patch.
 - **`Light` is `Peek` plus two conversions.** The plan writes `visit<F: Peek>`; the visitor here takes `P: Light`,
@@ -943,7 +944,7 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`peek` and `look` never fail.** A peek that errors is `Body::Unavailable(reason)` (an `Unavailable`:
   `Missing`, `Unreadable`, `TooBig` or `Damaged(why)`) with the file's kind, size and
   date, so the launcher always has something to draw; `JsonOverBudget`, an undecodable image and an
-  unreadable folder are shown that way. A PDF that pdfrum cannot read is not an error: ds-blitz answers
+  unreadable folder are shown that way. A PDF that pdfrum cannot read is not an error: ui-blitz answers
   with a page that says so (`PdfPage::Failed`), and `PdfThumb` draws the glyph plate.
 - **A path is opened in `anyview-fs`, not in `anyview-core` or `anyview-store`.** Core does no I/O, so
   `Input::from(&FilePath)` is `FilePath::on_disk()` (the `OnDisk` trait). The adapter is its own crate because
@@ -958,13 +959,13 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`FormatKind`'s labels are variant names** (`Pdf`, `PlainText` reads `Plain text`), so a folder's kinds read
   `2 plain text, 1 raster` and a facts-only kind with no format shows its media type, not a word. Ends if
   `FormatKind` gets `#[word(label = ..)]` attributes.
-- **What sill consumes in phase C.** `anyview_peek::look` on a worker (`PeekWorker::looking`; it probes the file and peeks at it as sniffed: the `Sniffed`
+- **What the shell consumes in phase C.** `anyview_peek::look` on a worker (`PeekWorker::looking`; it probes the file and peeks at it as sniffed: the `Sniffed`
   replaces `Preview`'s `Image`, `TextFile`, `Pdf` and file-facts variants: a picture is `Body::Picture`, a text
   file `Body::Plain` or `Body::Code`, a PDF `Body::Page`, any other file or a folder `Body::FactsOnly` or
   `Body::Folder`), `anyview_peek::Card` to draw the `Arc<AnyPeeked>` it gets back, and `PeekBudget` from
-  its settings. `App`, `Clipboard`, `Emoji` and `Web` stay sill's own. The card replaces
+  its settings. `App`, `Clipboard`, `Emoji` and `Web` stay the shell's own. The card replaces
   `use_pdf_page(path, PANE_MEDIA)` and the image `data:` URLs in
-  `sill-launcher-ui/src/launcher/preview/`; see the open item on `PreviewPane` for the frame around it.
+  `shell-launcher-ui/src/launcher/preview/`; see the open item on `PreviewPane` for the frame around it.
 
 - **`infer` has no signature for** TTC fonts, MPEG transport streams, ICNS, TGA, QOI and HDR; the
   extension names them, and only when the head is binary. A text head is never reclassified by a
@@ -999,7 +1000,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   decoder applies its own), so nothing downstream reads the tag, and an encode that carries EXIF resets
   its orientation to upright.
 - **JPEG has no alpha.** An export to JPEG composites the picture onto white.
-- **The image stack matches the toolkit and sill's locks.** `image` 0.25.10, `png`, `gif`, `zune-jpeg`,
+- **The image stack matches the UI kit's and the shell's locks.** `image` 0.25.10, `png`, `gif`, `zune-jpeg`,
   `weezl`, `image-webp`, `resvg` and `usvg` 0.48.1 and `tiny-skia` 0.12.0 resolve to the same versions;
   `thiserror` 2.0.21, `encoding_rs` 0.8.42 and a few others are patch releases newer in this lock. The
   crates added here introduce four duplicates inside this tree: `miniz_oxide` 0.8.9 (`img-parts`) beside
@@ -1087,12 +1088,12 @@ on. It is a reference, not a log: how each was found lives in git history.
   (a `SpaceLook`) has no key in `appearance.toml`, so it stays the default. A change of the file or the portal
   reaches an open window through `Appearances` and `LookFeed`; the first read of the portal is awaited before
   the first window, so a dark desktop does not flash light.
-- **`ds-settings` brings `zbus` to the binary only.** `anyview-ui` takes `Look` as data and does not name
-  `ds-settings` (its rule forbids `zbus`); the binary converts `Environment` to `Look` (`host/appearance.rs`).
-  `ds-settings`' `tokio` feature is on, matching the pinned `zbus`.
-- **`the toolkit/docs/workspace-deps.toml` has drifted from the toolkit's `Cargo.toml`.** The doc still pins blitz-kit
+- **`ui-settings` brings `zbus` to the binary only.** `anyview-ui` takes `Look` as data and does not name
+  `ui-settings` (its rule forbids `zbus`); the binary converts `Environment` to `Look` (`host/appearance.rs`).
+  `ui-settings`' `tokio` feature is on, matching the pinned `zbus`.
+- **`the toolkit/docs/workspace-deps.toml` has drifted from the toolkit's `Cargo.toml`.** The doc still pins blitz-embed
   54b7908 and lacks the fork comment, `proc-macro-crate` and the zbus note; anyview took the doc and moved only
-  the blitz-kit rev to the toolkit's 43a6030.
+  the blitz-embed rev to the toolkit's 43a6030.
 - **`install.sh --set-default` is not undone by `uninstall.sh`.** The default is a line in the person's
   mimeapps.list; a default naming a missing entry is ignored by the desktop. The default covers images, plain
   text, Markdown and PDF, never HTML, tables, audio or video.
@@ -1189,40 +1190,41 @@ on. It is a reference, not a log: how each was found lives in git history.
   the directories it made; `uninstall.sh` removes exactly those, directories only when empty. An install from
   before the receipt is removed by file names, as it was.
 
-## The agent layer (docket)
+## The agent layer (the intents router)
 
-- **docket is a git dependency** at 30aa26b8, with porter (`prov`, `porter-core`) at 260a14d, the rev docket
-  itself pins, spelled the same way so Cargo keeps one copy; docket's own almanac and stoker pins come through it.
-  docket, almanac and stoker are public, so a plain checkout of anyview builds. Owner: docket.
-- **The action is `anyview.file.open`, not `file.open`.** docket's `validate` requires the action name to start with the
+- **The intents router's crates are taken from bardo.** `action-*`, `provenance` and `account-core` come at bardo's
+  one tag (before the monorepo they were git dependencies at pinned revs, 30aa26b8 and 260a14d), so Cargo keeps one copy
+  of each, and the memory and model crates they pull in come through them. Bardo is public, so a plain checkout of
+  anyview builds. Owner: the intents router.
+- **The action is `anyview.file.open`, not `file.open`.** The router's `validate` (in `action-manifest`) requires the action name to start with the
   app's last element lowercased (`ActionOutsideApp`).
-- **docket has no parser in `docket-core`.** The manifest TOML is read in `docket-router::registry::parse`, which
-  brings cedar. anyview reads it with `toml` and `docket_core::validate` (what `parse` does) and the test checks the
-  shipped file that way; `docket-eval --check-skills` is the check with docket's own code.
+- **The manifest TOML is read by the router's registry, which brings cedar.** anyview reads it with `toml` and
+  `action_manifest::validate` (what the registry's parse does) and the test checks the shipped file that way;
+  `agent-eval --check-skills` is the check with the router's own code.
 - **Only one intent.** `Request::Peek` (quick look) would fit a Read action but `Target::Files` cannot say "exactly
   one", so it is left out; revealing or focusing a document has no request today. Open with no files is not
   declared: the router refuses an empty `Files` target.
 - **Not offered yet:** the window context (what is open, the page) is reported private; a real snapshot waits for a
   ds context model.
 
-- **The viewer's package budget is 682 (was 670).** docket's app side brings twelve packages, all behind
-  `desktop`: docket-client, docket-core, docket-dbus, porter-core, porter-dbus, prov, almanac-core, cua-action,
-  model-provider, genai-names, vision-prep and base64 0.22.1. Most are vocabulary crates docket-core names in its
-  signatures, not code the viewer runs. `anyview-peek` stays at 590. Ends when docket-core splits the app-facing
+- **The viewer's package budget is 682 (was 670).** the router's app side brings twelve packages, all behind
+  `desktop`: action-client, action-core, action-dbus, account-core, account-dbus, provenance, memory-core, computer-use-action,
+  model-provider, model-genai-names, model-vision-prep and base64 0.22.1. Most are vocabulary crates action-core names in its
+  signatures, not code the viewer runs. `anyview-peek` stays at 590. Ends when `action-core` splits the app-facing
   types from the planner and reader vocabulary.
 
-- **The viewer's package budget is 683 (was 682).** bayonet, the plugin library, is one package. The plugin
+- **The viewer's package budget is 683 (was 682).** `plugin-host`, the plugin library, is one package. The plugin
   machinery it took over (the frames, the manifest envelope, discovery, the process handling) was already in the
   tree as the code of `anyview-plugin`, `anyview-plugin-protocol` and `anyview-platform`, and its dependencies
   (`toml`, `rustix`, `serde`, `serde_json`, `thiserror`) were already there, so nothing else is added.
-  `anyview-peek` stays at 591: it does not reach the plugin crates. The plugin programs take bayonet without
+  `anyview-peek` stays at 591: it does not reach the plugin crates. The plugin programs take `plugin-host` without
   its `host` feature, so `toml` stays out of their trees. Ends never: this is a package moved out of the
   workspace into its own repo.
 
 - **A drag of files Viewer cannot show is not refused at the cursor.** The protocol allows it: the toolkit's drop board
   already tells the platform `set_valid_dnd_actions(&[])` for a drag that is not over a target, and the paths of a
   drag are known before the release (the `Offered` input). What is missing is a way for a target to say no to
-  these paths. `the toolkit.patch` adds `use_file_drop_if(accepts, ondrop)`; with it the window would refuse a drag
+  these paths. the UI kit's patch adds `use_file_drop_if(accepts, ondrop)`; with it the window would refuse a drag
   whose files none of the stages can show. Until then a dropped file Viewer cannot show opens its card or its
   failure screen, as Preview shows its alert. Ends when the toolkit takes the patch and the window passes the predicate.
 - **The file dialog hides what it does not offer.** The FileChooser portal's `filters` hide non-matching files; a

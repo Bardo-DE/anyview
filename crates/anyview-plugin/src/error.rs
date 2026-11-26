@@ -2,7 +2,7 @@
 
 use anyview_plugin_protocol::Capability;
 
-/// Why a manifest, or the program it names, cannot be used: bayonet's shared reasons (the file,
+/// Why a manifest, or the program it names, cannot be used: plugin-host's shared reasons (the file,
 /// the id, the protocol, the programs) with this viewer's own in [`ProvisionFault`].
 pub type PluginError = plugin_host::manifest::ManifestError<Capability, ProvisionFault>;
 

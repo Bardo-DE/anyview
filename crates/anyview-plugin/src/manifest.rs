@@ -1,6 +1,6 @@
 //! The manifest: the TOML a plugin installs as an Extension, `<data dir>/bardo/extensions/<id>/extension.toml`,
 //! parsed and checked once so everything past it holds a value that cannot be malformed. The envelope
-//! (id, name, protocol, program) is bayonet's; the viewer's own part is [`Provision`], which
+//! (id, name, protocol, program) is plugin-host's; the viewer's own part is [`Provision`], which
 //! reads each `[[provides]]` table.
 
 use crate::provision::Provision;

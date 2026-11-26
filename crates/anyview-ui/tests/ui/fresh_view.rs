@@ -495,7 +495,7 @@ fn the_titlebars_sidebar_button_hides_the_sidebar_and_shows_it_again() {
 }
 
 #[test]
-fn f9_toggles_the_sidebar_under_the_cua_keymap() {
+fn f9_toggles_the_sidebar_under_the_linux_keymap() {
     let (_dir, files) = pair("anyview-ui", "formats/multi.pdf", "pdf");
     let wiring = Wiring {
         panel: PanelStart::AsOpened,

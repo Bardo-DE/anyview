@@ -50,7 +50,7 @@ anyview-media-host = { path = "crates/anyview-media-host", default-features = fa
 anyview-pane = { path = "crates/anyview-pane" }
 # No default features: the viewer binary asks for the Linux desktop's services through its own
 # `desktop` feature, and a crate that needs only the portable half (plugin discovery) does not
-# bring zbus along. `sill` takes the path directly and so gets the crate's own default.
+# bring zbus along. the shell takes the path directly and so gets the crate's own default.
 anyview-platform = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 anyview-plugin-fake = { path = "crates/anyview-plugin-fake" }
 anyview-plugin = { path = "crates/anyview-plugin" }
@@ -58,7 +58,7 @@ anyview-plugin-protocol = { path = "crates/anyview-plugin-protocol" }
 # The pool, the runner and the actors: the threads of the program.
 anyview-runtime = { path = "crates/anyview-runtime" }
 # No default features: the window (`anyview-ui`) takes the peek for its probe and its cards and draws and
-# plays with its own parts, and the binary asks for `media` and `pane`. `sill` takes the path directly and
+# plays with its own parts, and the binary asks for `media` and `pane`. the shell takes the path directly and
 # so gets the crate's own default.
 anyview-peek = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", default-features = false }
 anyview-pdf = { path = "crates/anyview-pdf" }
@@ -75,7 +75,7 @@ anyview-plugin-common = { path = "plugins/anyview-plugin-common" }
 anyview-heif = { path = "plugins/anyview-heif" }
 anyview-raw = { path = "plugins/anyview-raw" }
 anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
-# bayonet runs the plugins (the wire, the manifest envelope, discovery, the registry and the process
+# plugin-host runs the plugins (the wire, the manifest envelope, discovery, the registry and the process
 # handling), generic over the capability type. No default features: a crate that
 # only speaks the wire (the plugin programs) gets serde and nothing else, and the crates that run
 # plugins ask for `host`.
@@ -127,7 +127,7 @@ keymap = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # blitz 0.3.0-beta.2). The in-tree dioxus-native-dom targets dioxus 0.7.x.
 # Blitz comes from our fork (github.com/Bardo-DE/blitz, pinned by rev): upstream e99fbdbd plus
 # bf588142 (restyles elements whose animation was cancelled mid-way) and 1b23fbd9 (attributes carry no
-# namespace, so `[data-x=y]` matches) (sill G295), and the later fixes the bardo repository's pinned block lists, up to 851fa7dd (text-overflow: ellipsis), then 0be21979 (a cancelled press resets the drag state) and 41134ff3 (a text input takes its element's font, Return adds one line, a table cell holds its content), then 7649ca62 (a node dropped before the flush that queued it is skipped) and 841386a7 (a table row's block-level child gets an anonymous cell; dragging a selection past a scroller's edge scrolls it). Move back
+# namespace, so `[data-x=y]` matches) (the shell's gap list, G295), and the later fixes the bardo repository's pinned block lists, up to 851fa7dd (text-overflow: ellipsis), then 0be21979 (a cancelled press resets the drag state) and 41134ff3 (a text input takes its element's font, Return adds one line, a table cell holds its content), then 7649ca62 (a node dropped before the flush that queued it is skipped) and 841386a7 (a table row's block-level child gets an anonymous cell; dragging a selection past a scroller's edge scrolls it). Move back
 # to DioxusLabs/blitz when a toolchain-bump wave finds the fix (or its equivalent) upstream.
 blitz-dom = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", default-features = false, features = ["svg", "system-fonts", "custom-widget", "accessibility"] }
 blitz-paint = { git = "https://github.com/Bardo-DE/blitz", rev = "dffe9454b2e7dad22b381bfdc1c333e21f1565ee", features = ["custom-widget"] }
@@ -166,7 +166,7 @@ vello_common = "0.1"
 parley = { version = "0.13", default-features = false, features = ["std", "xz"] }
 image = { version = "0.25.6", default-features = false, features = ["png", "jpeg"] }
 
-# Wayland client (shell-host and sill share one sctk major).
+# Wayland client (layer-shell-host and the shell share one sctk major).
 smithay-client-toolkit = { version = "0.20", default-features = false, features = ["calloop", "xkbcommon"] }
 wayland-client = { version = "0.31" }
 wayland-backend = { version = "0.3", features = ["client_system"] }
@@ -187,17 +187,17 @@ log = { version = "0.4" }
 jiff = { version = "0.2" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
-# Safe syscalls where std has none: SOCK_SEQPACKET for the palmrest socket (shell-host
-# input/palmrest.rs, palmrest), hidraw/uinput ioctls (palmrest). Already in every tree through
+# Safe syscalls where std has none: SOCK_SEQPACKET for the mouse-gestures socket (the
+# shell's input code, mouse-gestures), hidraw/uinput ioctls (mouse-gestures). Already in every tree through
 # wayland-backend at 1.1.x; the features are the union of both users.
 rustix = { version = "1.1", default-features = false, features = ["std", "event", "fs", "net", "time", "process"] }
 futures-timer = { version = "3" }
 cssparser = { version = "0.37" }
 notify = { version = "8.2" }
-# zbus: shell repos (sill, shell-host) and programs that own their tokio runtime (anyview) take
+# zbus: bardo's shell and layer-shell-host and programs that own their tokio runtime (anyview) take
 # this tokio line and also enable `ui-settings/tokio`. The other apps take `zbus = { version = "5.19" }` with its default async-io backend: a library
 # must not pick the executor for its consumers (mailo's blocking keyring calls under a tokio runtime
-# panicked when ds-settings forced zbus/tokio through feature unification).
+# panicked when ui-settings forced zbus/tokio through feature unification).
 zbus = { version = "5.19", default-features = false, features = ["tokio"] }
 dirs = { version = "6" }
 toml = { version = "1" }
@@ -244,13 +244,9 @@ freedesktop-icons = { version = "0.4" }
 nucleo-matcher = { version = "0.3.1" }
 fend-core = { version = "1.5.8" }
 clap = { version = "4", features = ["derive"] }
-# Single instance without D-Bus: one agent per user over a Unix socket or a named pipe, found by an
-# advisory lock (github.com/Bardo-DE/latchkey, MIT OR Apache-2.0). Taken at a full SHA, as docket and porter are;
-# `anyview-platform` uses it wherever the D-Bus instance (feature `desktop`) is not built.
-# docket, at the desktop manifest's rev; porter and prov (its own repo, github.com/Bardo-DE/prov)
-# at the revs docket itself pins, with the same URL spelling, so Cargo sees one copy of each. `docket-provider`'s `dbus` feature serves
-# `org.bardo.IntentProvider1`; `docket-dbus` names who may call it; `prov` is the label and name
-# vocabulary its signatures use.
+# The intents router, accounts and provenance crates, all from bardo at one tag so Cargo sees one copy
+# of each. `action-provider`'s `dbus` feature serves `org.bardo.IntentProvider1`; `action-dbus` names who
+# may call it; `provenance` is the label and name vocabulary its signatures use.
 action-provider = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2", features = ["dbus"] }
 action-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 action-dbus = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
@@ -267,6 +263,8 @@ base-testkit = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 settings-store = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 settings-store-fs = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 settings-types = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
+# Single instance without D-Bus: one agent per user over a Unix socket or a named pipe, found by an
+# advisory lock. `anyview-platform` uses it wherever the D-Bus instance (feature `desktop`) is not built.
 service-locator = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 # ---- Companion / agent stack (agent-spec section 1.4) ----
 # Policy point: cedar-policy's lalrpop tree passes `cargo deny check licenses` (spike S-Cedar).
@@ -282,7 +280,7 @@ rustls = { version = "0.23" }
 base64 = { version = "0.22" }
 fast_image_resize = { version = "6.1.0" }
 blake3 = { version = "1" }
-# almanac-seal.
+# memory-seal.
 chacha20poly1305 = { version = "0.10" }
 zeroize = { version = "1" }
 getrandom = { version = "0.4.3" }
@@ -296,7 +294,7 @@ fastembed = "7.1"
 # Pinned at this minor so the repos that share this crate stay on one version.
 reis = { version = "0.7" }
 atspi = { version = "0.30" }
-# voiced (docket): the capture device through pipewire-rs, MIT (libpipewire through bindgen;
+# bardo-voiced (the companion's voice service): the capture device through pipewire-rs, MIT (libpipewire through bindgen;
 # agent-spec voice.md section 2.3, spike V-A).
 pipewire = { version = "0.10" }
 # Dev-dependencies.
@@ -311,7 +309,7 @@ infer = { version = "0.19" }
 # crate adds the other formats through its own feature list (FINDINGS: pinned features).
 # JPEG XL decoder, pure Rust: MIT OR Apache-2.0.
 jxl-oxide = { version = "0.12" }
-# SVG renderer, the version sill already resolves (0.48), without text so no font is read
+# SVG renderer, the version the shell already resolves (0.48), without text so no font is read
 # implicitly: MPL-2.0-free, Apache-2.0 OR MIT.
 resvg = { version = "0.50", default-features = false }
 # EXIF reader (library name `exif`): BSD-2-Clause.
@@ -416,7 +414,7 @@ trash = { version = "5" }
 # vello and anyrender come from our forks (github.com/Bardo-DE/vello and /anyrender): the colour matrix filter, multi-threaded filter layers and CSS filter lists, so
 # every CSS `filter` function paints on both backends; d4ae3885 lets a window renderer name the wgpu
 # backends it probes, falling back once to the default set; 03fcbe4c does not carry a skipped frame into the next one on vello_hybrid; vello 5c986661 draws colour-emoji bitmap glyphs on vello_hybrid. Move back to crates.io once upstream has
-# them (blitz-kit docs/blitz-gaps.md tracks the PRs).
+# them (the UI kit's docs/blitz-gaps.md tracks the PRs).
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"
@@ -435,7 +433,7 @@ match_wildcard_for_single_variants = "deny"
 debug = "line-tables-only"
 
 # The release binary, as the desktop programs people compare it with build theirs (Alacritty, Helix,
-# Zed, cosmic-*): thin LTO for the cross-crate inlining a UI toolkit's many small crates need, at a
+# Zed): thin LTO for the cross-crate inlining a UI toolkit's many small crates need, at a
 # fraction of fat LTO's link time and memory; one codegen unit per crate so that inlining is not cut at
 # unit borders; `strip = "debuginfo"` drops the DWARF but keeps the symbol table, so a crash backtrace
 # still names its functions. `panic` stays unwind: the peek and media workers catch a panic on a hostile

@@ -15,17 +15,26 @@
 #   scripts/check-portable.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# Whether the tree `cargo tree <args...>` prints holds a package called `$1`, in any version. The listing
+# is read whole: `-i <dep>` fails when two versions of a name are there, which reads as "absent".
+reaches() {
+  local dep="$1"
+  shift
+  cargo tree "$@" --prefix none --format '{p}' 2>/dev/null \
+    | awk -v dep="$dep" '$1 == dep { found = 1 } END { exit !found }'
+}
 cargo check --workspace --no-default-features --locked
 # (c) The store's writer alone, and its tree holds no bus.
 cargo check -p anyview-store-writer --no-default-features --locked
-if cargo tree -p anyview-store-writer -e normal,build -i zbus 2>/dev/null | grep -q .; then
+if reaches zbus -p anyview-store-writer -e normal,build; then
   echo "check-portable: anyview-store-writer reaches zbus" >&2
   exit 1
 fi
 # (d) The pane alone, as temor takes it, and its tree holds none of the desktop's crates.
 cargo check -p anyview-pane --no-default-features --locked
 for dep in zbus ashpd action-provider action-core account-core; do
-  if cargo tree -p anyview-pane -e normal,build -i "$dep" 2>/dev/null | grep -q .; then
+  if reaches "$dep" -p anyview-pane -e normal,build; then
     echo "check-portable: anyview-pane reaches $dep" >&2
     exit 1
   fi
@@ -34,12 +43,12 @@ done
 # as a child process): it compiles alone and still reaches no bus, no action or account crates.
 cargo check -p anyview-pane --features player --locked
 for dep in zbus ashpd action-provider action-core account-core; do
-  if cargo tree -p anyview-pane --features player -e normal,build -i "$dep" 2>/dev/null | grep -q .; then
+  if reaches "$dep" -p anyview-pane --features player -e normal,build; then
     echo "check-portable: anyview-pane --features player reaches $dep" >&2
     exit 1
   fi
 done
-if cargo tree -p anyview-system --no-default-features -e normal,build -i zbus 2>/dev/null | grep -q .; then
+if reaches zbus -p anyview-system --no-default-features -e normal,build; then
   echo "check-portable: anyview-system reaches zbus without desktop" >&2
   exit 1
 fi

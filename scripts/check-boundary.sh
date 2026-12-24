@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Crate boundaries, mechanically enforced.
 #
-# `cargo tree -i <dep>` exits 101 when the dependency is absent, which is precisely the state
-# we want. Checking the exit status would therefore fail whenever the boundary holds, so we
-# check for OUTPUT instead: any line naming the dependency is a leak.
+# A crate's whole tree is listed and searched for each name (`reaches`).
 #
 # Each rule is "<crate>: <forbidden deps...>". Forbidden names are exact package names; a
 # family such as blitz-* is spelled out member by member.
@@ -12,6 +10,15 @@ set -uo pipefail
 # CI (CARGO_TERM_COLOR=always) counted 800 packages where there are 590.
 export CARGO_TERM_COLOR=never
 cd "$(dirname "$0")/.."
+
+# Whether the tree `cargo tree <args...>` prints holds a package called `$1`, in any version. The listing
+# is read whole: `-i <dep>` fails when two versions of a name are there, which reads as "absent".
+reaches() {
+  local dep="$1"
+  shift
+  cargo tree "$@" --prefix none --format '{p}' 2>/dev/null \
+    | awk -v dep="$dep" '$1 == dep { found = 1 } END { exit !found }'
+}
 
 # anyview-core, anyview-store, anyview-image, anyview-text, anyview-archive, anyview-book, anyview-font,
 # anyview-fs, anyview-peek and anyview-platform live in bardo's monorepo now and carry their boundary
@@ -90,6 +97,8 @@ FORBIDDEN_EVERYWHERE=(rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next libheif-rs lib
 
 RULES=(
   "anyview: dioxus dioxus-core blitz-dom blitz-paint anyrender_vello_gpu ui-core ui-components ui-blitz tokio zbus wgpu winit reqwest"
+  # The card draws what it is handed: it opens no file and asks for no reader but the one for pictures.
+  "anyview-card: anyview-core anyview-peek anyview-ui ui-shell zbus reqwest calamine lofty sevenz-rust2"
   "anyview-ffmpeg: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom anyrender syntect anyview-system"
   "anyview-plugin-common: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image serde blitz-dom anyrender syntect anyview-system"
   "anyview-tool-kit: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom anyrender syntect anyview-system"
@@ -167,7 +176,7 @@ for rule in "${RULES[@]}"; do
   leaked=0
   read -r -a flags <<<"$(flags_of "$crate")"
   for dep in "${forbidden[@]}"; do
-    if cargo tree -p "$crate" ${flags[@]+"${flags[@]}"} -i "$dep" -e normal,build 2>/dev/null | grep -q .; then
+    if reaches "$dep" -p "$crate" ${flags[@]+"${flags[@]}"} -e normal,build; then
       echo "LEAK: $crate depends on $dep"
       cargo tree -p "$crate" ${flags[@]+"${flags[@]}"} -i "$dep" -e normal,build 2>/dev/null | head -20
       leaked=1
@@ -191,7 +200,7 @@ for dir in crates/*/ plugins/*/; do
   leaked=0
   read -r -a flags <<<"$(flags_of "$crate")"
   for dep in "${FORBIDDEN_EVERYWHERE[@]}"; do
-    if cargo tree -p "$crate" ${flags[@]+"${flags[@]}"} -i "$dep" -e normal,build 2>/dev/null | grep -q .; then
+    if reaches "$dep" -p "$crate" ${flags[@]+"${flags[@]}"} -e normal,build; then
       echo "LEAK: $crate depends on $dep: codecs are run as plugins, never linked"
       leaked=1
       fail=1
@@ -243,7 +252,7 @@ done
 # The pane with its `player` feature reaches no bus, no action or account crates, no libmpv or libav and no sound card,
 # and stays inside its own budget (the default pane, above, has no player at all).
 for dep in "${PANE_PLAYER_FORBIDDEN[@]}"; do
-  if cargo tree -p anyview-pane --features player -i "$dep" -e normal,build 2>/dev/null | grep -q .; then
+  if reaches "$dep" -p anyview-pane --features player -e normal,build; then
     echo "LEAK: anyview-pane --features player depends on $dep"
     fail=1
   fi
@@ -267,12 +276,13 @@ else
 fi
 
 # The allowed edges between our own crates (ARCHITECTURE.md section 1): each crate's direct normal
-# and build dependencies that live in a path (this workspace) or in the bardo repository (a git
+# and build dependencies that live in a path (this workspace) or in the bardo or ui repository (a git
 # dependency shows with its url, or with a path under a local checkout), and nothing else. A
 # dependency on a crate not listed here is a leak; so is one the crate no longer has, so the table
 # stays exact.
 EDGES=(
   "anyview: "
+  "anyview-card: anyview ui-blitz ui-components"
   "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui settings-store settings-store-fs settings-types ui-blitz ui-components ui-desktop ui-extensions ui-helpers ui-host-hooks ui-settings"
   "anyview-machines: anyview-core base-words keymap ui-core"
   "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"
@@ -297,7 +307,7 @@ for edge in "${EDGES[@]}"; do
   crate="${edge%%:*}"
   read -r -a allowed <<<"${edge#*:}"
   found=$(cargo tree -p "$crate" --depth 1 -e normal,build --prefix none --all-features 2>/dev/null \
-    | grep -E '\((/|https://github.com/Bardo-DE/bardo)' | awk '{print $1}' | grep -vx "$crate" | sort -u | tr '\n' ' ')
+    | grep -E '\((/|https://github.com/Bardo-DE/(bardo|ui)[?])' | awk '{print $1}' | grep -vx "$crate" | sort -u | tr '\n' ' ')
   want=$(printf '%s\n' "${allowed[@]}" | grep . | sort -u | tr '\n' ' ')
   if [ "$found" != "$want" ]; then
     echo "EDGE: $crate depends on [${found% }], the table allows [${want% }]"
@@ -324,7 +334,7 @@ for dir in crates/*/ plugins/*/; do
   leaked=0
   read -r -a flags <<<"$(flags_of "$crate")"
   for dep in "${EDGE_ONLY[@]}"; do
-    if cargo tree -p "$crate" ${flags[@]+"${flags[@]}"} -i "$dep" -e normal,build 2>/dev/null | grep -q .; then
+    if reaches "$dep" -p "$crate" ${flags[@]+"${flags[@]}"} -e normal,build; then
       echo "LEAK: $crate reaches $dep, which only anyview-system may name"
       leaked=1
       fail=1
@@ -338,7 +348,7 @@ done
 # feature (ARCHITECTURE.md section 2e): with it off, none of them is in its tree. This is the
 # crate's own tree; ui-settings still brings zbus into the binary's, and that is not the system crate's doing.
 for dep in zbus ashpd freedesktop-desktop-entry memfd; do
-  if cargo tree -p anyview-system --no-default-features -e normal,build -i "$dep" 2>/dev/null | grep -q .; then
+  if reaches "$dep" -p anyview-system --no-default-features -e normal,build; then
     echo "PORTABLE: anyview-system reaches $dep without desktop"
     fail=1
   fi
@@ -349,7 +359,7 @@ echo "portable build holds: anyview-system --no-default-features reaches none of
 # and no clock. The effects are carried out by anyview-ui's `io`, `families` and `views`. Every file of
 # anyview-machines is held to it, and the crate's tree must hold no dioxus (the loop above says the same
 # of the whole tree; this line names the one the audit asked for).
-if cargo tree -p anyview-machines -e normal -i dioxus 2>/dev/null | grep -q .; then
+if reaches dioxus -p anyview-machines -e normal; then
   echo "LEAK: anyview-machines reaches dioxus"
   fail=1
 else

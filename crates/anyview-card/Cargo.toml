@@ -1,0 +1,28 @@
+[package]
+name = "anyview-card"
+description = "Draws a page of anyview's in a Dioxus window: a picture, lines, a table, a tree or a list, over rows of facts."
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+# What `ui` needs.
+rust-version = "1.100"
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The shapes alone. Which files are read is for the program to say, by the features it asks for;
+# `image` is the one that is needed to draw at all.
+anyview = { path = "../anyview", default-features = false, features = ["image"] }
+dioxus = { workspace = true, features = ["macro", "html", "hooks", "signals"] }
+# The one place the `ui` version is named in this repository outside the viewer, which is still on
+# the parts of `ui` that are in bardo.
+ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.1.1" }
+ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.1.1" }
+
+[dev-dependencies]
+anyview = { path = "../anyview", default-features = false, features = ["archive", "image", "table", "text", "tree"] }
+image = { workspace = true }
+ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.1.1" }
+
+[lints]
+workspace = true

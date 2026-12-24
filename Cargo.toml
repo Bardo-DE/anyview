@@ -3,6 +3,7 @@ resolver = "3"
 members = [
   "crates/anyview",
   "crates/anyview-app",
+  "crates/anyview-card",
   "crates/anyview-export",
   "crates/anyview-machines",
   "crates/anyview-media",

@@ -10,6 +10,13 @@ anyview links no codec library. Video, HEIC and camera raw files are handled by 
 small plugins (see Plugins), so the formats you get are the ones your distribution gives you; the common
 audio formats are decoded in pure Rust and play with nothing installed.
 
+## The library
+
+Two crates here are for other programs. `crates/anyview` opens a file and gives its pages as values (a picture,
+text, a table, a tree or a list) with no window and no toolkit; each format is a feature. `crates/anyview-card`
+draws such a page in a Dioxus window with the [`ui`](https://github.com/Bardo-DE/ui) components. The viewer below is built on
+crates of its own.
+
 ## Build from source
 
 You need `rustup` (the toolchain in `rust-toolchain.toml` is installed on first use), `git`, `pkg-config`

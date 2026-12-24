@@ -96,6 +96,7 @@ allow-git = [
     "https://github.com/Bardo-DE/blitz",
     "https://github.com/Bardo-DE/dioxus",
     "https://github.com/Bardo-DE/mpv-wgpu",
+    "https://github.com/Bardo-DE/ui",
     "https://github.com/Bardo-DE/vello",
     "https://github.com/DioxusLabs/taffy",
     "https://github.com/PoHsuanLai/pdfrum",

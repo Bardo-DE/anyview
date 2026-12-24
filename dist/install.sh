@@ -118,7 +118,7 @@ PACKAGES=()
 if [[ "$BUILD" == no || -n "${ANYVIEW_BIN:-}" ]]; then
   say "  skipped: using $BIN"
 else
-  PACKAGES+=(-p anyview)
+  PACKAGES+=(-p anyview-app)
 fi
 # plugin_program FLAG NAMED PACKAGE BIN LABEL ENVVAR: queue a plugin's build; the flag is cleared (the
 # plugin skipped, with a warning) when --no-build left it with no program.

@@ -6,8 +6,8 @@
 
 use crate::support;
 
-use anyview::host::{HelperHost, ImageHost, PluginRegistry};
-use anyview::media::MediaPlugins;
+use anyview_app::host::{HelperHost, ImageHost, PluginRegistry};
+use anyview_app::media::MediaPlugins;
 use anyview_plugin::{Candidate, Manifest, Origin, Plugins, Readiness};
 use anyview_system::PluginRunner;
 use std::path::{Path, PathBuf};

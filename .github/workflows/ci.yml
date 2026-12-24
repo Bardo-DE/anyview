@@ -187,7 +187,7 @@ jobs:
       - name: Player tests
         run: |
           cargo test -p anyview-media --features player --test media --locked -- driver:: session::
-          cargo test -p anyview --test anyview --locked -- media_hub:: mpris_bus::
+          cargo test -p anyview-app --test anyview --locked -- media_hub:: mpris_bus::
           cargo test -p anyview-pane --features player --test pane --locked
 
   # The whole viewer builds off Linux (build only: nothing has run there). The workspace with every
@@ -214,7 +214,7 @@ jobs:
         run: cargo check --workspace --no-default-features --locked
 
       - name: Viewer builds (with the built-in audio player)
-        run: cargo check -p anyview --no-default-features --features audio --locked
+        run: cargo check -p anyview-app --no-default-features --features audio --locked
 
       - name: Pane builds (with its player host)
         run: cargo check -p anyview-pane --features player --locked
@@ -238,7 +238,7 @@ jobs:
         run: cargo check --workspace --no-default-features --locked
 
       - name: Viewer builds (with the built-in audio player)
-        run: cargo check -p anyview --no-default-features --features audio --locked
+        run: cargo check -p anyview-app --no-default-features --features audio --locked
 
       - name: Pane builds (with its player host)
         run: cargo check -p anyview-pane --features player --locked

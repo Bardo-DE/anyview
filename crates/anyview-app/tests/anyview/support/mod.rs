@@ -3,15 +3,15 @@
 #![allow(dead_code)]
 
 use crate::skip::skipped;
-use anyview::host::Appearances;
-use anyview::host::{
+use anyview_app::host::Appearances;
+use anyview_app::host::{
     CachedPictures, Desktop, HelperHost, ImageHost, Media, SETTLE, Services, Store, Trash,
     TrashError, Watcher,
 };
-use anyview::media::{MediaHub, MediaPlugins, PlayerHost};
-use anyview::runtime::PoolSize;
-use anyview::seam::{NoticeWaker, Workforce};
-use anyview::window::{Factory, Opening, Seed, seeded_root};
+use anyview_app::media::{MediaHub, MediaPlugins, PlayerHost};
+use anyview_app::runtime::PoolSize;
+use anyview_app::seam::{NoticeWaker, Workforce};
+use anyview_app::window::{Factory, Opening, Seed, seeded_root};
 use anyview_core::FilePath;
 use anyview_media::AudioDriver;
 use anyview_platform::testing::FakeThumbnails;
@@ -373,7 +373,7 @@ pub fn desktop(
     hub: &MediaHub,
     workforce: &Workforce,
     scratch: &Path,
-) -> Arc<dyn anyview::host::Hosting> {
+) -> Arc<dyn anyview_app::host::Hosting> {
     let now: Clock = Arc::new(|| 1_700_000_000);
     Arc::new(Desktop::new(
         runtime.handle().clone(),

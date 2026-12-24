@@ -4,7 +4,7 @@
 //! These are ignored tests, because the numbers mean something only in a release build on a quiet
 //! machine:
 //!
-//! `cargo test --release -p anyview --test launch -- --ignored --nocapture --test-threads=1`
+//! `cargo test --release -p anyview-app --test launch -- --ignored --nocapture --test-threads=1`
 //!
 //! What is measured is the closest the harness can see. The harness is a real Blitz document on
 //! a real wgpu device (no window and no compositor), so the cold figure runs from the start of the

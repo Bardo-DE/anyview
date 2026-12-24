@@ -7,11 +7,11 @@
 //! a thread that does not present").
 //!
 //! Ignored by default: it needs a wgpu adapter, an `mpv` and mpv-wgpu's C plugin (`MPV_WGPU_MPV`,
-//! `MPV_WGPU_CPLUGIN`) (`cargo test -p anyview --test media_thread -- --ignored --nocapture`). The fixture is the media crate's own.
+//! `MPV_WGPU_CPLUGIN`) (`cargo test -p anyview-app --test media_thread -- --ignored --nocapture`). The fixture is the media crate's own.
 //!
 //! Its own binary: a manual rig that needs a real wgpu adapter and mpv's C plugin and samples a texture across threads.
 
-use anyview::runtime::{Actor, ActorBody, ActorWake, Flow, Mailbox, Outbox, UiWaker};
+use anyview_app::runtime::{Actor, ActorBody, ActorWake, Flow, Mailbox, Outbox, UiWaker};
 use anyview_core::{FilePath, MediaTime};
 use anyview_media::{
     AudioDriver, Continuation, Driver, FrameSink, MediaCommand, MediaDriver, MediaEvent,

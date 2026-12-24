@@ -6,7 +6,7 @@
 use crate::pdf_fixture;
 use crate::support;
 
-use anyview::media::MediaPlugins;
+use anyview_app::media::MediaPlugins;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;

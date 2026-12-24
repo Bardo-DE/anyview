@@ -64,7 +64,7 @@ jobs:
       # and the three Rust plugins; the mpv plugin's C plugin is built by install.sh from the
       # revision it pins, from a source checkout, so the tarball has no mpv plugin.
       - name: Build
-        run: cargo build --release --locked -p anyview -p anyview-ffmpeg -p anyview-heif -p anyview-raw
+        run: cargo build --release --locked -p anyview-app -p anyview-ffmpeg -p anyview-heif -p anyview-raw
 
       - name: No linked codecs
         run: bash dev/no-linked-codecs.sh target/release/anyview

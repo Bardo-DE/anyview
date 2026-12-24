@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/anyview",
+  "crates/anyview-app",
   "crates/anyview-export",
   "crates/anyview-machines",
   "crates/anyview-media",
@@ -33,7 +34,7 @@ repository = "https://github.com/Bardo-DE/anyview"
 publish = false
 
 [workspace.dependencies]
-anyview = { path = "crates/anyview" }
+anyview-app = { path = "crates/anyview-app" }
 anyview-archive = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 anyview-book = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }
 anyview-core = { git = "https://github.com/Bardo-DE/bardo", tag = "v0.1.2" }

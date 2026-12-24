@@ -41,11 +41,11 @@ Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all
 
 The Linux desktop's services (D-Bus single instance with bus activation, the now-playing entry and media
 keys, the print and file-chooser portals, mail sharing, and Show in Folder through the file
-manager) are the cargo feature `desktop` of the `anyview` binary, on by default. Everything else is
+manager) are the cargo feature `desktop` of the `anyview-app` crate, on by default. Everything else is
 portable. To build the portable viewer:
 
 ```sh
-cargo build --release --locked -p anyview --no-default-features --features audio
+cargo build --release --locked -p anyview-app --no-default-features --features audio
 ```
 
 (`--no-default-features` drops `audio` too; add it back as above for the built-in audio player.) Such a build

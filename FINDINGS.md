@@ -517,10 +517,10 @@ on. It is a reference, not a log: how each was found lives in git history.
   next full save's garbage collection; an outline entry or link that led to a deleted page then leads
   nowhere (`OutlineEntry::page` is `None`, a link is `Other`).
 
-- **The media thread is proven headless, and the window's texture is fed by it.** `crates/anyview/tests/media_thread.rs`
+- **The media thread is proven headless, and the window's texture is fed by it.** `crates/anyview-app/tests/media_thread.rs`
   runs the real `anyview_media::Driver` on an actor thread of the runtime, builds a device with no
   surface and samples the picture on the test thread in its own render pass (11 frames, 9 distinct, none
-  black, every poll on one thread that is not the UI thread). `crates/anyview/tests/anyview/media_hub.rs` runs
+  black, every poll on one thread that is not the UI thread). `crates/anyview-app/tests/anyview/media_hub.rs` runs
   `PlayerHost` against a `Gpu` made on such a device: the media thread's sink calls
   `TextureHandle::replace_view` and `redraw`, and the handle's size becomes the player's slot. The window
   itself (`TextureLayer` of that handle) is drawn in the real binary (the `ANYVIEW_SHOTS` pictures of
@@ -661,8 +661,8 @@ on. It is a reference, not a log: how each was found lives in git history.
   Warm: a request forwarded to a viewer with no window open has its window created 30 ms after the
   second launch started (`anyview file` to the compositor's map, 5 ms of it the forwarding), 33 ms with the first frame,
   inside 50 ms; a viewer with a window open and the arrow key to the next picture's first frame is 4.5 to 4.8 ms.
-  The bare process (`anyview --help`, exec to exit) is a median 1.1 to 1.4 ms. `crates/anyview/tests/launch.rs`
-  (ignored; `cargo test --release -p anyview --test launch -- --ignored --nocapture --test-threads=1`) runs under
+  The bare process (`anyview --help`, exec to exit) is a median 1.1 to 1.4 ms. `crates/anyview-app/tests/launch.rs`
+  (ignored; `cargo test --release -p anyview-app --test launch -- --ignored --nocapture --test-threads=1`) runs under
   `ui_harness` (no window, no compositor) and holds the ratchet: 300 ms cold, 15 ms warm and 5 ms for the bare
   process, to be lowered whenever a run beats them and never raised. Two more are in the same file, with ratchets
   whose first run is still to be set from a quiet machine: a one-page PDF's cold peek (500 ms, the launcher's own
@@ -737,7 +737,7 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`dev/media-acceptance.sh` was not run for this change.** It starts the real binary, whose event loop needs
   a display, and the plugins now have to be installed in the scratch data directory (the script writes the mpv
   manifest from `MPV_WGPU_MPV` and `MPV_WGPU_CPLUGIN`). The same checks run against a private bus in
-  `crates/anyview/tests/anyview/mpris_bus.rs`.
+  `crates/anyview-app/tests/anyview/mpris_bus.rs`.
 - **The viewer links `anyview-peek` for header facts.** The binary's tree is now the launcher's plus the window:
   667 packages against a budget of 667 (660 before the built-in audio player and 664 before single instance over a socket: `service-locator`, interprocess and its proc macro doctest-file), with no libmpv or libav in it. Ends if the header readers move to a crate
   of their own that the binary and the peek both link.
@@ -1033,7 +1033,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   submits to the `Queue` and writes its own texture, and wgpu's `Device` and `Queue` are `Send + Sync`.
   Checked at mpv-wgpu `8880898` with libmpv 2.5.0 in the process, and again at `d017756` with the child-process
   host (Fedora's stock mpv 0.41 and mpv-wgpu's C plugin: the test passes), wgpu 29.0.4, on an
-  NVIDIA RTX 5070 Ti (Vulkan): `cargo test -p anyview --test media_thread -- --ignored --nocapture`
+  NVIDIA RTX 5070 Ti (Vulkan): `cargo test -p anyview-app --test media_thread -- --ignored --nocapture`
   builds the `Device` and `Queue` on the test thread (the window's), builds and polls the `Player`
   only on an `anyview-media` actor thread whose wake is mpv's notify callback, posts each rewritten
   frame's view and a redraw request to the test thread, and samples it in a render pass of the test

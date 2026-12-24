@@ -7,7 +7,7 @@
 
 use crate::support;
 
-use anyview::media::{MediaHub, NowPlaying};
+use anyview_app::media::{MediaHub, NowPlaying};
 use anyview_core::Resume;
 use anyview_media::AudioDriver;
 use anyview_platform::BusRoute;

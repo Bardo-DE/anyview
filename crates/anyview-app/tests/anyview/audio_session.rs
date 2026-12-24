@@ -5,7 +5,7 @@
 
 use crate::support;
 
-use anyview::media::{MediaHub, PlayerHost};
+use anyview_app::media::{MediaHub, PlayerHost};
 use anyview_core::FilePath;
 use anyview_media::AudioDriver;
 use anyview_system::{Ability, MediaControl, PlaybackStatus};

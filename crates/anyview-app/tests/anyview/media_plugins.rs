@@ -5,10 +5,10 @@
 
 use crate::support;
 
-use anyview::host::{Outcome, Task};
-use anyview::media::{ExportEnd, MediaHub, MediaPlugins, Playing};
-use anyview::runtime::PoolSize;
-use anyview::seam::{NoticeWaker, Workforce};
+use anyview_app::host::{Outcome, Task};
+use anyview_app::media::{ExportEnd, MediaHub, MediaPlugins, Playing};
+use anyview_app::runtime::PoolSize;
+use anyview_app::seam::{NoticeWaker, Workforce};
 use anyview_core::{
     AudioTarget, ExportJob, FactLabel, FilePath, MediaExport, MediaExportKind, MediaTime,
     StreamPick, TimeRange,
@@ -208,7 +208,7 @@ fn an_export_reports_progress_that_never_goes_back_and_ends_where_the_work_does(
         kind: anyview_core::FormatKind::Audio,
         mime: None,
     };
-    let anyview::media::WriteRoute::Ready(tool) = rig.plugins.writer(&subject) else {
+    let anyview_app::media::WriteRoute::Ready(tool) = rig.plugins.writer(&subject) else {
         panic!("the FFmpeg plugin is installed");
     };
     let ended = rig
@@ -261,7 +261,7 @@ fn a_stopped_export_is_stopped_and_leaves_nothing_behind() {
         kind: anyview_core::FormatKind::Audio,
         mime: None,
     };
-    let anyview::media::WriteRoute::Ready(tool) = rig.plugins.writer(&subject) else {
+    let anyview_app::media::WriteRoute::Ready(tool) = rig.plugins.writer(&subject) else {
         panic!("the FFmpeg plugin is installed");
     };
     let handle = rig.workforce.exports().submit(tool, request);

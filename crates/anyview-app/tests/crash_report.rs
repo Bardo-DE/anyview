@@ -3,7 +3,7 @@
 //!
 //! Its own binary, run in a process of its own: it installs the panic hook, which is process-global, so a panic on another test's thread would write a report into its scratch folder.
 
-use anyview::crash::{crash_dir, install};
+use anyview_app::crash::{crash_dir, install};
 
 #[test]
 fn a_panic_on_a_thread_leaves_a_report_in_the_scratch_state_folder() {

@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 bin="${1:-${CARGO_TARGET_DIR:-target}/debug/anyview}"
-[ -x "$bin" ] || { echo "no binary at $bin (cargo build -p anyview)"; exit 2; }
+[ -x "$bin" ] || { echo "no binary at $bin (cargo build -p anyview-app)"; exit 2; }
 
 linked="$(ldd "$bin" 2>&1)"
 if ! grep -q "libc\.so" <<<"$linked"; then

@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 bin="${1:-${CARGO_TARGET_DIR:-target}/debug/anyview}"
 tone="crates/anyview-media/tests/fixtures/tone.flac"
 clip="crates/anyview-media/tests/fixtures/clip.mkv"
-[ -x "$bin" ] || { echo "no binary at $bin (cargo build -p anyview)"; exit 2; }
+[ -x "$bin" ] || { echo "no binary at $bin (cargo build -p anyview-app)"; exit 2; }
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT

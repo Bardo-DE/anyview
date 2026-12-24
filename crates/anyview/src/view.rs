@@ -1,4 +1,4 @@
-use crate::format::Format;
+use crate::format::{self, Format};
 use crate::meter::{Meter, Source};
 use crate::{Error, ErrorKind, Fact, Kind, Options, Page, Result, Size};
 use std::fmt;
@@ -7,7 +7,7 @@ use std::path::Path;
 
 /// A file being looked into.
 pub struct View {
-    format: Format,
+    format: Box<dyn Format>,
     facts: Vec<Fact>,
     meter: Meter,
 }
@@ -58,7 +58,9 @@ impl View {
             return Err(ErrorKind::NoSuchPage.into());
         }
         self.meter.start()?;
-        self.format.page(&mut self.meter, index, fit)
+        self.format
+            .page(&mut self.meter, index, fit)
+            .map_err(|why| self.meter.blame(why))
     }
 
     pub(crate) fn open_with(mut options: Options, path: &Path) -> Result<Self> {
@@ -79,7 +81,8 @@ impl View {
         let mut meter = Meter::new(source, options);
         let length = meter.length()?;
         let mut facts = vec![Fact::Length(length)];
-        let format = Format::open(&mut meter, options, &mut facts)?;
+        let format =
+            format::open(&mut meter, options, &mut facts).map_err(|why| meter.blame(why))?;
         Ok(Self {
             format,
             facts,

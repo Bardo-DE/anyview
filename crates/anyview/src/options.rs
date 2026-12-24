@@ -37,7 +37,7 @@ impl Options {
         }
     }
 
-    /// The most bytes one call may read. 64 MiB unless set.
+    /// The most bytes one call may read of the file, and the most it may unpack. 64 MiB unless set.
     pub fn max_bytes(mut self, bytes: u64) -> Self {
         self.max_bytes = bytes;
         self

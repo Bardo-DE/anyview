@@ -1,7 +1,8 @@
 //! Pictures, read by the `image` crate.
 
+use super::{Format, Unopened};
 use crate::meter::Meter;
-use crate::{Error, ErrorKind, Fact, Image, Result, Size};
+use crate::{Error, ErrorKind, Fact, Image, Kind, Page, Result, Size};
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits};
 use std::io::{BufReader, Seek};
@@ -11,6 +12,27 @@ const PIXEL: u64 = 16;
 
 pub(crate) struct Picture {
     format: ImageFormat,
+}
+
+pub(super) fn open(
+    file: &Unopened<'_>,
+    meter: &mut Meter,
+    facts: &mut Vec<Fact>,
+) -> Result<Option<Box<dyn Format>>> {
+    let Some(format) = Picture::claims(file.head) else {
+        return Ok(None);
+    };
+    Ok(Some(Box::new(Picture::open(format, meter, facts)?)))
+}
+
+impl Format for Picture {
+    fn kind(&self) -> Kind {
+        Kind::Image
+    }
+
+    fn page(&self, meter: &mut Meter, _: usize, fit: Size) -> Result<Page> {
+        self.draw(meter, fit).map(Page::Image)
+    }
 }
 
 impl Picture {
@@ -33,11 +55,7 @@ impl Picture {
     }
 
     /// Reads the picture's header.
-    pub(crate) fn open(
-        format: ImageFormat,
-        meter: &mut Meter,
-        facts: &mut Vec<Fact>,
-    ) -> Result<Self> {
+    fn open(format: ImageFormat, meter: &mut Meter, facts: &mut Vec<Fact>) -> Result<Self> {
         let picture = Self { format };
         let size = picture.with_decoder(meter, |mut decoder| {
             let (width, height) = decoder.dimensions();
@@ -57,7 +75,7 @@ impl Picture {
     }
 
     /// Decodes the picture, the right way up and no larger than `fit`.
-    pub(crate) fn draw(&self, meter: &mut Meter, fit: Size) -> Result<Image> {
+    fn draw(&self, meter: &mut Meter, fit: Size) -> Result<Image> {
         let max_pixels = meter.max_pixels();
         let picture = self.with_decoder(meter, |mut decoder| {
             let (width, height) = decoder.dimensions();
@@ -91,7 +109,7 @@ impl Picture {
     ) -> Result<T> {
         meter
             .rewind()
-            .map_err(|why| meter.error(ErrorKind::Io, why))?;
+            .map_err(|why| Error::new(ErrorKind::Io, why))?;
         let mut limits = Limits::default();
         limits.max_alloc = Some(meter.max_pixels().saturating_mul(PIXEL));
         let mut reader = ImageReader::with_format(BufReader::new(&mut *meter), self.format);
@@ -99,7 +117,7 @@ impl Picture {
         let done = reader
             .into_decoder()
             .and_then(|decoder| work(Box::new(decoder)));
-        done.map_err(|why| meter.error(kind_of(&why), why))
+        done.map_err(|why| Error::new(kind_of(&why), why))
     }
 }
 

@@ -8,8 +8,9 @@ mod nesting;
 mod work;
 
 use super::image::Picture;
+use super::{Format, Unopened};
 use crate::meter::Meter;
-use crate::{Error, ErrorKind, Fact, Image, Result, Size};
+use crate::{Error, ErrorKind, Fact, Image, Kind, Page, Result, Size};
 use resvg::{tiny_skia, usvg};
 use std::time::Duration;
 
@@ -17,30 +18,35 @@ use std::time::Duration;
 /// a thread's stack holds.
 const MAX_DEPTH: u32 = 128;
 
-pub(crate) struct Svg;
+struct Svg;
 
-impl Svg {
-    /// Whether the first element `head` opens is `svg`.
-    pub(crate) fn claims(head: &[u8]) -> bool {
-        first_element(&String::from_utf8_lossy(head)) == Some("svg")
+pub(super) fn open(
+    file: &Unopened<'_>,
+    meter: &mut Meter,
+    facts: &mut Vec<Fact>,
+) -> Result<Option<Box<dyn Format>>> {
+    let is_svg = || first_element(&String::from_utf8_lossy(file.head)) == Some("svg");
+    if !file.options.svg || !is_svg() {
+        return Ok(None);
+    }
+    let bytes = meter.whole()?;
+    let size = nesting::with_room(|| Ok(tree(&bytes)?.size()))?;
+    facts.push(Fact::Dimensions(Size::new(
+        whole(size.width()),
+        whole(size.height()),
+    )));
+    Ok(Some(Box::new(Svg)))
+}
+
+impl Format for Svg {
+    fn kind(&self) -> Kind {
+        Kind::Image
     }
 
-    /// Reads the size the drawing says it is.
-    pub(crate) fn open(meter: &mut Meter, facts: &mut Vec<Fact>) -> Result<Self> {
-        let bytes = meter.whole()?;
-        let size = nesting::with_room(|| Ok(tree(&bytes)?.size()))?;
-        facts.push(Fact::Dimensions(Size::new(
-            whole(size.width()),
-            whole(size.height()),
-        )));
-        Ok(Self)
-    }
-
-    /// Draws it, filling `fit`.
-    pub(crate) fn draw(meter: &mut Meter, fit: Size) -> Result<Image> {
+    fn page(&self, meter: &mut Meter, _: usize, fit: Size) -> Result<Page> {
         let bytes = meter.whole()?;
         let (max_pixels, timeout) = (meter.max_pixels(), meter.timeout());
-        nesting::with_room(|| draw(&tree(&bytes)?, fit, max_pixels, timeout))
+        nesting::with_room(|| draw(&tree(&bytes)?, fit, max_pixels, timeout)).map(Page::Image)
     }
 }
 

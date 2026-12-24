@@ -541,13 +541,27 @@ dependencies = [
 name = "anyview"
 version = "0.1.0-beta.1"
 dependencies = [
+ "bzip2",
+ "calamine 0.39.0",
+ "cfb 0.16.0",
  "chardetng",
+ "csv",
  "encoding_rs",
+ "flate2",
  "image",
+ "lzma-rust2 0.19.0",
  "pdfrum",
+ "quick-xml 0.42.0",
  "resvg",
  "roxmltree 0.21.3",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "sevenz-rust2 0.21.6",
+ "tar",
  "tempfile",
+ "xz4rust",
+ "zip",
 ]
 
 [[package]]
@@ -608,10 +622,10 @@ dependencies = [
  "base-words",
  "bzip2",
  "flate2",
- "lzma-rust2",
+ "lzma-rust2 0.16.5",
  "quick-xml 0.41.0",
  "ruzstd",
- "sevenz-rust2",
+ "sevenz-rust2 0.20.2",
  "tar",
  "thiserror 2.0.21",
  "zip",
@@ -987,7 +1001,7 @@ dependencies = [
  "anyview-core",
  "anyview-fs",
  "base-words",
- "calamine",
+ "calamine 0.38.0",
  "chardetng",
  "csv",
  "encoding_rs",
@@ -1853,6 +1867,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "calamine"
+version = "0.39.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9398389a38765d5f346e2c6fff6515d2b222b3d1578c1177bc2222e9e5f17710"
+dependencies = [
+ "atoi_simd",
+ "byteorder",
+ "cfb 0.16.0",
+ "codepage",
+ "encoding_rs",
+ "fast-float2",
+ "log",
+ "quick-xml 0.42.0",
+ "serde",
+ "zip",
+]
+
+[[package]]
 name = "caller-identity-core"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
@@ -1955,6 +1987,17 @@ dependencies = [
  "byteorder",
  "fnv",
  "uuid",
+]
+
+[[package]]
+name = "cfb"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
 ]
 
 [[package]]
@@ -2393,7 +2436,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 2.0.119",
+ "syn 3.0.6",
 ]
 
 [[package]]
@@ -4071,7 +4114,7 @@ version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a588916bfdfd92e71cacef98a63d9b1f0d74d6599980d11894290e7ddefffcf7"
 dependencies = [
- "cfb",
+ "cfb 0.7.3",
 ]
 
 [[package]]
@@ -4906,7 +4949,16 @@ version = "0.16.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca93e534d1142d1d0dcca6d25fe302508a5dfb40b302802904577725ea0b695b"
 dependencies = [
- "sha2",
+ "sha2 0.11.0",
+]
+
+[[package]]
+name = "lzma-rust2"
+version = "0.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c1bf3331fb5cf60f2ef15b63361f6cc39492a5d94c096053c395515e17d147f"
+dependencies = [
+ "sha2 0.11.0",
 ]
 
 [[package]]
@@ -6092,7 +6144,7 @@ dependencies = [
  "md-5 0.11.0",
  "pdfrum-object 0.5.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "sha1",
- "sha2",
+ "sha2 0.11.0",
  "thiserror 2.0.21",
  "unicode-normalization",
  "zeroize",
@@ -6110,7 +6162,7 @@ dependencies = [
  "md-5 0.11.0",
  "pdfrum-object 0.5.3 (git+https://github.com/PoHsuanLai/pdfrum?rev=dea36b2adf11c1a53f5e92bfdafeba17cdf2b1de)",
  "sha1",
- "sha2",
+ "sha2 0.11.0",
  "thiserror 2.0.21",
  "unicode-normalization",
  "zeroize",
@@ -6167,7 +6219,7 @@ dependencies = [
  "pdfrum-parser 0.5.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "peniko",
  "png",
- "sha2",
+ "sha2 0.11.0",
  "skrifa 0.47.0",
  "subsetter",
  "thiserror 2.0.21",
@@ -6191,7 +6243,7 @@ dependencies = [
  "pdfrum-page 0.5.3 (git+https://github.com/PoHsuanLai/pdfrum?rev=dea36b2adf11c1a53f5e92bfdafeba17cdf2b1de)",
  "pdfrum-parser 0.5.3 (git+https://github.com/PoHsuanLai/pdfrum?rev=dea36b2adf11c1a53f5e92bfdafeba17cdf2b1de)",
  "peniko",
- "sha2",
+ "sha2 0.11.0",
  "skrifa 0.47.0",
  "subsetter",
  "thiserror 2.0.21",
@@ -7629,7 +7681,19 @@ checksum = "29225600349ef74beda5a9fffb36ac660a24613c0bde9315d0c49be1d51e9c24"
 dependencies = [
  "crc32fast",
  "js-sys",
- "lzma-rust2",
+ "lzma-rust2 0.16.5",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "sevenz-rust2"
+version = "0.21.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7e6633e9d494e3b8e69b6e806cd76fb19e5d60b7aedcf35ac051e78c4f0c27c"
+dependencies = [
+ "crc32fast",
+ "js-sys",
+ "lzma-rust2 0.19.0",
  "wasm-bindgen",
 ]
 
@@ -7642,6 +7706,17 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
 ]
 
 [[package]]
@@ -10662,6 +10737,15 @@ name = "xxhash-rust"
 version = "0.8.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
+
+[[package]]
+name = "xz4rust"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "606930b71bad6379f366994e4e6252a3462fa28bfc3695c33b07bef8f967d6d6"
+dependencies = [
+ "sha2 0.10.9",
+]
 
 [[package]]
 name = "y4m"

@@ -1,8 +1,8 @@
 //! Looks into any file: what it is, and something to draw for it.
 //!
 //! A [`View`] is opened on a file or on bytes, says its [`Kind`] and its [`Fact`]s, and gives its
-//! [`Page`]s one at a time. A page is a shape to draw (a picture, lines of text), never a format,
-//! so a program that draws every shape draws every file.
+//! [`Page`]s one at a time. A page is a shape to draw (a picture, lines of text, a table), never a
+//! format, so a program that draws every shape draws every file.
 //!
 //! ```no_run
 //! use anyview::{Page, Size, View};
@@ -22,10 +22,13 @@
 //!
 //! Each family of formats is a Cargo feature.
 
-#[cfg(not(any(feature = "image", feature = "pdf", feature = "text")))]
-compile_error!(
-    "anyview reads nothing with no format enabled: turn on `image`, `pdf`, `svg` or `text`"
-);
+#[cfg(not(any(
+    feature = "archive",
+    feature = "image",
+    feature = "pdf",
+    feature = "text"
+)))]
+compile_error!("anyview reads nothing with no format enabled: turn on one or more");
 
 mod error;
 mod fact;
@@ -40,7 +43,7 @@ pub use error::{Error, ErrorKind};
 pub use fact::Fact;
 pub use kind::Kind;
 pub use options::Options;
-pub use page::{Image, Page, Size, Text};
+pub use page::{Entry, Image, List, Node, Page, Size, Table, Text, Tree};
 pub use view::View;
 
 /// The result of looking into a file.

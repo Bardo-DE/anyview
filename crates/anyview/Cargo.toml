@@ -9,7 +9,9 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["image", "pdf", "svg", "text"]
+default = ["archive", "image", "pdf", "svg", "table", "text", "tree"]
+# What is in an archive: zip, 7z, tar, and tar or one file in gzip, bzip2, xz or Zstandard.
+archive = ["dep:bzip2", "dep:flate2", "dep:ruzstd", "dep:sevenz-rust2", "dep:tar", "dep:xz4rust", "dep:zip"]
 # Pictures: PNG, JPEG, GIF, WebP, BMP, TIFF, ICO.
 image = ["dep:image"]
 # PDF, each page drawn as a picture.
@@ -17,22 +19,49 @@ pdf = ["dep:pdfrum"]
 # SVG, drawn as a picture. The pictures inside a drawing are measured before they are decoded, which
 # is `image`'s work.
 svg = ["dep:resvg", "dep:roxmltree", "image"]
+# Tables: CSV and TSV, and the sheets of a spreadsheet (XLSX, XLSB, XLS, ODS).
+table = ["dep:calamine", "dep:cfb", "dep:csv", "dep:quick-xml", "dep:zip", "text"]
+# Data: JSON and JSON Lines.
+tree = ["dep:serde", "dep:serde_json", "text"]
 # Plain text in any encoding a file is likely to be in.
 text = ["dep:chardetng", "dep:encoding_rs"]
 
 [dependencies]
+bzip2 = { workspace = true, optional = true }
+calamine = { version = "0.39", default-features = false, optional = true }
+cfb = { version = "0.16", optional = true }
 chardetng = { workspace = true, optional = true }
+csv = { workspace = true, optional = true }
 encoding_rs = { workspace = true, optional = true }
+flate2 = { workspace = true, optional = true }
 image = { version = "0.25.6", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"], optional = true }
 pdfrum = { workspace = true, features = ["codecs-all", "system-fonts"], optional = true }
+quick-xml = { version = "0.42", optional = true }
 resvg = { workspace = true, features = ["raster-images"], optional = true }
 roxmltree = { workspace = true, optional = true }
+ruzstd = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+sevenz-rust2 = { version = "0.21.6", default-features = false, optional = true }
+tar = { version = "0.4.46", default-features = false, optional = true }
+xz4rust = { version = "0.2.3", features = ["no_unsafe"], optional = true }
+zip = { workspace = true, optional = true }
 
 [dev-dependencies]
+lzma-rust2 = { version = "0.19", default-features = false, features = ["encoder", "std", "xz"] }
+cfb = "0.16"
+flate2 = { workspace = true }
 image = { version = "0.25.6", default-features = false, features = ["jpeg", "png"] }
+sevenz-rust2 = { version = "0.21.6", default-features = false, features = ["compress"] }
+tar = { version = "0.4.46", default-features = false }
 tempfile = { workspace = true }
+zip = { workspace = true }
 
 # The tests look into every format.
+[[test]]
+name = "archive"
+required-features = ["archive"]
+
 [[test]]
 name = "pdf"
 required-features = ["pdf"]
@@ -40,6 +69,14 @@ required-features = ["pdf"]
 [[test]]
 name = "svg"
 required-features = ["svg", "text"]
+
+[[test]]
+name = "table"
+required-features = ["archive", "table"]
+
+[[test]]
+name = "tree"
+required-features = ["tree"]
 
 [[test]]
 name = "view"

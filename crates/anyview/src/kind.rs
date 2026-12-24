@@ -6,6 +6,12 @@ pub enum Kind {
     Image,
     /// A PDF document.
     Pdf,
+    /// A table of cells, or a spreadsheet of them.
+    Table,
+    /// Data whose values lie inside each other.
+    Tree,
+    /// Files packed into one.
+    Archive,
     /// Text with no more structure than lines.
     Text,
 }

@@ -1,7 +1,8 @@
 //! Plain text, in whatever encoding it is in.
 
+use super::{Format, Unopened};
 use crate::meter::Meter;
-use crate::{Fact, Result, Text};
+use crate::{Fact, Kind, Page, Result, Size, Text};
 use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::{Encoding, UTF_8};
 
@@ -10,6 +11,27 @@ const MOST: u64 = 1 << 20;
 
 pub(crate) struct Plain {
     encoding: &'static Encoding,
+}
+
+pub(super) fn open(
+    file: &Unopened<'_>,
+    _: &mut Meter,
+    facts: &mut Vec<Fact>,
+) -> Result<Option<Box<dyn Format>>> {
+    if !Plain::claims(file.head) {
+        return Ok(None);
+    }
+    Ok(Some(Box::new(Plain::open(file.head, facts))))
+}
+
+impl Format for Plain {
+    fn kind(&self) -> Kind {
+        Kind::Text
+    }
+
+    fn page(&self, meter: &mut Meter, _: usize, _: Size) -> Result<Page> {
+        self.read(meter).map(Page::Text)
+    }
 }
 
 impl Plain {

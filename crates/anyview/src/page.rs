@@ -44,6 +44,12 @@ pub enum Page {
     Image(Image),
     /// Lines of text.
     Text(Text),
+    /// Rows of cells.
+    Table(Table),
+    /// Values inside values.
+    Tree(Tree),
+    /// Named things, one after another.
+    List(List),
 }
 
 /// A picture, four bytes a pixel: red, green, blue and alpha, not premultiplied, in rows from the
@@ -111,5 +117,191 @@ impl Text {
     #[must_use]
     pub fn is_complete(&self) -> bool {
         self.complete
+    }
+}
+
+/// The start of a table: rows of cells, each as the text it shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Table {
+    name: Option<String>,
+    rows: Vec<Vec<String>>,
+    complete: bool,
+}
+
+impl Table {
+    #[cfg(feature = "table")]
+    pub(crate) fn new(name: Option<String>, rows: Vec<Vec<String>>, complete: bool) -> Self {
+        Self {
+            name,
+            rows,
+            complete,
+        }
+    }
+
+    /// The name of the sheet, when it has one.
+    #[must_use]
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
+    }
+
+    /// The rows from the top. One row may have fewer cells than another.
+    #[must_use]
+    pub fn rows(&self) -> &[Vec<String>] {
+        &self.rows
+    }
+
+    /// Whether these are all the cells, not the first of them.
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        self.complete
+    }
+}
+
+/// The start of a tree: its nodes from the top, each before those inside it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tree {
+    nodes: Vec<Node>,
+    complete: bool,
+}
+
+/// One value of a [`Tree`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Node {
+    depth: usize,
+    key: Option<String>,
+    value: String,
+    children: Option<usize>,
+}
+
+impl Tree {
+    #[cfg(feature = "tree")]
+    pub(crate) fn new(nodes: Vec<Node>, complete: bool) -> Self {
+        Self { nodes, complete }
+    }
+
+    /// The nodes. One is inside the nearest one before it that is less deep.
+    #[must_use]
+    pub fn nodes(&self) -> &[Node] {
+        &self.nodes
+    }
+
+    /// Whether these are all the nodes, not the first of them.
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        self.complete
+    }
+}
+
+impl Node {
+    #[cfg(feature = "tree")]
+    pub(crate) fn new(
+        depth: usize,
+        key: Option<String>,
+        value: String,
+        children: Option<usize>,
+    ) -> Self {
+        Self {
+            depth,
+            key,
+            value,
+            children,
+        }
+    }
+
+    /// How many nodes it is inside of.
+    #[must_use]
+    pub fn depth(&self) -> usize {
+        self.depth
+    }
+
+    /// Its name, when what it is inside of names its values.
+    #[must_use]
+    pub fn key(&self) -> Option<&str> {
+        self.key.as_deref()
+    }
+
+    /// Its value as the format writes it, cut short with `…` when it is long; `{}` or `[]` for one
+    /// that holds others.
+    #[must_use]
+    pub fn value(&self) -> &str {
+        &self.value
+    }
+
+    /// How many values are directly inside it, as far as was looked, or nothing when it is not a
+    /// value that holds others.
+    #[must_use]
+    pub fn children(&self) -> Option<usize> {
+        self.children
+    }
+}
+
+/// The start of a list, with how many entries there are.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct List {
+    entries: Vec<Entry>,
+    count: usize,
+    complete: bool,
+}
+
+/// One thing of a [`List`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry {
+    name: String,
+    size: Option<u64>,
+    is_dir: bool,
+}
+
+impl List {
+    #[cfg(feature = "archive")]
+    pub(crate) fn new(entries: Vec<Entry>, count: usize, complete: bool) -> Self {
+        Self {
+            entries,
+            count,
+            complete,
+        }
+    }
+
+    /// The first entries, in the file's order.
+    #[must_use]
+    pub fn entries(&self) -> &[Entry] {
+        &self.entries
+    }
+
+    /// How many entries were counted. There are more in the file unless the list
+    /// [is complete](Self::is_complete).
+    #[must_use]
+    pub fn count(&self) -> usize {
+        self.count
+    }
+
+    /// Whether every entry of the file was counted.
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        self.complete
+    }
+}
+
+impl Entry {
+    #[cfg(feature = "archive")]
+    pub(crate) fn new(name: String, size: Option<u64>, is_dir: bool) -> Self {
+        Self { name, size, is_dir }
+    }
+
+    /// Its name, with the folders it is in. It is what the file says: not a path to write to.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// How long it is unpacked, in bytes, when the file says.
+    #[must_use]
+    pub fn size(&self) -> Option<u64> {
+        self.size
+    }
+
+    /// Whether it is a folder.
+    #[must_use]
+    pub fn is_dir(&self) -> bool {
+        self.is_dir
     }
 }

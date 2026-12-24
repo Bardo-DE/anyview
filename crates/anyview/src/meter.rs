@@ -40,14 +40,14 @@ impl Meter {
         self.left = self.max_bytes;
         self.deadline = deadline(self.timeout);
         self.met = None;
-        self.rewind().map_err(|why| self.error(ErrorKind::Io, why))
+        self.rewind().map_err(|why| Error::new(ErrorKind::Io, why))
     }
 
     /// How long the file is.
     pub(crate) fn length(&mut self) -> Result<u64> {
         self.seek(SeekFrom::End(0))
             .and_then(|length| self.rewind().map(|()| length))
-            .map_err(|why| self.error(ErrorKind::Io, why))
+            .map_err(|why| Error::new(ErrorKind::Io, why))
     }
 
     /// The first bytes, as many as there are up to `most`, leaving the reader after them.
@@ -56,8 +56,22 @@ impl Meter {
         self.by_ref()
             .take(most)
             .read_to_end(&mut head)
-            .map_err(|why| self.error(ErrorKind::Io, why))?;
+            .map_err(|why| Error::new(ErrorKind::Io, why))?;
         Ok(head)
+    }
+
+    /// Starts the file over in the same call, to read again what was only looked through: all of the
+    /// allowance but no more time.
+    #[cfg(any(feature = "archive", feature = "table"))]
+    pub(crate) fn again(&mut self) -> Result<()> {
+        self.left = self.max_bytes;
+        self.rewind().map_err(|why| Error::new(ErrorKind::Io, why))
+    }
+
+    /// The most bytes a call may read, or unpack.
+    #[cfg(any(feature = "archive", feature = "table"))]
+    pub(crate) fn max_bytes(&self) -> u64 {
+        self.max_bytes
     }
 
     /// The whole file from its start.
@@ -94,13 +108,12 @@ impl Meter {
         self.left
     }
 
-    /// `why` as the kind it is: the limit met in this call, or else `kind`.
-    pub(crate) fn error(
-        &self,
-        kind: ErrorKind,
-        why: impl Into<Box<dyn std::error::Error + Send + Sync>>,
-    ) -> Error {
-        Error::new(self.met.unwrap_or(kind), why)
+    /// `why`, or the limit met in this call: that is what stopped it, whatever a library made of it.
+    pub(crate) fn blame(&self, why: Error) -> Error {
+        match self.met {
+            Some(met) => Error::new(met, why),
+            None => why,
+        }
     }
 
     fn stop(&mut self, kind: ErrorKind) -> io::Error {

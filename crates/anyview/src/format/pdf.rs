@@ -1,7 +1,8 @@
 //! PDF, read and drawn by `pdfrum`.
 
+use super::{Format, Unopened};
 use crate::meter::Meter;
-use crate::{Error, ErrorKind, Fact, Image, Result, Size};
+use crate::{Error, ErrorKind, Fact, Image, Kind, Page, Result, Size};
 use pdfrum::{
     Affine, Color, Deadline, Document, LimitExceeded, Limits, OpenOptions, RenderOptions,
     VelloCpuBackend,
@@ -16,67 +17,77 @@ const MARK_WITHIN: usize = 1024;
 /// How many bytes a decoded pixel of a picture on a page takes.
 const PIXEL: u64 = 4;
 
-pub(crate) struct Pdf {
+struct Pdf {
     pages: u32,
 }
 
-impl Pdf {
-    /// Whether `head` starts a PDF. Some have a few bytes of something else first: those are told
-    /// from a text that speaks of PDF by their name.
-    pub(crate) fn claims(head: &[u8], name: Option<&str>) -> bool {
-        head.starts_with(MARK)
-            || (name.is_some_and(is_named_pdf)
-                && head
-                    .windows(MARK.len())
-                    .take(MARK_WITHIN)
-                    .any(|bytes| bytes == MARK))
+pub(super) fn open(
+    file: &Unopened<'_>,
+    meter: &mut Meter,
+    facts: &mut Vec<Fact>,
+) -> Result<Option<Box<dyn Format>>> {
+    if !claims(file) {
+        return Ok(None);
+    }
+    let document = document(meter)?;
+    let about = document.metadata();
+    let said = |text: Option<String>| text.filter(|text| !text.trim().is_empty());
+    facts.extend(said(about.title).map(Fact::Title));
+    facts.extend(said(about.author).map(Fact::Author));
+    Ok(Some(Box::new(Pdf {
+        pages: document.page_count(),
+    })))
+}
+
+impl Format for Pdf {
+    fn kind(&self) -> Kind {
+        Kind::Pdf
     }
 
-    /// Reads what the document says about itself.
-    pub(crate) fn open(meter: &mut Meter, facts: &mut Vec<Fact>) -> Result<Self> {
-        let document = document(meter)?;
-        let about = document.metadata();
-        let said = |text: Option<String>| text.filter(|text| !text.trim().is_empty());
-        facts.extend(said(about.title).map(Fact::Title));
-        facts.extend(said(about.author).map(Fact::Author));
-        Ok(Self {
-            pages: document.page_count(),
-        })
-    }
-
-    pub(crate) fn page_count(&self) -> usize {
+    fn page_count(&self) -> usize {
         self.pages as usize
     }
 
-    /// Draws page `index` on white, filling `fit`.
-    pub(crate) fn draw(meter: &mut Meter, index: usize, fit: Size) -> Result<Image> {
-        let index = u32::try_from(index).map_err(|_| Error::from(ErrorKind::NoSuchPage))?;
-        let document = document(meter)?;
-        let page = document.page(index).map_err(error)?;
-        let (width, height) = (page.width(), page.height());
-        if !(width > 0.0 && height > 0.0) {
-            return Err(ErrorKind::Damaged.into());
-        }
-        // Each way on its own, so that a page thinner than a pixel is still one pixel thick.
-        let fitted = fit.fitted(width, height);
-        let options = RenderOptions::builder()
-            .transform(Affine::scale_non_uniform(
-                f64::from(fitted.width) / width,
-                f64::from(fitted.height) / height,
-            ))
-            .background(Color::WHITE)
-            .build();
-        let drawn = page.render_with(VelloCpuBackend, &options).map_err(error)?;
-        Ok(Image::new(
-            Size::new(drawn.width(), drawn.height()),
-            drawn.to_straight_rgba(),
-        ))
+    fn page(&self, meter: &mut Meter, index: usize, fit: Size) -> Result<Page> {
+        draw(meter, index, fit).map(Page::Image)
     }
 }
 
-fn is_named_pdf(name: &str) -> bool {
-    name.rsplit_once('.')
-        .is_some_and(|(_, extension)| extension.eq_ignore_ascii_case("pdf"))
+/// Whether `file` is a PDF. Some have a few bytes of something else first: those are told from a
+/// text that speaks of PDF by their name.
+fn claims(file: &Unopened<'_>) -> bool {
+    file.head.starts_with(MARK)
+        || (file.is_named(&["pdf"])
+            && file
+                .head
+                .windows(MARK.len())
+                .take(MARK_WITHIN)
+                .any(|bytes| bytes == MARK))
+}
+
+/// Draws page `index` on white, filling `fit`.
+fn draw(meter: &mut Meter, index: usize, fit: Size) -> Result<Image> {
+    let index = u32::try_from(index).map_err(|_| Error::from(ErrorKind::NoSuchPage))?;
+    let document = document(meter)?;
+    let page = document.page(index).map_err(error)?;
+    let (width, height) = (page.width(), page.height());
+    if !(width > 0.0 && height > 0.0) {
+        return Err(ErrorKind::Damaged.into());
+    }
+    // Each way on its own, so that a page thinner than a pixel is still one pixel thick.
+    let fitted = fit.fitted(width, height);
+    let options = RenderOptions::builder()
+        .transform(Affine::scale_non_uniform(
+            f64::from(fitted.width) / width,
+            f64::from(fitted.height) / height,
+        ))
+        .background(Color::WHITE)
+        .build();
+    let drawn = page.render_with(VelloCpuBackend, &options).map_err(error)?;
+    Ok(Image::new(
+        Size::new(drawn.width(), drawn.height()),
+        drawn.to_straight_rgba(),
+    ))
 }
 
 /// The document in the file, held to what is left of this call.

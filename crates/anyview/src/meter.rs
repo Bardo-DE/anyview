@@ -35,6 +35,17 @@ impl Meter {
         }
     }
 
+    /// A meter over `bytes` that came out of this file, for the same call.
+    #[cfg(any(feature = "book", feature = "office"))]
+    pub(crate) fn inside(&self, bytes: Vec<u8>) -> Self {
+        Self {
+            source: Box::new(io::Cursor::new(bytes)),
+            left: self.max_bytes,
+            met: None,
+            ..*self
+        }
+    }
+
     /// Starts a call: all of the allowance, from the start of the file.
     pub(crate) fn start(&mut self) -> Result<()> {
         self.left = self.max_bytes;
@@ -69,7 +80,12 @@ impl Meter {
     }
 
     /// The most bytes a call may read, or unpack.
-    #[cfg(any(feature = "archive", feature = "table"))]
+    #[cfg(any(
+        feature = "archive",
+        feature = "book",
+        feature = "office",
+        feature = "table"
+    ))]
     pub(crate) fn max_bytes(&self) -> u64 {
         self.max_bytes
     }

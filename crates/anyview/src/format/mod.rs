@@ -5,8 +5,14 @@ use crate::{ErrorKind, Fact, Kind, Options, Page, Result, Size};
 
 #[cfg(feature = "archive")]
 mod archive;
+#[cfg(feature = "book")]
+mod book;
 #[cfg(feature = "image")]
 mod image;
+#[cfg(feature = "office")]
+mod office;
+#[cfg(any(feature = "book", feature = "office"))]
+mod package;
 #[cfg(feature = "pdf")]
 mod pdf;
 #[cfg(feature = "svg")]
@@ -80,6 +86,10 @@ const FORMATS: &[Open] = &[
     svg::open,
     #[cfg(feature = "table")]
     table::open,
+    #[cfg(feature = "office")]
+    office::open,
+    #[cfg(feature = "book")]
+    book::open,
     #[cfg(feature = "archive")]
     archive::open,
     #[cfg(feature = "tree")]

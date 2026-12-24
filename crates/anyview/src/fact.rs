@@ -13,6 +13,10 @@ pub enum Fact {
     Title(String),
     /// Who the document says wrote it.
     Author(String),
+    /// How many pages the document says it has when printed, which are not the ones that are drawn.
+    Pages(u32),
+    /// How many slides the presentation says it has.
+    Slides(u32),
     /// The text's encoding, by its WHATWG name.
     Encoding(&'static str),
 }

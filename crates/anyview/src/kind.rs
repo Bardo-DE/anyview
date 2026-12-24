@@ -6,6 +6,10 @@ pub enum Kind {
     Image,
     /// A PDF document.
     Pdf,
+    /// A document of an office program: text, slides or a drawing.
+    Document,
+    /// A book or a comic.
+    Book,
     /// A table of cells, or a spreadsheet of them.
     Table,
     /// Data whose values lie inside each other.

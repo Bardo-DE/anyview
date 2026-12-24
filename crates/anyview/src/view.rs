@@ -39,7 +39,8 @@ impl View {
         &self.facts
     }
 
-    /// How many pages it has: one, for a file that is not divided into any.
+    /// How many pages it has to draw: one, for a file that is not divided into any. None, when there
+    /// are only facts to show, as for a document that carries no picture of itself.
     #[must_use]
     pub fn page_count(&self) -> usize {
         self.format.page_count()

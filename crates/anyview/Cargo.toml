@@ -9,9 +9,14 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["image", "text"]
+default = ["image", "pdf", "svg", "text"]
 # Pictures: PNG, JPEG, GIF, WebP, BMP, TIFF, ICO.
 image = ["dep:image"]
+# PDF, each page drawn as a picture.
+pdf = ["dep:pdfrum"]
+# SVG, drawn as a picture. The pictures inside a drawing are measured before they are decoded, which
+# is `image`'s work.
+svg = ["dep:resvg", "dep:roxmltree", "image"]
 # Plain text in any encoding a file is likely to be in.
 text = ["dep:chardetng", "dep:encoding_rs"]
 
@@ -19,12 +24,23 @@ text = ["dep:chardetng", "dep:encoding_rs"]
 chardetng = { workspace = true, optional = true }
 encoding_rs = { workspace = true, optional = true }
 image = { version = "0.25.6", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"], optional = true }
+pdfrum = { workspace = true, features = ["codecs-all", "system-fonts"], optional = true }
+resvg = { workspace = true, features = ["raster-images"], optional = true }
+roxmltree = { workspace = true, optional = true }
 
 [dev-dependencies]
 image = { version = "0.25.6", default-features = false, features = ["jpeg", "png"] }
 tempfile = { workspace = true }
 
-# The tests look into pictures and text both.
+# The tests look into every format.
+[[test]]
+name = "pdf"
+required-features = ["pdf"]
+
+[[test]]
+name = "svg"
+required-features = ["svg", "text"]
+
 [[test]]
 name = "view"
 required-features = ["image", "text"]

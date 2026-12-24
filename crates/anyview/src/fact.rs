@@ -9,6 +9,10 @@ pub enum Fact {
     Length(u64),
     /// How large the picture is, the way up it is shown.
     Dimensions(Size),
+    /// The title the document gives itself.
+    Title(String),
+    /// Who the document says wrote it.
+    Author(String),
     /// The text's encoding, by its WHATWG name.
     Encoding(&'static str),
 }

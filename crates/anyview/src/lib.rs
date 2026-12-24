@@ -22,8 +22,10 @@
 //!
 //! Each family of formats is a Cargo feature.
 
-#[cfg(not(any(feature = "image", feature = "text")))]
-compile_error!("anyview reads nothing with no format enabled: turn on `image`, `text` or both");
+#[cfg(not(any(feature = "image", feature = "pdf", feature = "text")))]
+compile_error!(
+    "anyview reads nothing with no format enabled: turn on `image`, `pdf`, `svg` or `text`"
+);
 
 mod error;
 mod fact;

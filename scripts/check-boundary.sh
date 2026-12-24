@@ -51,7 +51,7 @@ cd "$(dirname "$0")/.."
 # to CPU pixels and never encodes them: page images are encoded by anyview-image (in bardo), so `image` and the
 # other codecs stay out (as does the GPU rasterizer, which would bring wgpu), and `rayon` stays out
 # because the binary owns every thread.
-# anyview (the binary) owns every thread and joins the crates: the window (anyview-ui, ui-components, ui-blitz),
+# anyview-app (the binary) owns every thread and joins the crates: the window (anyview-ui, ui-components, ui-blitz),
 # the system edge, the plugin registry, the media crate, the readers, the store and the core. Everything they bring comes along (the renderer, `wgpu`, the decoders, D-Bus), so it has no rule
 # of what it may reach; what it may not NAME in its own manifest is the DIRECT table below: the binary
 # asks for the renderer, a decoder, the player, a codec library, the bus or a PDF library only through
@@ -89,6 +89,7 @@ cd "$(dirname "$0")/.."
 FORBIDDEN_EVERYWHERE=(rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next libheif-rs libheif-sys libheif-rs-sys libraw-rs libraw-sys rsraw rsraw-sys rawloader rawler)
 
 RULES=(
+  "anyview: dioxus dioxus-core blitz-dom blitz-paint anyrender_vello_gpu ui-core ui-components ui-blitz tokio zbus wgpu winit reqwest"
   "anyview-ffmpeg: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom anyrender syntect anyview-system"
   "anyview-plugin-common: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image serde blitz-dom anyrender syntect anyview-system"
   "anyview-tool-kit: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom anyrender syntect anyview-system"
@@ -115,7 +116,7 @@ RULES=(
 # themselves, so a texture is made through `ui-blitz`'s `TextureLayer`, a page through its
 # `PdfFileThumb` cache, and nothing here spawns.
 DIRECT=(
-  "anyview: cpal symphonia zbus ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
+  "anyview-app: cpal symphonia zbus ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
   "anyview-ui: pdfrum pdfrum-anyrender pdfrum-edit"
   "anyview-pane: wgpu tokio pdfrum pdfrum-anyrender pdfrum-edit"
   "anyview-export: wgpu pdfrum pdfrum-anyrender pdfrum-edit image tokio mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
@@ -123,14 +124,14 @@ DIRECT=(
 
 # The most distinct packages (name and version) `cargo tree -p <crate>` may list, normal and build
 # dependencies only: growth here is growth of the binary, so raise a budget in the change that adds the
-# dependency, with the reason (FINDINGS). The viewer (anyview) carries the window (ui-components and
+# dependency, with the reason (FINDINGS). The viewer (anyview-app) carries the window (ui-components and
 # ui-blitz, with Blitz, the renderer and wgpu), the system edge, the plugin registry and the readers; the
 # pane the same without the bus. Measured again on bardo v0.1.2: the desktop's crates are split finer there
 # (base-*, settings-types/-store, keymap with its GNOME and KDE tables), the renderer is vello_gpu where it was
 # vello_hybrid, dioxus 0.8 and parley bring a few crates of their own, and the viewer's writes are
 # anyview-store-writer.
 BUDGETS=(
-  "anyview: 763"
+  "anyview-app: 763"
   "anyview-machines: 34"
   "anyview-pane: 617"
   "anyview-runtime: 34"
@@ -271,7 +272,8 @@ fi
 # dependency on a crate not listed here is a leak; so is one the crate no longer has, so the table
 # stays exact.
 EDGES=(
-  "anyview: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui settings-store settings-store-fs settings-types ui-blitz ui-components ui-desktop ui-extensions ui-helpers ui-host-hooks ui-settings"
+  "anyview: "
+  "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui settings-store settings-store-fs settings-types ui-blitz ui-components ui-desktop ui-extensions ui-helpers ui-host-hooks ui-settings"
   "anyview-machines: anyview-core base-words keymap ui-core"
   "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"
   "anyview-pane: anyview-core anyview-media anyview-media-host anyview-peek anyview-store anyview-store-writer anyview-ui ui-components"
@@ -313,7 +315,7 @@ EDGE_ONLY=(zbus ashpd freedesktop-desktop-entry freedesktop-icons freedesktop-fi
 for dir in crates/*/ plugins/*/; do
   crate="$(basename "$dir")"
   [ "$crate" = "anyview-system" ] && continue
-  [ "$crate" = "anyview" ] && continue
+  [ "$crate" = "anyview-app" ] && continue
   if ! cargo tree -p "$crate" --depth 0 >/dev/null 2>&1; then
     echo "ERROR: cargo tree cannot resolve $crate; the platform-only names were not checked"
     fail=1

@@ -359,7 +359,7 @@ sevenz-rust2 = { version = "0.20", default-features = false }
 
 # `anyview-book`: the package of an EPUB (container, package document, contents) as a read-only tree; tolerant of
 # a DOCTYPE; MIT OR Apache-2.0 (already in the tree).
-roxmltree = { version = "0.21" }
+roxmltree = { version = "0.21.2" }
 
 # `anyview-font`: the zlib streams inside a WOFF font, pure Rust: MIT OR Zlib OR Apache-2.0 (already in the tree).
 miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }

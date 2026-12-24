@@ -12,7 +12,7 @@ impl<T: Read + Seek + Send> Source for T {}
 pub(crate) struct Meter {
     source: Box<dyn Source>,
     max_bytes: u64,
-    #[cfg(feature = "image")]
+    #[cfg(any(feature = "image", feature = "pdf"))]
     max_pixels: u64,
     timeout: Duration,
     left: u64,
@@ -26,7 +26,7 @@ impl Meter {
         Self {
             source,
             max_bytes: options.max_bytes,
-            #[cfg(feature = "image")]
+            #[cfg(any(feature = "image", feature = "pdf"))]
             max_pixels: options.max_pixels,
             timeout: options.timeout,
             left: options.max_bytes,
@@ -60,8 +60,30 @@ impl Meter {
         Ok(head)
     }
 
+    /// The whole file from its start.
+    #[cfg(any(feature = "pdf", feature = "svg"))]
+    pub(crate) fn whole(&mut self) -> Result<Vec<u8>> {
+        // Said before a byte is read when it is already known.
+        if self.length()? > self.left {
+            return Err(ErrorKind::TooLarge.into());
+        }
+        self.head(u64::MAX)
+    }
+
+    /// When this call must be done.
+    #[cfg(feature = "pdf")]
+    pub(crate) fn deadline(&self) -> Instant {
+        self.deadline
+    }
+
+    /// The longest a call may take.
+    #[cfg(feature = "svg")]
+    pub(crate) fn timeout(&self) -> Duration {
+        self.timeout
+    }
+
     /// The most pixels a call may decode.
-    #[cfg(feature = "image")]
+    #[cfg(any(feature = "image", feature = "pdf"))]
     pub(crate) fn max_pixels(&self) -> u64 {
         self.max_pixels
     }

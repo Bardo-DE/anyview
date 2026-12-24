@@ -45,8 +45,9 @@ impl View {
         self.format.page_count()
     }
 
-    /// Page `index`, counted from 0. A picture is made no larger than `fit`, keeping its shape, and
-    /// is never enlarged; the other shapes do not look at `fit`.
+    /// Page `index`, counted from 0. A picture is made to fit in `fit`, keeping its shape: one made
+    /// of pixels is never enlarged, and one that is drawn (an SVG, a page of a PDF) fills it. The
+    /// other shapes do not look at `fit`.
     ///
     /// # Errors
     ///
@@ -78,7 +79,7 @@ impl View {
         let mut meter = Meter::new(source, options);
         let length = meter.length()?;
         let mut facts = vec![Fact::Length(length)];
-        let format = Format::open(&mut meter, &mut facts)?;
+        let format = Format::open(&mut meter, options, &mut facts)?;
         Ok(Self {
             format,
             facts,

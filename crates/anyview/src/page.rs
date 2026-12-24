@@ -14,6 +14,21 @@ impl Size {
         Self { width, height }
     }
 
+    /// The largest size shaped as `width` by `height` that fits in this one, at least a pixel each
+    /// way.
+    #[cfg(any(feature = "pdf", feature = "svg"))]
+    pub(crate) fn fitted(self, width: f64, height: f64) -> Self {
+        let scale = (f64::from(self.width) / width).min(f64::from(self.height) / height);
+        // A float cast to an integer stops at the integer's ends.
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a length no larger than a u32, and not below one"
+        )]
+        let whole = |length: f64| (length * scale).round().max(1.0) as u32;
+        Self::new(whole(width), whole(height))
+    }
+
     /// How many pixels it covers.
     #[must_use]
     pub const fn area(self) -> u64 {
@@ -40,7 +55,7 @@ pub struct Image {
 }
 
 impl Image {
-    #[cfg(feature = "image")]
+    #[cfg(any(feature = "image", feature = "pdf"))]
     pub(crate) fn new(size: Size, rgba: Vec<u8>) -> Self {
         debug_assert_eq!(size.area() * 4, rgba.len() as u64);
         Self { size, rgba }

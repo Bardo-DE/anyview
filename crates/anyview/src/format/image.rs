@@ -21,6 +21,17 @@ impl Picture {
             .filter(ImageFormat::reading_enabled)
     }
 
+    /// The size the picture in `bytes` says it is, or nothing when its header cannot be read.
+    #[cfg(feature = "svg")]
+    pub(crate) fn size_of(bytes: &[u8]) -> Option<Size> {
+        let (width, height) =
+            ImageReader::with_format(std::io::Cursor::new(bytes), Self::claims(bytes)?)
+                .into_dimensions()
+                // What does not read is not drawn, whatever the reason.
+                .ok()?;
+        Some(Size::new(width, height))
+    }
+
     /// Reads the picture's header.
     pub(crate) fn open(
         format: ImageFormat,

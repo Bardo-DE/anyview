@@ -22,6 +22,7 @@ pub struct Options {
     pub(crate) max_bytes: u64,
     pub(crate) max_pixels: u64,
     pub(crate) timeout: Duration,
+    pub(crate) svg: bool,
     pub(crate) name: Option<String>,
 }
 
@@ -31,6 +32,7 @@ impl Options {
             max_bytes: 64 << 20,
             max_pixels: 64_000_000,
             timeout: Duration::from_secs(2),
+            svg: true,
             name: None,
         }
     }
@@ -47,10 +49,19 @@ impl Options {
         self
     }
 
-    /// The longest one call may go on reading. Two seconds unless set. It is checked at every
-    /// read; the work between two reads is held by the other limits.
+    /// The longest one call may take. Two seconds unless set. It is checked at every read and all
+    /// through a PDF, and a drawing that would take longer is not started; decoding a picture is
+    /// held by [`max_pixels`](Self::max_pixels).
     pub fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
+        self
+    }
+
+    /// Whether SVG is drawn. It is unless this is `false`, which leaves an SVG the text it is
+    /// written in: it is a document other people write programs for, and a program may not want one
+    /// drawn that a stranger sent.
+    pub fn svg(mut self, drawn: bool) -> Self {
+        self.svg = drawn;
         self
     }
 

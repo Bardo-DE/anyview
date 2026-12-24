@@ -13,13 +13,15 @@ pub struct Error {
 pub enum ErrorKind {
     /// The bytes could not be read.
     Io,
-    /// No enabled format knows these bytes, or an option refuses them.
+    /// No enabled format knows these bytes.
     Unsupported,
     /// The file is not what it says it is, or is cut short.
     Damaged,
+    /// The file opens only with a password.
+    Locked,
     /// Looking would read more bytes or decode more pixels than allowed.
     TooLarge,
-    /// Looking took longer than allowed.
+    /// Looking took, or would take, longer than allowed.
     TimedOut,
     /// There is no such page.
     NoSuchPage,
@@ -55,6 +57,7 @@ impl fmt::Display for ErrorKind {
             ErrorKind::Io => "the file could not be read",
             ErrorKind::Unsupported => "this type of file is not supported",
             ErrorKind::Damaged => "the file is damaged",
+            ErrorKind::Locked => "the file is locked with a password",
             ErrorKind::TooLarge => "the file is too large",
             ErrorKind::TimedOut => "looking into the file took too long",
             ErrorKind::NoSuchPage => "there is no such page",

@@ -16,7 +16,7 @@ impl Size {
 
     /// The largest size shaped as `width` by `height` that fits in this one, at least a pixel each
     /// way.
-    #[cfg(any(feature = "pdf", feature = "svg"))]
+    #[cfg(any(feature = "font", feature = "pdf", feature = "svg"))]
     pub(crate) fn fitted(self, width: f64, height: f64) -> Self {
         let scale = (f64::from(self.width) / width).min(f64::from(self.height) / height);
         // A float cast to an integer stops at the integer's ends.
@@ -61,7 +61,7 @@ pub struct Image {
 }
 
 impl Image {
-    #[cfg(any(feature = "image", feature = "pdf"))]
+    #[cfg(any(feature = "font", feature = "image", feature = "pdf"))]
     pub(crate) fn new(size: Size, rgba: Vec<u8>) -> Self {
         debug_assert_eq!(size.area() * 4, rgba.len() as u64);
         Self { size, rgba }

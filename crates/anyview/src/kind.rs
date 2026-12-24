@@ -10,6 +10,12 @@ pub enum Kind {
     Document,
     /// A book or a comic.
     Book,
+    /// A font.
+    Font,
+    /// Sound.
+    Audio,
+    /// Moving pictures, with sound or without.
+    Video,
     /// A table of cells, or a spreadsheet of them.
     Table,
     /// Data whose values lie inside each other.

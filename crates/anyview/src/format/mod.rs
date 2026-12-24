@@ -7,8 +7,14 @@ use crate::{ErrorKind, Fact, Kind, Options, Page, Result, Size};
 mod archive;
 #[cfg(feature = "book")]
 mod book;
+#[cfg(any(feature = "font", feature = "svg"))]
+mod drawn;
+#[cfg(feature = "font")]
+mod font;
 #[cfg(feature = "image")]
 mod image;
+#[cfg(feature = "media")]
+mod media;
 #[cfg(feature = "office")]
 mod office;
 #[cfg(any(feature = "book", feature = "office"))]
@@ -84,6 +90,10 @@ const FORMATS: &[Open] = &[
     pdf::open,
     #[cfg(feature = "svg")]
     svg::open,
+    #[cfg(feature = "font")]
+    font::open,
+    #[cfg(feature = "media")]
+    media::open,
     #[cfg(feature = "table")]
     table::open,
     #[cfg(feature = "office")]

@@ -27,7 +27,7 @@ pub(super) fn open(
 
 /// Draws the picture in `bytes`, which came out of the file in `meter` and is held to what is left
 /// of the same limits.
-#[cfg(any(feature = "book", feature = "office"))]
+#[cfg(any(feature = "book", feature = "media", feature = "office"))]
 pub(super) fn draw(bytes: Vec<u8>, meter: &Meter, fit: Size) -> Result<Image> {
     let format = Picture::claims(&bytes).ok_or(Error::from(ErrorKind::Unsupported))?;
     let mut inside = meter.inside(bytes);

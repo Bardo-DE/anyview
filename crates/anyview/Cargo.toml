@@ -9,13 +9,18 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["archive", "book", "image", "office", "pdf", "svg", "table", "text", "tree"]
+default = ["archive", "book", "font", "image", "media", "office", "pdf", "svg", "table", "text", "tree"]
 # What is in an archive: zip, 7z, tar, and tar or one file in gzip, bzip2, xz or Zstandard.
 archive = ["dep:bzip2", "dep:flate2", "dep:ruzstd", "dep:sevenz-rust2", "dep:tar", "dep:xz4rust", "dep:zip"]
 # Books: the cover of an EPUB and the pages of a comic (CBZ).
 book = ["dep:percent-encoding", "dep:roxmltree", "dep:zip", "image"]
+# Fonts, shown by a few lines set in them: TrueType, OpenType, WOFF, WOFF2.
+font = ["dep:flate2", "dep:skrifa", "dep:tiny-skia", "dep:wuff"]
 # Pictures: PNG, JPEG, GIF, WebP, BMP, TIFF, ICO.
 image = ["dep:image"]
+# What an audio or video file says about itself and the cover it carries: MP3, AAC, FLAC, Ogg, Opus,
+# WAV, AIFF, MP4, QuickTime, Matroska, WebM. Nothing is played.
+media = ["dep:lofty", "dep:matroska-demuxer", "dep:mp4parse", "image"]
 # Office documents (DOCX, PPTX, ODT, ODP, ODG, Pages, Keynote): what they say about themselves and
 # the picture they carry.
 office = ["dep:roxmltree", "dep:zip", "image"]
@@ -23,7 +28,7 @@ office = ["dep:roxmltree", "dep:zip", "image"]
 pdf = ["dep:pdfrum"]
 # SVG, drawn as a picture. The pictures inside a drawing are measured before they are decoded, which
 # is `image`'s work.
-svg = ["dep:resvg", "dep:roxmltree", "image"]
+svg = ["dep:resvg", "dep:roxmltree", "dep:tiny-skia", "image"]
 # Tables: CSV and TSV, and the sheets of a spreadsheet (XLSX, XLSB, XLS, ODS).
 table = ["dep:calamine", "dep:cfb", "dep:csv", "dep:quick-xml", "dep:zip", "text"]
 # Data: JSON and JSON Lines.
@@ -40,6 +45,9 @@ csv = { workspace = true, optional = true }
 encoding_rs = { workspace = true, optional = true }
 flate2 = { workspace = true, optional = true }
 image = { version = "0.25.6", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"], optional = true }
+lofty = { version = "0.26", default-features = false, optional = true }
+matroska-demuxer = { version = "0.8.3", optional = true }
+mp4parse = { workspace = true, optional = true }
 percent-encoding = { workspace = true, optional = true }
 pdfrum = { workspace = true, features = ["codecs-all", "system-fonts"], optional = true }
 quick-xml = { version = "0.42", optional = true }
@@ -49,7 +57,10 @@ ruzstd = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sevenz-rust2 = { version = "0.21.6", default-features = false, optional = true }
+skrifa = { workspace = true, optional = true }
 tar = { version = "0.4.46", default-features = false, optional = true }
+tiny-skia = { version = "0.12", optional = true }
+wuff = { version = "0.2.10", optional = true }
 xz4rust = { version = "0.2.3", features = ["no_unsafe"], optional = true }
 zip = { workspace = true, optional = true }
 
@@ -57,6 +68,7 @@ zip = { workspace = true, optional = true }
 lzma-rust2 = { version = "0.19", default-features = false, features = ["encoder", "std", "xz"] }
 cfb = "0.16"
 flate2 = { workspace = true }
+font-test-data = "0.10"
 image = { version = "0.25.6", default-features = false, features = ["jpeg", "png"] }
 sevenz-rust2 = { version = "0.21.6", default-features = false, features = ["compress"] }
 tar = { version = "0.4.46", default-features = false }
@@ -67,6 +79,14 @@ zip = { workspace = true }
 [[test]]
 name = "archive"
 required-features = ["archive"]
+
+[[test]]
+name = "font"
+required-features = ["font", "text"]
+
+[[test]]
+name = "media"
+required-features = ["media", "text"]
 
 [[test]]
 name = "package"

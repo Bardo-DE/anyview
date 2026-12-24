@@ -12,7 +12,7 @@ impl<T: Read + Seek + Send> Source for T {}
 pub(crate) struct Meter {
     source: Box<dyn Source>,
     max_bytes: u64,
-    #[cfg(any(feature = "image", feature = "pdf"))]
+    #[cfg(any(feature = "font", feature = "image", feature = "pdf"))]
     max_pixels: u64,
     timeout: Duration,
     left: u64,
@@ -26,7 +26,7 @@ impl Meter {
         Self {
             source,
             max_bytes: options.max_bytes,
-            #[cfg(any(feature = "image", feature = "pdf"))]
+            #[cfg(any(feature = "font", feature = "image", feature = "pdf"))]
             max_pixels: options.max_pixels,
             timeout: options.timeout,
             left: options.max_bytes,
@@ -36,7 +36,7 @@ impl Meter {
     }
 
     /// A meter over `bytes` that came out of this file, for the same call.
-    #[cfg(any(feature = "book", feature = "office"))]
+    #[cfg(any(feature = "book", feature = "media", feature = "office"))]
     pub(crate) fn inside(&self, bytes: Vec<u8>) -> Self {
         Self {
             source: Box::new(io::Cursor::new(bytes)),
@@ -83,6 +83,7 @@ impl Meter {
     #[cfg(any(
         feature = "archive",
         feature = "book",
+        feature = "font",
         feature = "office",
         feature = "table"
     ))]
@@ -91,7 +92,7 @@ impl Meter {
     }
 
     /// The whole file from its start.
-    #[cfg(any(feature = "pdf", feature = "svg"))]
+    #[cfg(any(feature = "font", feature = "pdf", feature = "svg"))]
     pub(crate) fn whole(&mut self) -> Result<Vec<u8>> {
         // Said before a byte is read when it is already known.
         if self.length()? > self.left {
@@ -101,7 +102,7 @@ impl Meter {
     }
 
     /// When this call must be done.
-    #[cfg(feature = "pdf")]
+    #[cfg(any(feature = "font", feature = "pdf"))]
     pub(crate) fn deadline(&self) -> Instant {
         self.deadline
     }
@@ -113,7 +114,7 @@ impl Meter {
     }
 
     /// The most pixels a call may decode.
-    #[cfg(any(feature = "image", feature = "pdf"))]
+    #[cfg(any(feature = "font", feature = "image", feature = "pdf"))]
     pub(crate) fn max_pixels(&self) -> u64 {
         self.max_pixels
     }

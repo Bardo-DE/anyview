@@ -24,6 +24,7 @@
 
 #[cfg(not(any(
     feature = "archive",
+    feature = "font",
     feature = "image",
     feature = "pdf",
     feature = "text"

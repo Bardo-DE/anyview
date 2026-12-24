@@ -66,13 +66,7 @@ fn draw(tree: &usvg::Tree, fit: Size, max_pixels: u64, timeout: Duration) -> Res
         size.height as f32 / own.height(),
     );
     resvg::render(tree, transform, &mut drawn.as_mut());
-    let rgba = drawn
-        .pixels()
-        .iter()
-        .map(tiny_skia::PremultipliedColorU8::demultiply)
-        .flat_map(|pixel| [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()])
-        .collect();
-    Ok(Image::new(size, rgba))
+    Ok(super::drawn::image(&drawn))
 }
 
 /// The drawing `bytes` hold. To be called [`nesting::with_room`].

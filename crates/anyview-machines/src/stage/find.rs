@@ -81,7 +81,7 @@ impl FindHits {
     pub fn jumped(self, hit: HitIndex) -> FindHits {
         match self {
             FindHits::Found(cursor) => FindHits::Found(HitCursor {
-                current: hit.0 % cursor.count.get(),
+                current: hit.0 % cursor.count,
                 ..cursor
             }),
             FindHits::Idle | FindHits::Pending | FindHits::NoMatch => self,

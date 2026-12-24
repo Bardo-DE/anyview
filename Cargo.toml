@@ -416,6 +416,10 @@ trash = { version = "5" }
 # every CSS `filter` function paints on both backends; d4ae3885 lets a window renderer name the wgpu
 # backends it probes, falling back once to the default set; 03fcbe4c does not carry a skipped frame into the next one on vello_hybrid; vello 5c986661 draws colour-emoji bitmap glyphs on vello_hybrid. Move back to crates.io once upstream has
 # them (the UI kit's docs/blitz-gaps.md tracks the PRs).
+# The pinned block above is a copy, with lines this workspace does not use.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"

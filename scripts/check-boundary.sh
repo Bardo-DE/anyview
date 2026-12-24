@@ -98,7 +98,6 @@ FORBIDDEN_EVERYWHERE=(rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next libheif-rs lib
 RULES=(
   "anyview: dioxus dioxus-core blitz-dom blitz-paint anyrender_vello_gpu ui-core ui-components ui-blitz tokio zbus wgpu winit reqwest"
   # The card draws what it is handed: it opens no file and asks for no reader but the one for pictures.
-  "anyview-card: anyview-core anyview-peek anyview-ui ui-shell zbus reqwest calamine lofty sevenz-rust2"
   "anyview-ffmpeg: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom anyrender syntect anyview-system"
   "anyview-plugin-common: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image serde blitz-dom anyrender syntect anyview-system"
   "anyview-tool-kit: anyview-core anyview-media anyview-platform anyview-plugin anyview-ui anyview-peek ui-core ui-components ui-blitz toml dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom anyrender syntect anyview-system"
@@ -282,7 +281,6 @@ fi
 # stays exact.
 EDGES=(
   "anyview: "
-  "anyview-card: anyview ui-blitz ui-components"
   "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui settings-store settings-store-fs settings-types ui-blitz ui-components ui-desktop ui-extensions ui-helpers ui-host-hooks ui-settings"
   "anyview-machines: anyview-core base-words keymap ui-core"
   "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"

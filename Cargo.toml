@@ -3,7 +3,6 @@ resolver = "3"
 members = [
   "crates/anyview",
   "crates/anyview-app",
-  "crates/anyview-card",
   "crates/anyview-export",
   "crates/anyview-machines",
   "crates/anyview-media",
@@ -23,6 +22,8 @@ members = [
   "plugins/anyview-raw",
   "plugins/anyview-tool-kit",
 ]
+# A workspace of its own: it is drawn with the `ui` library, whose Dioxus is newer than the viewer's.
+exclude = ["crates/anyview-card"]
 
 [workspace.package]
 version = "0.1.0-beta.1"

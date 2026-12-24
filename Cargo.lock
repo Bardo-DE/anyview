@@ -98,7 +98,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "account-core",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "caller-identity-core",
  "caller-identity-dbus",
  "caller-identity-linux",
@@ -115,7 +115,7 @@ name = "account-capability"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "serde",
 ]
 
@@ -125,9 +125,9 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "account-capability",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "base-secret",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "base-url",
  "caller-identity-core",
  "http-core",
@@ -144,8 +144,8 @@ dependencies = [
  "account-core",
  "account-tailscale",
  "account-wire",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "dbus-kit",
  "serde",
  "serde_json",
@@ -159,7 +159,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "account-capability",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "serde",
 ]
 
@@ -168,8 +168,8 @@ name = "account-tailscale"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -197,9 +197,9 @@ dependencies = [
  "account-core",
  "action-manifest",
  "action-vocab",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "base-secret",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "companion-model",
  "inference-core",
  "iso_currency",
@@ -228,7 +228,7 @@ dependencies = [
  "action-manifest",
  "action-vocab",
  "action-wire",
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-xdg",
  "caller-role-types",
  "inference-dbus",
  "provenance",
@@ -290,8 +290,8 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "account-core",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "jiff",
  "provenance",
  "serde",
@@ -308,7 +308,7 @@ dependencies = [
  "action-gate-wire",
  "action-manifest",
  "action-vocab",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "companion-model",
  "memory-core",
  "permission-core",
@@ -600,7 +600,7 @@ dependencies = [
  "anyview-system",
  "anyview-ui",
  "base-testkit",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "blitz-embed",
  "dioxus",
  "futures-channel",
  "futures-util",
@@ -616,13 +616,13 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "trash",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
  "ui-desktop",
  "ui-extensions",
- "ui-harness 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-harness",
  "ui-helpers",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-host-hooks",
  "ui-settings",
  "wgpu 30.0.2",
 ]
@@ -633,7 +633,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "anyview-core",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "bzip2",
  "flate2",
  "lzma-rust2 0.16.5",
@@ -657,29 +657,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "anyview-card"
-version = "0.1.0"
-dependencies = [
- "anyview",
- "dioxus",
- "image",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-harness 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
-]
-
-[[package]]
 name = "anyview-core"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "infer",
  "jiff",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "serde",
  "thiserror 2.0.21",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-core",
 ]
 
 [[package]]
@@ -692,11 +680,11 @@ dependencies = [
  "anyview-pdf",
  "anyview-store-writer",
  "anyview-text",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "log",
  "tempfile",
  "thiserror 2.0.21",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
 ]
 
 [[package]]
@@ -709,7 +697,7 @@ dependencies = [
  "anyview-plugin-common",
  "anyview-plugin-protocol",
  "anyview-system",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "serde",
  "serde_json",
  "tempfile",
@@ -733,7 +721,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "anyview-core",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "rustix",
 ]
 
@@ -757,7 +745,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "anyview-core",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "icns",
  "image",
  "img-parts",
@@ -776,9 +764,9 @@ name = "anyview-machines"
 version = "0.1.0-beta.1"
 dependencies = [
  "anyview-core",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
+ "keymap",
+ "ui-core",
 ]
 
 [[package]]
@@ -786,8 +774,8 @@ name = "anyview-media"
 version = "0.1.0-beta.1"
 dependencies = [
  "anyview-core",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
+ "blitz-embed",
  "cpal",
  "mpv-wgpu-player",
  "pollster 0.4.0",
@@ -811,8 +799,8 @@ dependencies = [
  "log",
  "thiserror 2.0.21",
  "tokio",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
 ]
 
 [[package]]
@@ -832,9 +820,9 @@ dependencies = [
  "log",
  "tempfile",
  "tokio",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-harness 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
+ "ui-harness",
 ]
 
 [[package]]
@@ -863,16 +851,16 @@ dependencies = [
  "anyview-fs",
  "anyview-image",
  "anyview-text",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "dioxus",
  "log",
  "matroska-demuxer",
  "mp4parse",
  "symphonia",
  "thiserror 2.0.21",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
+ "ui-core",
 ]
 
 [[package]]
@@ -888,9 +876,9 @@ dependencies = [
  "action-vocab",
  "action-wire",
  "anyview-core",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-ids",
+ "base-words",
  "dirs",
  "log",
  "md-5 0.10.6",
@@ -971,7 +959,7 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "anyview-core",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -983,8 +971,8 @@ version = "0.1.0-beta.1"
 dependencies = [
  "anyview-core",
  "anyview-store",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-time",
  "log",
  "rustix",
  "serde",
@@ -1002,9 +990,9 @@ dependencies = [
  "anyview-plugin",
  "anyview-plugin-protocol",
  "anyview-system",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "base-testkit",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "futures-util",
  "log",
  "memfd",
@@ -1026,7 +1014,7 @@ source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc3
 dependencies = [
  "anyview-core",
  "anyview-fs",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "calamine 0.38.0",
  "chardetng",
  "csv",
@@ -1035,7 +1023,7 @@ dependencies = [
  "serde_json",
  "syntect",
  "thiserror 2.0.21",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-core",
  "unicode-segmentation",
  "zip",
 ]
@@ -1066,22 +1054,22 @@ dependencies = [
  "anyview-peek",
  "anyview-store-writer",
  "anyview-text",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-words",
  "dioxus",
  "dioxus-ssr",
  "futures-channel",
  "futures-util",
  "image",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "log",
  "tempfile",
  "thiserror 2.0.21",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-harness 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
+ "ui-core",
+ "ui-harness",
+ "ui-host-hooks",
  "ui-lint",
  "ui-shell",
  "zip",
@@ -1385,40 +1373,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "base-clock"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "futures-timer",
-]
-
-[[package]]
-name = "base-fs"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "rustix",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "base-fs"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "rustix",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "base-ids"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "serde",
  "thiserror 2.0.21",
 ]
 
@@ -1429,15 +1389,6 @@ source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc3
 dependencies = [
  "serde",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "base-machine"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "futures-timer",
- "serde",
 ]
 
 [[package]]
@@ -1463,11 +1414,6 @@ dependencies = [
 [[package]]
 name = "base-spawn"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-
-[[package]]
-name = "base-spawn"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 
 [[package]]
@@ -1476,17 +1422,6 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "zbus",
-]
-
-[[package]]
-name = "base-time"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "futures-timer",
- "jiff",
- "serde",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1505,7 +1440,7 @@ name = "base-url"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "percent-encoding",
  "serde",
 ]
@@ -1513,28 +1448,9 @@ dependencies = [
 [[package]]
 name = "base-words"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-words-macros 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
-]
-
-[[package]]
-name = "base-words"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words-macros 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
-]
-
-[[package]]
-name = "base-words-macros"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "base-words-macros",
 ]
 
 [[package]]
@@ -1546,14 +1462,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "base-xdg"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1714,26 +1622,10 @@ dependencies = [
 [[package]]
 name = "blitz-embed"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "blitz-dom",
- "blitz-embed-types 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "blitz-traits",
- "keyboard-types",
- "parley",
- "serde",
- "taffy",
- "tokio",
- "wgpu 30.0.2",
-]
-
-[[package]]
-name = "blitz-embed"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "blitz-dom",
- "blitz-embed-types 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "blitz-embed-types",
  "blitz-traits",
  "keyboard-types",
  "parley",
@@ -1742,11 +1634,6 @@ dependencies = [
  "tokio",
  "wgpu 30.0.2",
 ]
-
-[[package]]
-name = "blitz-embed-types"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
 
 [[package]]
 name = "blitz-embed-types"
@@ -2035,7 +1922,7 @@ name = "caller-identity-dbus"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "caller-identity-core",
  "caller-identity-linux",
  "thiserror 2.0.21",
@@ -2048,7 +1935,7 @@ name = "caller-identity-linux"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "caller-identity-core",
  "nix",
  "rustix",
@@ -2253,7 +2140,7 @@ dependencies = [
  "account-core",
  "action-manifest",
  "action-vocab",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "inference-core",
  "memory-core",
  "permission-core",
@@ -2291,7 +2178,7 @@ name = "computer-use-session"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "computer-use-action",
  "computer-use-parse",
  "computer-use-vendors",
@@ -3974,7 +3861,7 @@ name = "http-core"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "base-url",
  "http",
  "httpdate",
@@ -4276,8 +4163,8 @@ dependencies = [
  "account-capability",
  "account-core",
  "account-match",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "base64 0.22.1",
  "computer-use-action",
  "computer-use-parse",
@@ -4300,7 +4187,7 @@ dependencies = [
  "account-dbus",
  "account-match",
  "account-wire",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "dbus-kit",
  "serde",
  "serde_json",
@@ -4756,15 +4643,6 @@ dependencies = [
 [[package]]
 name = "keymap"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "keyboard-types",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "keymap"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "keyboard-types",
@@ -4776,8 +4654,8 @@ name = "keymap-gnome"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "keymap",
 ]
 
 [[package]]
@@ -4785,8 +4663,8 @@ name = "keymap-kde"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "keymap",
 ]
 
 [[package]]
@@ -5251,8 +5129,8 @@ version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "account-core",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "const-hex",
  "provenance",
  "serde",
@@ -5303,7 +5181,7 @@ name = "model-catalog"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "model-provider",
  "serde",
  "speech-provider",
@@ -5333,7 +5211,7 @@ name = "model-provider"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "base64 0.22.1",
  "computer-use-action",
  "iso_currency",
@@ -6709,7 +6587,7 @@ dependencies = [
  "account-core",
  "action-manifest",
  "action-vocab",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
  "base-path",
  "provenance",
  "serde",
@@ -7097,8 +6975,8 @@ source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc3
 dependencies = [
  "account-capability",
  "account-core",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -7798,7 +7676,7 @@ name = "service-locator"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-xdg",
  "interprocess",
  "rustix",
  "widestring",
@@ -7832,10 +7710,10 @@ name = "settings-store-fs"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-spawn 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-spawn",
+ "base-time",
+ "base-xdg",
  "futures-timer",
  "notify",
  "settings-store",
@@ -7849,8 +7727,8 @@ name = "settings-types"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-words",
  "serde",
  "settings-types-macros",
  "thiserror 2.0.21",
@@ -9014,55 +8892,16 @@ dependencies = [
 [[package]]
 name = "ui-blitz"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "anyrender",
- "anyrender_vello_gpu",
- "arboard",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-machine",
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "blitz-dom",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "blitz-embed-types 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "blitz-html",
- "blitz-paint",
- "blitz-shell",
- "blitz-traits",
- "dioxus",
- "dioxus-asset-resolver",
- "dioxus-native",
- "dioxus-native-dom",
- "image",
- "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "parley",
- "peniko",
- "raw-window-handle",
- "thiserror 2.0.21",
- "tokio",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-emoji 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "url",
- "webbrowser",
- "wgpu 30.0.2",
- "wgpu_context",
-]
-
-[[package]]
-name = "ui-blitz"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
  "anyrender",
  "anyrender_vello_gpu",
  "arboard",
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-xdg",
  "blitz-dom",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "blitz-embed-types 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "blitz-embed",
+ "blitz-embed-types",
  "blitz-html",
  "blitz-paint",
  "blitz-shell",
@@ -9073,7 +8912,7 @@ dependencies = [
  "dioxus-native-dom",
  "image",
  "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "keymap-gnome",
  "keymap-kde",
  "parley",
@@ -9084,10 +8923,10 @@ dependencies = [
  "skrifa 0.49.0",
  "thiserror 2.0.21",
  "tokio",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-components",
  "ui-desktop",
- "ui-emoji 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-emoji",
+ "ui-host-hooks",
  "url",
  "wayland-backend",
  "wayland-client",
@@ -9101,51 +8940,20 @@ dependencies = [
 [[package]]
 name = "ui-components"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-machine",
- "base-spawn 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "dioxus",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "serde",
- "thiserror 2.0.21",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-motion 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
-]
-
-[[package]]
-name = "ui-components"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-spawn 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-spawn",
+ "base-words",
  "dioxus",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "serde",
  "thiserror 2.0.21",
  "toml",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-core",
  "ui-intents",
- "ui-motion 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
-]
-
-[[package]]
-name = "ui-core"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-machine",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "serde",
- "thiserror 2.0.21",
+ "ui-motion",
+ "ui-style",
 ]
 
 [[package]]
@@ -9153,10 +8961,10 @@ name = "ui-core"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "futures-timer",
  "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -9166,7 +8974,7 @@ name = "ui-desktop"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-time",
  "outputs-dbus",
  "zbus",
 ]
@@ -9174,18 +8982,9 @@ dependencies = [
 [[package]]
 name = "ui-emoji"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "fontique",
-]
-
-[[package]]
-name = "ui-emoji"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-xdg",
  "fontique",
 ]
 
@@ -9194,8 +8993,8 @@ name = "ui-extensions"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-words",
  "plugin-host",
  "serde",
  "settings-store",
@@ -9203,39 +9002,7 @@ dependencies = [
  "settings-types",
  "thiserror 2.0.21",
  "ui-helpers",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
-]
-
-[[package]]
-name = "ui-harness"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "anyrender",
- "anyrender_vello_cpu",
- "anyrender_vello_gpu",
- "base-machine",
- "blitz-dom",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "blitz-html",
- "blitz-paint",
- "blitz-traits",
- "dioxus",
- "dioxus-native-dom",
- "image",
- "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "parley",
- "peniko",
- "rustc-hash 2.1.3",
- "thiserror 2.0.21",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "vello_gpu",
- "wgpu 30.0.2",
- "wgpu_context",
+ "ui-style",
 ]
 
 [[package]]
@@ -9247,7 +9014,7 @@ dependencies = [
  "anyrender_vello_cpu",
  "anyrender_vello_gpu",
  "blitz-dom",
- "blitz-embed 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "blitz-embed",
  "blitz-html",
  "blitz-paint",
  "blitz-traits",
@@ -9255,15 +9022,15 @@ dependencies = [
  "dioxus-native-dom",
  "image",
  "keyboard-types",
- "keymap 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "keymap",
  "parley",
  "peniko",
  "rustc-hash 2.1.3",
  "thiserror 2.0.21",
- "ui-blitz 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-host-hooks 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-blitz",
+ "ui-components",
+ "ui-core",
+ "ui-host-hooks",
  "vello_gpu",
  "wgpu 30.0.2",
  "wgpu_context",
@@ -9274,9 +9041,9 @@ name = "ui-helpers"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-xdg 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-time",
+ "base-xdg",
  "serde",
  "thiserror 2.0.21",
  "toml",
@@ -9286,25 +9053,13 @@ dependencies = [
 [[package]]
 name = "ui-host-hooks"
 version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "dioxus",
- "thiserror 2.0.21",
- "tokio",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
-]
-
-[[package]]
-name = "ui-host-hooks"
-version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
  "dioxus",
  "thiserror 2.0.21",
  "tokio",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-components",
 ]
 
 [[package]]
@@ -9312,8 +9067,8 @@ name = "ui-intents"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
+ "ui-core",
 ]
 
 [[package]]
@@ -9321,22 +9076,9 @@ name = "ui-lint"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "cssparser 0.37.0",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
-]
-
-[[package]]
-name = "ui-motion"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-machine",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "dioxus",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
+ "ui-style",
 ]
 
 [[package]]
@@ -9344,11 +9086,11 @@ name = "ui-motion"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-words",
  "dioxus",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-core",
+ "ui-style",
 ]
 
 [[package]]
@@ -9356,9 +9098,9 @@ name = "ui-settings"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-fs 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-spawn 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-fs",
+ "base-spawn",
+ "base-time",
  "dioxus",
  "objc2-core-foundation",
  "serde",
@@ -9367,7 +9109,7 @@ dependencies = [
  "settings-store-fs",
  "settings-types",
  "toml",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-style",
  "zbus",
 ]
 
@@ -9376,30 +9118,13 @@ name = "ui-shell"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-words",
  "dioxus",
- "ui-components 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-motion 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "ui-style 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-components",
+ "ui-core",
+ "ui-motion",
+ "ui-style",
  "zeroize",
-]
-
-[[package]]
-name = "ui-style"
-version = "0.1.0"
-source = "git+https://github.com/Bardo-DE/ui?tag=v0.1.1#b55836a6630ad1c320771b06e4d8720d5ce9273f"
-dependencies = [
- "base-clock",
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-machine",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "base-words-macros 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
- "dioxus",
- "serde",
- "serde_json",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/ui?tag=v0.1.1)",
 ]
 
 [[package]]
@@ -9407,15 +9132,15 @@ name = "ui-style"
 version = "0.1.0"
 source = "git+https://github.com/Bardo-DE/bardo?tag=v0.1.2#5d17f0778439534ff4fc380a1be5756b4e20d07a"
 dependencies = [
- "base-ids 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-time 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
- "base-words-macros 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "base-ids",
+ "base-time",
+ "base-words",
+ "base-words-macros",
  "dioxus",
  "serde",
  "serde_json",
  "settings-store",
- "ui-core 0.1.0 (git+https://github.com/Bardo-DE/bardo?tag=v0.1.2)",
+ "ui-core",
 ]
 
 [[package]]

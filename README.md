@@ -14,8 +14,8 @@ audio formats are decoded in pure Rust and play with nothing installed.
 
 Two crates here are for other programs. `crates/anyview` opens a file and gives its pages as values (a picture,
 text, a table, a tree or a list) with no window and no toolkit; each format is a feature. `crates/anyview-card`
-draws such a page in a Dioxus window with the [`ui`](https://github.com/Bardo-DE/ui) components. The viewer below is built on
-crates of its own.
+draws such a page in a Dioxus window with the [`ui`](https://github.com/Bardo-DE/ui) components, in a workspace of its own, as
+its Dioxus is newer than the viewer's. The viewer below is built on crates of its own.
 
 ## Build from source
 

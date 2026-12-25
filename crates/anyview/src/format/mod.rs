@@ -7,12 +7,20 @@ use crate::{ErrorKind, Fact, Kind, Options, Page, Result, Size};
 mod archive;
 #[cfg(feature = "book")]
 mod book;
+#[cfg(feature = "code")]
+mod code;
 #[cfg(any(feature = "font", feature = "svg"))]
 mod drawn;
 #[cfg(feature = "font")]
 mod font;
 #[cfg(feature = "image")]
+mod icns;
+#[cfg(feature = "image")]
 mod image;
+#[cfg(feature = "jxl")]
+mod jxl;
+#[cfg(feature = "markdown")]
+mod markdown;
 #[cfg(feature = "media")]
 mod media;
 #[cfg(feature = "office")]
@@ -21,6 +29,8 @@ mod office;
 mod package;
 #[cfg(feature = "pdf")]
 mod pdf;
+#[cfg(feature = "image")]
+mod psd;
 #[cfg(feature = "svg")]
 mod svg;
 #[cfg(feature = "table")]

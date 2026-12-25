@@ -5,13 +5,11 @@
 //! compression word and the channels as planes, raw or `PackBits`. A `PSB` (version 2) is the same
 //! with an eight-byte length for the layer section and four-byte row lengths in the RLE table.
 //!
-//! The `psd` crate indexes the layer section before it reads the composite and panics on files
-//! other writers make, so the composite is read here first; the crate is only asked about what
-//! this reader does not know (ZIP compression, 1 and 32 bits, Lab, multichannel).
+//! Not read: ZIP compression, 1 and 32 bits, Lab, multichannel.
 
 /// Why the composite could not be read.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Gap {
+pub enum Gap {
     /// A valid file of a kind this reader does not handle.
     Unsupported,
     /// The bytes end early or contradict the header.
@@ -78,17 +76,36 @@ fn unpack_bits(source: &[u8], out: &mut [u8]) -> bool {
     true
 }
 
+/// The width and height a Photoshop file declares, read from its header alone.
+///
+/// # Errors
+///
+/// [`Gap::Damaged`] when `bytes` do not start with a Photoshop header.
+pub fn size(bytes: &[u8]) -> Result<(u32, u32), Gap> {
+    let word = |at: usize| be(bytes, at, 4).and_then(|number| u32::try_from(number).ok());
+    match (bytes.get(..4), word(14), word(18)) {
+        (Some(b"8BPS"), Some(height), Some(width)) => Ok((width, height)),
+        _ => Err(Gap::Damaged("not a Photoshop header")),
+    }
+}
+
 /// The straight RGBA8 pixels of the composite of the Photoshop file `bytes`, and its size.
 ///
 /// 8 and 16 bits (the high byte is kept), Grayscale, Indexed, RGB and CMYK, raw or RLE. The extra
 /// channel after the colour is the transparency when the layer count is negative, which is how
 /// Photoshop says the merged picture has transparency; otherwise extra channels are saved
 /// selections and are ignored.
+///
+/// It allocates for the size the header declares, so check [`size`] against a limit first.
+///
+/// # Errors
+///
+/// A [`Gap`]: a kind of file that is not read, or damage.
 #[expect(
     clippy::too_many_lines,
     reason = "reads the sections of the format in file order, each section needing the previous one's cursor"
 )]
-pub(super) fn composite(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), Gap> {
+pub fn composite(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), Gap> {
     let damaged = Gap::Damaged;
     if bytes.get(..4) != Some(b"8BPS") {
         return Err(damaged("not a Photoshop file"));

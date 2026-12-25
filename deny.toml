@@ -53,9 +53,9 @@ ignore = [
     # trash's deletion dates with it. Remove when trash moves off it.
     { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no known flaw; reached only through trash" },
     # bincode 1.3.3: the author ceased development and calls 1.3.3 complete. It comes only through
-    # syntect 5.3.0 (the newest syntect), which uses it to load its built-in syntax dump, our own
-    # build-time data and never untrusted input. Remove when syntect moves off it.
-    { id = "RUSTSEC-2025-0141", reason = "unmaintained but complete; syntect reads only its own built-in dump with it" },
+    # syntect 5.3.0 (the newest syntect), which uses it to load syntax dumps compiled into the binary
+    # (our own and two-face's), build-time data and never untrusted input. Remove when syntect moves off it.
+    { id = "RUSTSEC-2025-0141", reason = "unmaintained but complete; syntect reads only dumps built into the binary (its own and two-face's) with it" },
     # paste: archived proc-macro, run at compile time only. It comes through rav1e (AVIF export) and
     # pulp (exr). Nothing of it is in the shipped code's input path.
     { id = "RUSTSEC-2024-0436", reason = "compile-time proc macro only, no runtime or input exposure; arrives through rav1e and pulp" },

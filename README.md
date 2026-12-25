@@ -17,6 +17,25 @@ text, a table, a tree or a list) with no window and no toolkit; each format is a
 draws such a page in a Dioxus window with the `ui` components. The viewer below is built on crates of its
 own.
 
+What the library opens, by feature (those marked * are not on by default):
+
+| Feature | Formats | Shown as |
+|---|---|---|
+| `image` | PNG, JPEG, GIF, WebP, BMP, TIFF, ICO, TGA, QOI, Radiance HDR (tone mapped), ICNS (largest icon), Photoshop PSD (flattened picture; not PSB) | a picture |
+| `exr`* | OpenEXR (tone mapped) | a picture |
+| `jxl`* | JPEG XL (first frame) | a picture |
+| `svg` | SVG | a picture |
+| `pdf` | PDF | pictures, a page each |
+| `text` | text in any likely encoding | lines |
+| `markdown` | Markdown, formatted; nothing it names is fetched | styled lines |
+| `code`* | source code, syntax marked | styled lines |
+| `table` | CSV, TSV, XLSX, XLSB, XLS, ODS | a table |
+| `tree` | JSON, JSON Lines | a tree |
+| `archive` | zip, 7z, tar and compressed tar | a list |
+| `font` | TrueType, OpenType, WOFF, WOFF2 | a picture |
+| `media` | audio and video, facts and cover | a picture or facts |
+| `office`, `book` | office documents, EPUB, CBZ | facts and pictures |
+
 ## Build from source
 
 You need `rustup` (the toolchain in `rust-toolchain.toml` is installed on first use), `git`, `pkg-config`

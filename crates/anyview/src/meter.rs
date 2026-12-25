@@ -92,7 +92,7 @@ impl Meter {
     }
 
     /// The whole file from its start.
-    #[cfg(any(feature = "font", feature = "pdf", feature = "svg"))]
+    #[cfg(any(feature = "font", feature = "image", feature = "pdf", feature = "svg"))]
     pub(crate) fn whole(&mut self) -> Result<Vec<u8>> {
         // Said before a byte is read when it is already known.
         if self.length()? > self.left {
@@ -102,7 +102,12 @@ impl Meter {
     }
 
     /// When this call must be done.
-    #[cfg(any(feature = "font", feature = "pdf"))]
+    #[cfg(any(
+        feature = "code",
+        feature = "font",
+        feature = "markdown",
+        feature = "pdf"
+    ))]
     pub(crate) fn deadline(&self) -> Instant {
         self.deadline
     }

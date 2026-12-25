@@ -5,6 +5,13 @@ versioning, with pre-releases while the program is in beta.
 
 ## Unreleased
 
+### Library
+
+- Pictures: TGA, QOI, Radiance HDR, ICNS and Photoshop (flattened picture) with the `image` feature; OpenEXR with the new `exr` feature and JPEG XL with `jxl`, neither on by default. HDR and EXR are tone mapped (extended Reinhard, white at the brightest value and never below 1, then sRGB).
+- Markdown is shown formatted (`markdown`, on by default): a `.md` file's page holds the text a reader sees, not its source.
+- Source code has its syntax marked (`code`, not on by default).
+- `Text` has `spans`, `lines` and `wraps`, with `Span` and `Role` to say what a part is, and the card draws them in colours that follow light and dark.
+
 ### Plugins
 
 - The plugins are Extensions: each installs as a folder with one manifest under `share/anyview/extensions/` (`io.github.PoHsuanLai.anyview.Ffmpeg`, `.Heif`, `.Raw` and `.Mpv`). The old `share/anyview/plugins/*.toml` files are no longer read, so a plugin package of your own should install to `share/anyview/extensions/<id>/extension.toml`.

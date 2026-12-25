@@ -19,9 +19,10 @@ planned has no directory yet; its row is the rule it will carry.
 
 | Layer | Crate | Status | Purpose |
 | --- | --- | --- | --- |
-| L0 | `anyview` | exists | the library: looks into any file and gives something to draw for it, inside limits; plain types, a feature for each family of formats, no crate of this workspace and no toolkit |
+| L0 | `anyview` | exists | the library: looks into any file and gives something to draw for it, inside limits; plain types, a feature for each family of formats, no crate of this workspace but `anyview-psd` and no toolkit |
 | L0 | `anyview-core` | exists | pure vocabulary: kinds, sniffing, units, sequence, actions, edits, exports, view memory, the `Peek` trait |
 | L0 | `anyview-plugin-protocol` | exists | the plugin protocol, version 1: its messages and the length-prefixed JSON frames they travel in; the one crate a plugin author depends on |
+| L0 | `anyview-psd` | exists | the flattened picture of a Photoshop file, read by the library and by `anyview-image`; plain bytes in, RGBA8 out, no crate of this workspace |
 | L1 | `anyview-store` | exists | the read half of the viewer's memory, the recently-viewed history the launcher reads (`History`, `HistoryEntry`, `read_history`, `ResumeLabel`) |
 | L1 | `anyview-store-writer` | exists | the write half, in this repository: the history writer and its cap, per-file view memory, the save pipeline (`Pending` to `BackedUp` to `Written`) with the versions store of kept originals under `<state>/anyview/versions`, the no-replace name claim and the file details; the shared types are `anyview-store`'s |
 | L1 | `anyview-image` | exists | raster and vector images: decode to upright RGBA8, a downscaled peek with EXIF facts, encode for export, lossless JPEG rotation |
@@ -68,7 +69,7 @@ planned has no directory yet; its row is the rule it will carry.
 | `anyview-runtime` | `anyview-core` (`work::Backend`, `Ticket`, `Stop`); `thiserror` |
 | `anyview-media-host` | `anyview-core`, `anyview-media` (feature `player`; with `audio`, the built-in audio player), `anyview-platform` (without `desktop`: the `MediaSession` trait and the now-playing vocabulary; no bus), `anyview-plugin` (`Subject`, `MissingPlugin`, `Installed`), `anyview-runtime` (`Actor`, `Mailbox`), `anyview-ui` (`MediaHost`, `MediaNotice` and the rest of the seam it implements), `ui-components` (`ImageSource`), `ui-blitz` (`AppHandle`, `TextureHandle`); `tokio` (the hub's channels and timeout) and `thiserror` |
 | `anyview-media` | `anyview-core`, `ui-core` (`Word`, for the closed vocabularies); with `audio`, `symphonia` (the decoders `anyview-peek` already links for probing) and `cpal` (the sound card) |
-| `anyview-image` | `anyview-core`, `base-words` (`Word`, for the facts' labels) |
+| `anyview-image` | `anyview-core`, `anyview-psd` (a Photoshop file's flattened picture), `base-words` (`Word`, for the facts' labels) |
 | `anyview-text` | `anyview-core`, `anyview-fs` (`OpenFile`, for a window of lines read by offset), `ui-core` (`Word` for token classes, and `base64` for `data:` URLs) |
 | `anyview-system` | `anyview-core`, `anyview-platform` (`Env`, `BusRoute`, `PlatformError`, `ThumbPixels`, `file_uri`), `anyview-plugin`, `anyview-plugin-protocol`, `base-fs` (the cover's atomic write, the capped read of a manifest), `base-testkit` (the private bus), `base-words` (`Word` for the closed vocabularies); with `desktop`, `zbus`, `memfd`, `futures-util` and `percent-encoding` |
 | `anyview-store-writer` | `anyview-core`, `anyview-store` (the shared types and the read of the history), `base-fs` (capped reads, atomic writes and moving a damaged file aside), `base-time` (`UnixSeconds`) (and `rustix`, for the no-replace rename, extended attributes and `kill(pid, 0)`: safe wrappers, no `unsafe` here) |

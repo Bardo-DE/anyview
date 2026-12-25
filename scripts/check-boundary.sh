@@ -281,7 +281,8 @@ fi
 # dependency on a crate not listed here is a leak; so is one the crate no longer has, so the table
 # stays exact.
 EDGES=(
-  "anyview: "
+  "anyview: anyview-psd"
+  "anyview-psd: "
   "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui base-fs ui-blitz ui-components ui-helpers ui-host-hooks"
   "anyview-core: base-words keymap ui-core"
   "anyview-store: anyview-core base-fs"
@@ -289,7 +290,7 @@ EDGES=(
   "anyview-machines: anyview-core base-machine base-words keymap ui-core"
   "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-machine base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"
   "anyview-pane: anyview-core anyview-media anyview-media-host anyview-peek anyview-store anyview-store-writer anyview-ui base-machine ui-components"
-  "anyview-image: anyview-core base-words"
+  "anyview-image: anyview-core anyview-psd base-words"
   "anyview-text: anyview-core anyview-fs base-words ui-core"
   "anyview-platform: anyview-core base-fs base-words base-xdg"
   "anyview-peek: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-text base-words ui-blitz ui-components ui-core"

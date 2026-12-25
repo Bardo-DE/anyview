@@ -1,4 +1,6 @@
 use std::fmt;
+use std::ops::Range;
+use std::sync::Arc;
 
 /// A width and a height, in pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -99,18 +101,182 @@ impl fmt::Debug for Image {
 pub struct Text {
     text: String,
     complete: bool,
+    wraps: bool,
+    spans: Vec<Span>,
+}
+
+/// What a part of a [`Text`] is, for a program to colour. It names no colour: one reads on a light
+/// ground and on a dark one by the program's own choice.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum Role {
+    /// Nothing more than words: a span of it is there for its emphasis or its link.
+    #[default]
+    Plain,
+    /// A keyword of a programming language.
+    Keyword,
+    /// An operator.
+    Operator,
+    /// A string literal.
+    String,
+    /// An escape inside a string.
+    Escape,
+    /// A comment, and HTML written inside Markdown, which is shown and not read.
+    Comment,
+    /// A number.
+    Number,
+    /// A named constant, such as `true`.
+    Constant,
+    /// The name of a type.
+    Type,
+    /// The name of a function.
+    Function,
+    /// A variable or a parameter.
+    Variable,
+    /// Brackets, commas and the like.
+    Punctuation,
+    /// An attribute or annotation.
+    Attribute,
+    /// The name of a markup tag.
+    Tag,
+    /// A heading.
+    Heading,
+    /// Code set in a document whose language is not marked.
+    Code,
+    /// Words quoted from elsewhere.
+    Quote,
+    /// A sign that lays the text out and is not part of it: a list's bullet, a quote's bar, the
+    /// rules of a table.
+    Marker,
+    /// A line a diff adds.
+    Inserted,
+    /// A line a diff removes.
+    Deleted,
+}
+
+/// A part of a [`Text`] that is more than words.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Span {
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+    pub(crate) role: Role,
+    pub(crate) strong: bool,
+    pub(crate) emphasis: bool,
+    pub(crate) struck: bool,
+    pub(crate) link: Option<Arc<str>>,
+}
+
+impl Span {
+    /// The bytes of [`Text::as_str`] it covers.
+    #[must_use]
+    pub fn range(&self) -> Range<usize> {
+        self.start..self.end
+    }
+
+    /// What it is.
+    #[must_use]
+    pub fn role(&self) -> Role {
+        self.role
+    }
+
+    /// Whether it is set strongly, as in bold.
+    #[must_use]
+    pub fn is_strong(&self) -> bool {
+        self.strong
+    }
+
+    /// Whether it is set with emphasis, as in italics.
+    #[must_use]
+    pub fn is_emphasis(&self) -> bool {
+        self.emphasis
+    }
+
+    /// Whether it is struck through.
+    #[must_use]
+    pub fn is_struck(&self) -> bool {
+        self.struck
+    }
+
+    /// Where it links to, as the file writes it. Nothing has followed or checked it: it may be
+    /// relative, or of a scheme a program should not open.
+    #[must_use]
+    pub fn link(&self) -> Option<&str> {
+        self.link.as_deref()
+    }
 }
 
 impl Text {
     #[cfg(feature = "text")]
     pub(crate) fn new(text: String, complete: bool) -> Self {
-        Self { text, complete }
+        Self {
+            text,
+            complete,
+            wraps: false,
+            spans: Vec::new(),
+        }
     }
 
-    /// The text.
+    /// `spans` are in order, none over another, each on character boundaries of `text`.
+    #[cfg(any(feature = "code", feature = "markdown"))]
+    pub(crate) fn styled(text: String, complete: bool, wraps: bool, spans: Vec<Span>) -> Self {
+        Self {
+            text,
+            complete,
+            wraps,
+            spans,
+        }
+    }
+
+    /// The text. That of formatted Markdown is what a reader sees, without its markup.
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.text
+    }
+
+    /// The parts that are more than words, in order and none over another. A text with nothing
+    /// marked has none.
+    #[must_use]
+    pub fn spans(&self) -> &[Span] {
+        &self.spans
+    }
+
+    /// The lines of the text, each as the runs it is made of: the words, and the span that covers
+    /// them when one does. An empty line has no run.
+    pub fn lines(&self) -> impl Iterator<Item = Vec<(&str, Option<&Span>)>> {
+        let mut start = 0;
+        let mut spans = self.spans.as_slice();
+        self.text.split_terminator('\n').map(move |line| {
+            let end = start + line.len();
+            while let Some((first, rest)) = spans.split_first()
+                && first.end <= start
+            {
+                spans = rest;
+            }
+            let mut runs = Vec::new();
+            let mut from = start;
+            for span in spans.iter().take_while(|span| span.start < end) {
+                let (first, last) = (span.start.max(from), span.end.min(end));
+                if first > from {
+                    runs.push((&self.text[from..first], None));
+                }
+                if last > first {
+                    runs.push((&self.text[first..last], Some(span)));
+                    from = last;
+                }
+            }
+            if from < end {
+                runs.push((&self.text[from..end], None));
+            }
+            start = end + 1;
+            runs
+        })
+    }
+
+    /// Whether its lines are paragraphs, to be wrapped to the width there is, and not lines to be
+    /// kept as they are.
+    #[must_use]
+    pub fn wraps(&self) -> bool {
+        self.wraps
     }
 
     /// Whether this is the whole text, not its start.

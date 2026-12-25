@@ -9,15 +9,28 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["archive", "book", "font", "image", "media", "office", "pdf", "svg", "table", "text", "tree"]
+default = [
+    "archive", "book", "font", "image", "markdown", "media", "office", "pdf", "svg", "table", "text",
+    "tree",
+]
 # What is in an archive: zip, 7z, tar, and tar or one file in gzip, bzip2, xz or Zstandard.
 archive = ["dep:bzip2", "dep:flate2", "dep:ruzstd", "dep:sevenz-rust2", "dep:tar", "dep:xz4rust", "dep:zip"]
 # Books: the cover of an EPUB and the pages of a comic (CBZ).
 book = ["dep:percent-encoding", "dep:roxmltree", "dep:zip", "image"]
+# Source code with its syntax marked, by the file's first line or name. Not on by default: the
+# syntaxes are a megabyte in the binary.
+code = ["dep:syntect", "dep:two-face", "text"]
+# OpenEXR pictures, tone mapped. Not on by default.
+exr = ["image", "image/exr"]
 # Fonts, shown by a few lines set in them: TrueType, OpenType, WOFF, WOFF2.
 font = ["dep:flate2", "dep:skrifa", "dep:tiny-skia", "dep:wuff"]
-# Pictures: PNG, JPEG, GIF, WebP, BMP, TIFF, ICO.
-image = ["dep:image"]
+# Pictures: PNG, JPEG, GIF, WebP, BMP, TIFF, ICO, TGA, QOI, Radiance HDR (tone mapped), ICNS (its
+# largest icon) and Photoshop (the flattened picture).
+image = ["dep:anyview-psd", "dep:icns", "dep:image"]
+# JPEG XL pictures. Not on by default.
+jxl = ["image", "dep:jxl-oxide"]
+# Markdown shown formatted.
+markdown = ["dep:pulldown-cmark", "text"]
 # What an audio or video file says about itself and the cover it carries: MP3, AAC, FLAC, Ogg, Opus,
 # WAV, AIFF, MP4, QuickTime, Matroska, WebM. Nothing is played.
 media = ["dep:lofty", "dep:matroska-demuxer", "dep:mp4parse", "image"]
@@ -37,6 +50,7 @@ tree = ["dep:serde", "dep:serde_json", "text"]
 text = ["dep:chardetng", "dep:encoding_rs"]
 
 [dependencies]
+anyview-psd = { workspace = true, optional = true }
 bzip2 = { workspace = true, optional = true }
 calamine = { version = "0.39", default-features = false, optional = true }
 cfb = { version = "0.16", optional = true }
@@ -44,11 +58,17 @@ chardetng = { workspace = true, optional = true }
 csv = { workspace = true, optional = true }
 encoding_rs = { workspace = true, optional = true }
 flate2 = { workspace = true, optional = true }
-image = { version = "0.25.6", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"], optional = true }
+# The icons of an Apple icon family. Without its own PNG reader: `image` reads those.
+icns = { workspace = true, optional = true }
+image = { version = "0.25.6", default-features = false, features = ["bmp", "gif", "hdr", "ico", "jpeg", "png", "qoi", "tga", "tiff", "webp"], optional = true }
+# JPEG XL decoder, pure Rust: MIT OR Apache-2.0. Without rayon: a call stays on its own thread.
+jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
 lofty = { version = "0.26", default-features = false, optional = true }
 matroska-demuxer = { version = "0.8.3", optional = true }
 mp4parse = { workspace = true, optional = true }
 percent-encoding = { workspace = true, optional = true }
+# Markdown parser: MIT. 0.13.6 is past RUSTSEC-2026-0414 and -0433 (wikilinks, which are not on).
+pulldown-cmark = { version = "0.13.6", default-features = false, optional = true }
 pdfrum = { workspace = true, features = ["codecs-all", "system-fonts"], optional = true }
 quick-xml = { version = "0.42", optional = true }
 resvg = { workspace = true, features = ["raster-images"], optional = true }
@@ -58,8 +78,13 @@ serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sevenz-rust2 = { version = "0.21.6", default-features = false, optional = true }
 skrifa = { workspace = true, optional = true }
+# Highlighter: MIT, with the pure-Rust regex engine.
+syntect = { version = "5.3", default-features = false, features = ["parsing", "regex-fancy"], optional = true }
 tar = { version = "0.4.46", default-features = false, optional = true }
 tiny-skia = { version = "0.12", optional = true }
+# The syntaxes `bat` has, TOML and TypeScript among them, which syntect's own set lacks: MIT OR
+# Apache-2.0, each syntax under its own permissive licence (`two_face::acknowledgement`).
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"], optional = true }
 wuff = { version = "0.2.10", optional = true }
 xz4rust = { version = "0.2.3", features = ["no_unsafe"], optional = true }
 zip = { workspace = true, optional = true }
@@ -69,7 +94,7 @@ lzma-rust2 = { version = "0.19", default-features = false, features = ["encoder"
 cfb = "0.16"
 flate2 = { workspace = true }
 font-test-data = "0.10"
-image = { version = "0.25.6", default-features = false, features = ["jpeg", "png"] }
+image = { version = "0.25.6", default-features = false, features = ["exr", "hdr", "jpeg", "png", "qoi", "tga"] }
 sevenz-rust2 = { version = "0.21.6", default-features = false, features = ["compress"] }
 tar = { version = "0.4.46", default-features = false }
 tempfile = { workspace = true }
@@ -95,6 +120,14 @@ required-features = ["archive", "book", "office"]
 [[test]]
 name = "pdf"
 required-features = ["pdf"]
+
+[[test]]
+name = "pictures"
+required-features = ["image"]
+
+[[test]]
+name = "styled"
+required-features = ["markdown"]
 
 [[test]]
 name = "svg"

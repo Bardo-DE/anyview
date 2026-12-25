@@ -1,5 +1,10 @@
-//! Plain text, in whatever encoding it is in.
+//! Plain text, in whatever encoding it is in, shown as source code or Markdown when its first line
+//! or its name says it is one.
 
+#[cfg(feature = "code")]
+use super::code;
+#[cfg(feature = "markdown")]
+use super::markdown;
 use super::{Format, Unopened};
 use crate::meter::Meter;
 use crate::{Fact, Kind, Page, Result, Size, Text};
@@ -13,6 +18,20 @@ pub(crate) struct Plain {
     encoding: &'static Encoding,
 }
 
+/// A text and what it is written in.
+struct Written {
+    text: Plain,
+    form: Form,
+}
+
+enum Form {
+    Lines,
+    #[cfg(feature = "markdown")]
+    Markdown,
+    #[cfg(feature = "code")]
+    Code(&'static syntect::parsing::SyntaxReference),
+}
+
 pub(super) fn open(
     file: &Unopened<'_>,
     _: &mut Meter,
@@ -21,16 +40,50 @@ pub(super) fn open(
     if !Plain::claims(file.head) {
         return Ok(None);
     }
-    Ok(Some(Box::new(Plain::open(file.head, facts))))
+    Ok(Some(Box::new(Written {
+        text: Plain::open(file.head, facts),
+        form: form_of(file),
+    })))
 }
 
-impl Format for Plain {
+/// What the text is written in: what its first line says, and failing that its name.
+#[cfg_attr(
+    not(any(feature = "code", feature = "markdown")),
+    allow(unused_variables, reason = "plain lines are all there is")
+)]
+fn form_of(file: &Unopened<'_>) -> Form {
+    #[cfg(feature = "code")]
+    if let Some(syntax) = code::of_first_line(file.head) {
+        return Form::Code(syntax);
+    }
+    #[cfg(feature = "markdown")]
+    if file.is_named(&["md", "markdown", "mdown", "mkd"]) {
+        return Form::Markdown;
+    }
+    #[cfg(feature = "code")]
+    if let Some(syntax) = file.name().and_then(code::of_name) {
+        return Form::Code(syntax);
+    }
+    Form::Lines
+}
+
+impl Format for Written {
     fn kind(&self) -> Kind {
         Kind::Text
     }
 
     fn page(&self, meter: &mut Meter, _: usize, _: Size) -> Result<Page> {
-        self.read(meter).map(Page::Text)
+        let text = self.text.read(meter)?;
+        Ok(Page::Text(match self.form {
+            Form::Lines => text,
+            #[cfg(feature = "markdown")]
+            Form::Markdown => markdown::formatted(&text, meter.deadline()),
+            #[cfg(feature = "code")]
+            Form::Code(syntax) => {
+                let spans = code::spans(syntax, text.as_str(), meter.deadline());
+                Text::styled(text.as_str().to_owned(), text.is_complete(), false, spans)
+            }
+        }))
     }
 }
 

@@ -21,6 +21,7 @@ encode = ["dep:ravif", "dep:img-parts"]
 [dependencies]
 base-words = { workspace = true }
 anyview-core = {path = "../anyview-core"}
+anyview-psd = { workspace = true }
 # The pinned block enables png and jpeg; the other formats the viewer opens are added here.
 image = { workspace = true, features = ["bmp", "exr", "gif", "hdr", "ico", "jpeg", "png", "qoi", "tga", "tiff", "webp"] }
 img-parts = { workspace = true, optional = true }

@@ -1,0 +1,12 @@
+[package]
+name = "anyview-psd"
+description = "Reads the flattened picture a Photoshop file keeps beside its layers, out of bytes in memory."
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

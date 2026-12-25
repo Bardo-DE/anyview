@@ -21,7 +21,25 @@
   font-family:var(--font-code); font-size:var(--fs-help); line-height:1.45; color:var(--ink-soft);
   background:var(--surface); border:var(--hair) solid var(--line-soft); border-radius:var(--r-small); }
 .anyview-line{ white-space:pre; }
+/* Paragraphs, as formatted Markdown has them, wrap and are set in the window's own face. */
+.anyview-lines[*|data-wraps]{ font-family:inherit; color:var(--ink); }
+.anyview-lines[*|data-wraps] .anyview-line{ white-space:pre-wrap; }
+/* What a part of a text is, in colours that follow light and dark. */
+.anyview-line [*|data-role="keyword"]{ color:var(--c-violet-deep); }
+.anyview-line [*|data-role="string"], .anyview-line [*|data-role="escape"], .anyview-line [*|data-role="inserted"]{ color:var(--c-green-deep); }
+.anyview-line [*|data-role="number"], .anyview-line [*|data-role="constant"]{ color:var(--c-amber-deep); }
+.anyview-line [*|data-role="type"], .anyview-line [*|data-role="tag"], .anyview-line [*|data-role="function"], .anyview-line [*|data-role="heading"]{ color:var(--c-blue-deep); }
+.anyview-line [*|data-role="attribute"], .anyview-line [*|data-role="deleted"]{ color:var(--c-red-deep); }
+.anyview-line [*|data-role="operator"], .anyview-line [*|data-role="punctuation"], .anyview-line [*|data-role="comment"],
+.anyview-line [*|data-role="quote"], .anyview-line [*|data-role="marker"]{ color:var(--ink-faint); }
+.anyview-line [*|data-role="comment"]{ font-style:italic; }
+.anyview-line [*|data-role="code"]{ font-family:var(--font-code); }
+.anyview-line [*|data-strong]{ font-weight:600; }
+.anyview-line [*|data-emphasis]{ font-style:italic; }
+.anyview-line [*|data-struck]{ text-decoration:line-through; }
+.anyview-line [*|data-link]{ color:var(--c-blue-deep); text-decoration:underline; }
 /* In the scrolling box nothing is cut at the box: a line or a column runs as far as it is long.
    The grid is to look at only, so a press in it is the box's and gives the box the keyboard. */
 .anyview-scroll > .anyview-lines{ flex:none; align-self:auto; min-width:100%; max-height:none; overflow:visible; }
+.anyview-scroll > .anyview-lines[*|data-wraps]{ align-self:stretch; min-width:0; }
 .anyview-scroll > .anyview-grid{ flex:none; align-self:auto; min-width:100%; max-height:none; overflow:visible; pointer-events:none; }

@@ -3,10 +3,10 @@
 
 use super::ceiling::Ceiling;
 use super::colour::{ColourInfo, ColourModel};
-use super::photoshop::{self, Gap};
 use crate::error::ImageError;
 use crate::pixels::Rgba8;
 use anyview_core::{PixelLen, PixelSize};
+use anyview_psd::Gap;
 use icns::{Encoding, IconFamily, IconType, PixelFormat};
 use std::io::Cursor;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -17,21 +17,15 @@ fn decode_error(reason: impl std::fmt::Display) -> ImageError {
     }
 }
 
-/// The size a Photoshop file declares: its header is a fixed 26 bytes (signature, version,
-/// channels, then height and width as big-endian words).
+/// The size a Photoshop file declares.
 pub(crate) fn psd_size(bytes: &[u8]) -> Result<PixelSize, ImageError> {
-    let word = |at: usize| {
-        bytes
-            .get(at..at + 4)
-            .and_then(|b| <[u8; 4]>::try_from(b).ok())
-            .map(u32::from_be_bytes)
-    };
-    match (bytes.get(..4), word(14), word(18)) {
-        (Some(b"8BPS"), Some(height), Some(width)) => Ok(PixelSize {
+    match anyview_psd::size(bytes) {
+        Ok((width, height)) => Ok(PixelSize {
             width: PixelLen(width),
             height: PixelLen(height),
         }),
-        _ => Err(decode_error("not a Photoshop header")),
+        Err(Gap::Damaged(reason)) => Err(decode_error(reason)),
+        Err(Gap::Unsupported) => Err(decode_error("not a Photoshop header")),
     }
 }
 
@@ -66,7 +60,7 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> &str {
 pub(crate) fn psd(bytes: &[u8], ceiling: Ceiling) -> Result<(Rgba8, ColourInfo), ImageError> {
     let (size, per_pixel) = psd_cost(bytes)?;
     ceiling.admit(size, per_pixel)?;
-    let (width, height, pixels) = match photoshop::composite(bytes) {
+    let (width, height, pixels) = match anyview_psd::composite(bytes) {
         Ok(composite) => composite,
         Err(Gap::Damaged(reason)) => return Err(decode_error(reason)),
         Err(Gap::Unsupported) => catch_unwind(AssertUnwindSafe(|| {

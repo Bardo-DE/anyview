@@ -82,32 +82,33 @@ anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
 
 # The `ui` library, pinned by one tag: the one place to bump it is every line that names it. The
 # blitz, dioxus, vello and pdfrum forks it is built on are in [patch.crates-io] below.
-base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 # The timed state machine and its clock: what every machine of the viewer is.
-base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 # The wgpu adapter choice the player's background device and the tests make.
-blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1", default-features = false }
-keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2", default-features = false }
+keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 # The design system and its Blitz host, and the test driver and lint (dev-dependencies only).
-ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
-ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
+ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 # What a component calls on the document that hosts it: the styles guard, the clipboard, the app and
 # window control, the runtime spawner.
-ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 # The missing-helper prompt: the sheet (ui-shell, drawn by the views) and the catalog, probe and
 # PackageKit install behind it (ui-helpers; its `desktop` PackageKit backend is the binary's).
-ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1", default-features = false }
-ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2", default-features = false }
+ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.2" }
 
 # Dioxus, renderer-free.
+debug_timer = { git = "https://github.com/Bardo-DE/blitz", rev = "5693e94d4c7f78c3b962bfe9132a9c8fb420f778" }
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["macro", "html", "hooks", "signals"] }
 # SSR renders for component goldens and markup lint (dev-dependency in consumers).
 dioxus-ssr = { version = "0.8.0-alpha.4" }

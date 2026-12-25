@@ -18,6 +18,11 @@ versioning, with pre-releases while the program is in beta.
 - While the sidebar has the keyboard, Home, End and the arrows move in its list only; they no longer turn the page as well. Press the page to give it the keyboard.
 - The look follows what the system prefers (light or dark, contrast, reduced motion, accent colour), on Linux, macOS and Windows, and `~/.config/anyview/style.css`. A theme, accent or look set in a desktop's Settings is no longer read.
 
+### Windows
+
+- In a low window the Export dialog keeps Cancel and Export in view; its options scroll.
+- Closing a menu or the search card with the mouse gives the keyboard back to the document, and a press let go somewhere else presses nothing.
+
 ### Recordings
 
 - Trim… (⌘T, the palette and the right-click menu) trims a video or a song in place, as QuickTime Player does. A bar comes up over the player with two yellow handles on a track the length of the recording; drag them to choose the part to keep, Space plays just that part, Return (Trim) applies it and Esc leaves. The player then shows only the part kept, and ⌘S saves it over the file with the original kept as a version to go back to with Revert To. Leaving a trimmed recording asks Save or Don't Save, and ⌘Z takes the trim back before it is saved. A video is cut at the keyframe at or before the start; a song is cut to the sample, written again in its own format at the quality it had when it could not be copied exactly. Without the FFmpeg plugin, Trim… offers to install it. Save a Copy and Revert To are now in the menus of recordings too.

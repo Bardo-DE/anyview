@@ -781,6 +781,11 @@ fn marking_a_start_and_an_end_cuts_the_export_there() {
         said.contains("Range") && said.contains("Trim marks"),
         "{said}"
     );
+    let export = ".viewer-sheet-buttons .ds-button:nth-child(2)";
+    assert!(
+        harness.hits(harness.centre(export).unwrap(), export),
+        "the buttons are in view however long the options are"
+    );
     harness.send(Input::click(
         harness
             .centre(".viewer-sheet-buttons .ds-button:nth-child(2)")

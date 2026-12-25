@@ -4,12 +4,12 @@
 
 use super::doc::MediaDoc;
 use super::panel::{clock_text, speed_text};
+use crate::capsule::RankedSlot;
+use crate::capsule::{CapsuleSlot, LevelSlot, ScrubSlot};
 use crate::families::view::StageCx;
 use crate::{AfterScrub, Command, ControlOffer, MediaStage, Stage, StageCommand, TrimWindow};
 use anyview_core::{FileAction, FormatKind, MediaLength, MediaTime, Volume};
 use base_ids::Fraction;
-use ui_components::components::chrome::capsule::model::{CapsuleSlot, LevelSlot, ScrubSlot};
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::components::controls::scrubber_model::BufferedRange;
 use ui_components::motion::spring::Millis;
 use ui_components::prelude::Icon;

@@ -219,8 +219,8 @@ pub enum TextIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for TextIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for TextIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         TextIn::Elapsed
     }
 }

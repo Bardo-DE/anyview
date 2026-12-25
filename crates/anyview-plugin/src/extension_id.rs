@@ -1,24 +1,52 @@
-//! The Extension ids of the plugins this repository ships. They are reverse DNS, as every
-//! Extension's is; before they became Extensions the same plugins were flat manifests named by a
-//! short id (`heif.toml`), which discovery still reads for one release and maps to these.
+//! The Extension ids of the plugins this repository ships, the folders Extensions are found in,
+//! and the names both had in installs made before the project left the Bardo desktop.
 
+use crate::manifest::PluginId;
 use crate::missing::Package;
 
-/// The short id a flat manifest used, and the Extension id it is now.
-const SHIPPED: [(&str, &str); 4] = [
-    ("ffmpeg", "org.bardo.anyview.Ffmpeg"),
-    ("heif", "org.bardo.anyview.Heif"),
-    ("raw", "org.bardo.anyview.Raw"),
-    ("mpv", "org.bardo.anyview.Mpv"),
+/// The folders under a data directory that hold one folder for each Extension: the viewer's own,
+/// then the one installs made under the earlier name used.
+pub const EXTENSION_FOLDERS: [&str; 2] = ["anyview/extensions", "bardo/extensions"];
+
+/// The ids the shipped plugins had under the earlier name, and what each is now.
+const RENAMED: [(&str, &str); 4] = [
+    (
+        "org.bardo.anyview.Ffmpeg",
+        "io.github.PoHsuanLai.anyview.Ffmpeg",
+    ),
+    (
+        "org.bardo.anyview.Heif",
+        "io.github.PoHsuanLai.anyview.Heif",
+    ),
+    ("org.bardo.anyview.Raw", "io.github.PoHsuanLai.anyview.Raw"),
+    ("org.bardo.anyview.Mpv", "io.github.PoHsuanLai.anyview.Mpv"),
 ];
 
-/// The Extension id of the shipped plugin whose flat manifest was called `short`, or `None` for
-/// any other id.
+/// `id` as it is now: the new one for a shipped plugin's earlier id, and `id` itself otherwise.
+#[must_use]
+pub fn current_id(id: PluginId) -> PluginId {
+    RENAMED
+        .iter()
+        .find(|(old, _)| *old == id.as_str())
+        // Every id of the table parses (tested below), so nothing is lost here.
+        .and_then(|(_, new)| PluginId::parse_dotted(new).ok())
+        .unwrap_or(id)
+}
+
+/// The short name of each shipped plugin, as its package has it, and its Extension id.
+const SHIPPED: [(&str, &str); 4] = [
+    ("ffmpeg", "io.github.PoHsuanLai.anyview.Ffmpeg"),
+    ("heif", "io.github.PoHsuanLai.anyview.Heif"),
+    ("raw", "io.github.PoHsuanLai.anyview.Raw"),
+    ("mpv", "io.github.PoHsuanLai.anyview.Mpv"),
+];
+
+/// The Extension id of the shipped plugin called `short`, or `None` for any other name.
 #[must_use]
 pub fn shipped_extension_id(short: &str) -> Option<&'static str> {
     SHIPPED
         .iter()
-        .find(|(old, _)| *old == short)
+        .find(|(name, _)| *name == short)
         .map(|(_, id)| *id)
 }
 
@@ -32,7 +60,6 @@ pub fn package_extension_id(package: Package) -> Option<&'static str> {
 mod tests {
     use super::*;
     use crate::handles::Subject;
-    use crate::manifest::PluginId;
     use crate::missing::{Package, suggested_package};
     use anyview_core::{FormatKind, Mime};
     use anyview_plugin_protocol::Capability;
@@ -47,25 +74,25 @@ mod tests {
                 Capability::Probe,
                 FormatKind::Video,
                 None,
-                "org.bardo.anyview.Ffmpeg",
+                "io.github.PoHsuanLai.anyview.Ffmpeg",
             ),
             (
                 Capability::Play,
                 FormatKind::Audio,
                 None,
-                "org.bardo.anyview.Mpv",
+                "io.github.PoHsuanLai.anyview.Mpv",
             ),
             (
                 Capability::Decode,
                 FormatKind::Raster,
                 Some(&heic),
-                "org.bardo.anyview.Heif",
+                "io.github.PoHsuanLai.anyview.Heif",
             ),
             (
                 Capability::Decode,
                 FormatKind::Raster,
                 Some(&raw),
-                "org.bardo.anyview.Raw",
+                "io.github.PoHsuanLai.anyview.Raw",
             ),
         ];
         for (capability, kind, mime, want) in cases {
@@ -73,6 +100,29 @@ mod tests {
             let id = package_extension_id(package).unwrap();
             assert_eq!(id, want);
             assert!(PluginId::parse_dotted(id).is_ok(), "{id}");
+        }
+    }
+
+    #[test]
+    fn an_earlier_id_is_taken_as_the_new_one_and_any_other_stays() {
+        // the id a manifest says, and the one the viewer knows it by
+        let cases = [
+            (
+                "org.bardo.anyview.Ffmpeg",
+                "io.github.PoHsuanLai.anyview.Ffmpeg",
+            ),
+            (
+                "org.bardo.anyview.Heif",
+                "io.github.PoHsuanLai.anyview.Heif",
+            ),
+            ("org.bardo.anyview.Raw", "io.github.PoHsuanLai.anyview.Raw"),
+            ("org.bardo.anyview.Mpv", "io.github.PoHsuanLai.anyview.Mpv"),
+            ("org.example.Paper", "org.example.Paper"),
+            ("org.bardo.anyview.Other", "org.bardo.anyview.Other"),
+        ];
+        for (said, known) in cases {
+            let id = current_id(PluginId::parse_dotted(said).unwrap());
+            assert_eq!(id.as_str(), known, "{said}");
         }
     }
 }

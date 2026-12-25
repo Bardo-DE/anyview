@@ -3,7 +3,7 @@
 anyview is a file viewer for Linux desktops (it also compiles for macOS and Windows): images, PDF, text and code, Markdown, tables, JSON, audio and
 video, fonts, archives and books (EPUB and CBZ) in one window, and the same format library as the launcher's
 preview pane. It is a Rust workspace written in layers, from the pure vocabulary (`anyview-core`) up to the
-app, and builds on the Bardo design system. `ARCHITECTURE.md` is the map, `CONVENTIONS.md` the rules,
+app, and builds on the [`ui`](https://github.com/Bardo-DE/ui) design system. `ARCHITECTURE.md` is the map, `CONVENTIONS.md` the rules,
 `FINDINGS.md` the open items, `CHANGELOG.md` what changed. This is a beta: version 0.1.0-beta.1.
 
 anyview links no codec library. Video, HEIC and camera raw files are handled by your own tools through
@@ -14,8 +14,8 @@ audio formats are decoded in pure Rust and play with nothing installed.
 
 Two crates here are for other programs. `crates/anyview` opens a file and gives its pages as values (a picture,
 text, a table, a tree or a list) with no window and no toolkit; each format is a feature. `crates/anyview-card`
-draws such a page in a Dioxus window with the [`ui`](https://github.com/Bardo-DE/ui) components, in a workspace of its own, as
-its Dioxus is newer than the viewer's. The viewer below is built on crates of its own.
+draws such a page in a Dioxus window with the `ui` components. The viewer below is built on crates of its
+own.
 
 ## Build from source
 
@@ -30,15 +30,14 @@ cargo build --release --locked
 target/release/anyview --version
 ```
 
-bardo (the desktop's crates in one repository: the design system, the settings, the plugin host and the
-viewer's own libraries), the Blitz, vello and anyrender forks are git dependencies
-pinned by tag or revision in `Cargo.toml` and `Cargo.lock`: cargo fetches them, and nothing needs to sit next to this
-checkout. The pins live in `[workspace.dependencies]`; the bardo crates (`ui-components`, `ui-core`,
-`ui-blitz`, `ui-settings`, `ui-harness`, `ui-lint`) are the lines that name its tag.
+The `ui` components and the Blitz, Dioxus, vello and anyrender forks are git dependencies pinned by tag or
+revision in `Cargo.toml` and `Cargo.lock`: cargo fetches them, and nothing needs to sit next to this
+checkout. The `ui` pins are the `[workspace.dependencies]` lines that name its tag; the `[patch.crates-io]`
+table is the one `ui` builds with at that tag.
 
-To work on bardo or the Blitz forks at the same time, check them out beside this repository and add a
-`[patch."https://github.com/Bardo-DE/bardo"]` (or Blitz) table pointing at the local path to
-your own copy of `Cargo.toml`; do not commit it.
+To work on `ui` or the forks at the same time, check them out beside this repository and add a
+`[patch."https://github.com/Bardo-DE/ui"]` (or a fork's) table pointing at the local path to your own copy
+of `Cargo.toml`; do not commit it.
 
 Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
 `cargo test --workspace`, `scripts/check-boundary.sh`, `dev/no-linked-codecs.sh`, `scripts/check-deny.sh`
@@ -94,7 +93,7 @@ it is done. Not Now asks nothing more until you press Install… again. A tool y
 instead is noticed too, and the file opens with it. Viewer never runs a package manager or `sudo` itself,
 and where PackageKit is not available (a Flatpak sandbox, an image-based system) the sheet says which
 package to install. `dist/helpers/anyview.toml` lists the packages for each distribution; it installs to
-`share/bardo/helpers/anyview.toml`.
+`share/anyview/helpers/anyview.toml`.
 
 | Plugin | Gives you | Fedora | Debian and Ubuntu | Arch |
 |---|---|---|---|---|
@@ -120,7 +119,7 @@ A camera raw file shows its embedded preview with no plugin at all. `dist/instal
 
 ## Embedding
 
-`anyview-pane` draws the viewer in a region of another Bardo app's window, with no D-Bus, player or file chooser: the app owns the keyboard chords, its own palette and its own sheets. The pane asks the app for what it cannot do itself (close, open elsewhere, rename, move to the trash) through `PaneRequest`, and lends the app's palette its commands and its find.
+`anyview-pane` draws the viewer in a region of another app's window, with no D-Bus, player or file chooser: the app owns the keyboard chords, its own palette and its own sheets. The pane asks the app for what it cannot do itself (close, open elsewhere, rename, move to the trash) through `PaneRequest`, and lends the app's palette its commands and its find.
 
 ```rust
 use anyview_pane::{PaneEdge, ViewerPane, use_pane_handle};
@@ -164,7 +163,8 @@ All panes of a window share the one `Workers` pool. With `with_store(root)` the 
   A very large text file is usable at once and finishes indexing a moment later.
 - Left and Right walk the files in the folder even inside a PDF, book or comic; PageUp and PageDown turn pages.
 - Edits are saved in place and the original is kept under `$XDG_STATE_HOME/anyview` for a while.
-- There are no settings yet. Light, dark, accent colour and reduced motion follow the desktop.
+- There are no settings yet. Light, dark, contrast and reduced motion follow what the system prefers (the
+  defaults where it says nothing), and `~/.config/anyview/style.css`, when there is one, is applied over the look.
 - After the last window closes the program keeps running for ten minutes so the next open is quick.
 - Shortcuts follow your system's keyboard settings: Command on a Mac-style desktop, Ctrl on Windows and most Linux desktops, drawn as that platform draws them.
 - Built and run on Linux (Wayland, the freedesktop portals and D-Bus). The portable build (`--no-default-features`, above) compiles the whole viewer without its D-Bus parts, and CI builds it for macOS and Windows on every change, but it has not run on either. There the video player (it needs Linux's shared-memory frames) and, on Windows, plugins are absent, and so is Open.... Single-instance, Open With, Share, Print and Trash have been exercised against fakes, not yet on a real desktop.

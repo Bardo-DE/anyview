@@ -4,6 +4,7 @@
 
 use super::super::session::{Probe, WHOLE_HITS, offered_slots, without_find};
 use super::super::shelf::Shelf;
+use crate::capsule::RankedSlot;
 use crate::families::LoadedDoc;
 use crate::io::HostRequest;
 use crate::{
@@ -12,7 +13,6 @@ use crate::{
 };
 use anyview_core::{FileAction, FilePath};
 use dioxus::prelude::*;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::prelude::*;
 
 /// The tabs the info panel offers for `current`, the document on screen: its own, with the

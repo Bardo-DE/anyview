@@ -82,10 +82,7 @@ pub trait StageView: 'static {
     /// The content.
     fn stage(doc: &Arc<Self::Doc>, cx: &StageCx) -> Element;
     /// The capsule's controls, left to right.
-    fn slots(
-        doc: &Self::Doc,
-        cx: &StageCx,
-    ) -> Vec<ui_components::components::chrome::capsule::priority::RankedSlot<Command>>;
+    fn slots(doc: &Self::Doc, cx: &StageCx) -> Vec<crate::capsule::RankedSlot<Command>>;
     /// The panel's body for `tab`, when this family has something for it beyond the facts.
     fn panel(doc: &Arc<Self::Doc>, tab: PanelTab, cx: &StageCx) -> Option<Element>;
     /// The controls on the titlebar's trailing side, for a family with a mode to choose (a

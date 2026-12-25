@@ -7,15 +7,53 @@
 use super::plugin_registry::PluginRegistry;
 use anyview_core::{Fact, Helper};
 use anyview_ui::{HelperEnd, HelperSource, HelperWords, Need};
+use base_fs::{ReadCap, ReadError, read_text_capped};
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use ui_components::prelude::Word;
 use ui_helpers::{
-    CapabilityName, Catalog, Entry, Environment, Helpers, Install, InstallLine, Missing, Outcome,
+    CapabilityName, Catalog, CatalogError, Entry, Environment, Helpers, Install, InstallLine,
+    Missing, Outcome,
 };
 
 /// What the sheet calls the program.
 const APP: &str = anyview_core::APP_NAME;
+
+/// Where the file of tools is under a data directory.
+const CATALOG: &str = "anyview/helpers/anyview.toml";
+
+/// The most of that file that is read.
+const CATALOG_CAP: ReadCap = ReadCap::mib(1);
+
+/// Why there is no catalog of tools.
+#[derive(Debug, thiserror::Error)]
+pub enum CatalogFileError {
+    /// No data directory holds the file.
+    #[error("no {} in any data directory", CATALOG)]
+    Missing,
+    /// The file could not be read.
+    #[error(transparent)]
+    Read(#[from] ReadError),
+    /// The file is not a catalog.
+    #[error(transparent)]
+    Catalog(#[from] CatalogError),
+}
+
+/// The tools the plugins run, from the first `<dir>/anyview/helpers/anyview.toml` among
+/// `data_dirs`.
+///
+/// # Errors
+///
+/// Returns [`CatalogFileError`] when no directory holds the file, or it cannot be read or parsed.
+pub fn shipped_catalog(data_dirs: &[PathBuf]) -> Result<Catalog, CatalogFileError> {
+    let path = data_dirs
+        .iter()
+        .map(|dir| dir.join(CATALOG))
+        .find(|path| path.is_file())
+        .ok_or(CatalogFileError::Missing)?;
+    Ok(Catalog::parse(&read_text_capped(&path, CATALOG_CAP)?)?)
+}
 
 /// What a window wants to hear when a tool appears.
 type Told = Arc<dyn Fn(Helper) + Send + Sync>;
@@ -126,7 +164,6 @@ impl HelperHost {
         Need {
             fact,
             helper: self.offers(helper).then_some(helper),
-            turn_on: None,
         }
     }
 

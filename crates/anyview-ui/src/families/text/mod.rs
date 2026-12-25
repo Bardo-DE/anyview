@@ -17,6 +17,8 @@ pub use find::FoundHits;
 pub(crate) use find::top_for;
 pub(crate) use find::{Mark, Snippet, clip, cut};
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::{RankedSlot, essentials};
 use crate::families::view::{Area, Held, HitLine, StageCx, StageView};
 use crate::io::{Job, OpenError, OpenPort};
 use crate::{
@@ -28,8 +30,6 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FindOptions, FormatKind, LineIndex, Resume, Sniffed, Source};
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
 use ui_components::prelude::Icon;
 
 /// The views a file of `kind` has: Markdown has its page and its source, everything else its

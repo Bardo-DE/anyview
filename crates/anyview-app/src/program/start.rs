@@ -1,5 +1,7 @@
 //! Assembling the program and running its event loop.
 
+#[cfg(all(feature = "desktop", target_os = "linux"))]
+use super::desktop::can_install;
 use super::relay::{
     Arrival, Doorway, WelcomeWhen, hand_on, listen, open_each, open_windows, relay, wants_of,
 };
@@ -8,7 +10,8 @@ use crate::cli::{CliError, Invocation, USAGE, parse};
 use crate::crash;
 use crate::host::{
     Appearances, CachedPictures, HelperHost, Hosting, ImageHost, Media, PATH_SETTLE, PathWatch,
-    PlatformDesktop, PluginRegistry, PosterPictures, SETTLE, Services, Store, Styling, Watcher,
+    PlatformDesktop, PluginRegistry, PosterPictures, SETTLE, Services, Store, Styling, System,
+    Watcher, shipped_catalog,
 };
 use crate::media::{MediaHub, MediaPlugins, NowPlaying, PlayerHost};
 use crate::runtime::PoolSize;
@@ -24,8 +27,6 @@ use anyview_system::SystemEnv;
 use anyview_system::portable::NoStacking;
 use anyview_system::{PluginRunner, Rejected, discover};
 use futures_channel::mpsc::unbounded;
-use settings_store_fs::{ConfigRoot, Store as SettingsStore};
-use settings_types::AppName;
 use std::ffi::{OsStr, OsString};
 use std::num::NonZeroUsize;
 use std::process::ExitCode;
@@ -33,8 +34,6 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::runtime::{Builder, Runtime};
 use ui_blitz::{AppConfig, AppHandle, AppId, Decorations, LastWindowClosed, launch_idle};
-use ui_host_hooks::TokioSpawner;
-use ui_settings::SystemSettingsSource;
 
 /// How long the viewer stays running with no window after the last one closes (`viewer.warm_for`'s
 /// default), so the next open finds the device, the fonts and the instance warm. A constant until
@@ -46,7 +45,7 @@ pub const WARM_FOR: Duration = Duration::from_secs(10 * 60);
 const WELCOME_AFTER: Duration = Duration::from_millis(400);
 
 /// The desktop application id the windows carry.
-const APP_ID: &str = "org.bardo.Anyview";
+const APP_ID: &str = "io.github.PoHsuanLai.Anyview";
 
 /// Run the viewer as `args` (the command line without the program name) in `cwd`, in `env`.
 pub fn run(args: &[OsString], cwd: &FilePath, env: SystemEnv) -> ExitCode {
@@ -222,7 +221,6 @@ fn show(
             versions: Versions::under_state(&env.dirs.state),
             helpers: helpers.clone(),
             images: image_host.clone(),
-            settings: PlatformDesktop::settings(&env),
         },
     ));
     // Old kept versions go once, as the program starts, off the window's threads.
@@ -232,17 +230,15 @@ fn show(
         .inspect_err(|error| log::warn!("changed files will not reload: {error}"))
         .ok()
         .map(Arc::new);
-    let config_root = ConfigRoot::Scratch(env.dirs.config.clone());
     let styling = Styling::new(
-        SettingsStore::new(config_root.clone(), AppName::foreign("anyview")),
-        ui_extensions::Search::new(&env.dirs.data, &env.dirs.data_dirs),
-        env.dirs.state.join("bardo"),
+        env.dirs.config.join(STORE_FOLDER),
+        env.dirs.state.join(STORE_FOLDER),
     );
     let appearances = runtime.block_on(Appearances::follow(
-        SettingsStore::new(config_root, AppName::BARDO),
         styling,
-        SystemSettingsSource::Portal,
-        Arc::new(TokioSpawner::on(runtime.handle().clone())),
+        System::Followed,
+        runtime.handle(),
+        watcher.as_deref(),
     ));
     let factory = Factory::new(
         workforce.workers(),
@@ -333,9 +329,9 @@ fn report_rejected(rejected: &[Rejected]) {
     }
 }
 
-/// The tools the plugins run and what installs them, from the file the viewer ships
-/// (`<data dir>/bardo/helpers/anyview.toml`, the person's own data directory first). Without the
-/// file nothing is offered and a missing tool stays a row that names it.
+/// The tools the plugins run and what installs them, from the file the viewer ships (the
+/// person's own data directory first). Without the file nothing is offered and a missing tool
+/// stays a row that names it.
 fn helper_host(
     env: &SystemEnv,
     registry: &PluginRegistry,
@@ -344,7 +340,7 @@ fn helper_host(
     let dirs: Vec<std::path::PathBuf> = std::iter::once(env.dirs.data.clone())
         .chain(env.dirs.data_dirs.iter().cloned())
         .collect();
-    match ui_helpers::Catalog::load("anyview", &dirs) {
+    match shipped_catalog(&dirs) {
         Ok(catalog) => Some(Arc::new(
             HelperHost::new(
                 catalog,
@@ -361,13 +357,10 @@ fn helper_host(
     }
 }
 
-/// Whether the system can install a package for a missing tool: the toolkit's `Helpers` capability, which
-/// asks the system bus whether PackageKit answers. Asked once, as the program starts. Without
-/// `desktop` the probe has no bus to ask and says no, so no Install... is offered.
-fn can_install(runtime: &Runtime) -> bool {
-    runtime
-        .block_on(ui_desktop::Desktop::probe())
-        .here(ui_desktop::Capability::Helpers)
+/// Without `desktop` there is no bus to install a tool through, so no Install… is offered.
+#[cfg(not(all(feature = "desktop", target_os = "linux")))]
+fn can_install(_runtime: &Runtime) -> bool {
+    false
 }
 
 /// Follow the tools: the windows are told when one appears, and the folders programs are found in

@@ -1,22 +1,19 @@
 //! Asking a plugin: the four requests of protocol v1 as blocking calls, each with its timeouts.
-//! Starting the plugin, the greeting, the deadlines and the kill on every path out are plugin-host's;
+//! Starting the plugin, the greeting, the deadlines and the kill on every path out are `run`'s;
 //! this says what each request is and what its answer must look like.
 
-use super::wire::Wire;
+use super::run::{RunError, Runner, Session};
+use super::timeouts::Timeouts;
 use crate::error::SystemError;
 use anyview_core::work::Stop;
 use anyview_core::{FilePath, PixelArea, PixelLen, PixelSize};
 use anyview_platform::ThumbPixels;
-use anyview_plugin::Installed;
+use anyview_plugin::{Installed, PluginId};
 use anyview_plugin_protocol::{
     Capability, DecodeRequest, Done, ErrorCode, ExportRequest, FactRow, Failure, Frame, Hello,
     HostMessage, ImageHeader, PluginMessage, ProbeRequest, Progress, ThumbnailRequest,
 };
-use plugin_host::manifest::PluginId;
-use plugin_host::run::{RunError, Runner, Session};
 use std::ops::ControlFlow;
-
-pub use plugin_host::run::Timeouts;
 
 /// Runs requests against plugins. A request starts the plugin, greets it, asks once and kills
 /// the process on every path out.
@@ -36,7 +33,7 @@ impl PluginRunner {
     #[must_use]
     pub fn new(timeouts: Timeouts) -> PluginRunner {
         PluginRunner {
-            runner: Runner::new("anyview", timeouts),
+            runner: Runner::new(timeouts),
         }
     }
 
@@ -45,7 +42,7 @@ impl PluginRunner {
     /// knows; a distribution's FFmpeg may encode fewer, and one that is missing answers none.
     /// Blocking: it starts the plugin and kills it.
     pub fn hello(&self, plugin: &Installed) -> Result<Hello, SystemError> {
-        let frame = self.runner.hello::<Wire>(plugin)?;
+        let frame = self.runner.hello(plugin)?;
         match frame.message {
             PluginMessage::Hello(hello) => Ok(hello),
             other @ (PluginMessage::Facts(_)
@@ -169,15 +166,13 @@ impl PluginRunner {
         capability: Capability,
         request: &HostMessage,
         payload: u64,
-    ) -> Result<Session<Wire>, SystemError> {
-        Ok(self
-            .runner
-            .open::<Wire>(plugin, capability, request, payload)?)
+    ) -> Result<Session, SystemError> {
+        Ok(self.runner.open(plugin, capability, request, payload)?)
     }
 }
 
 /// The one message that answers a request that has no progress.
-fn reply(session: &mut Session<Wire>) -> Result<Frame<PluginMessage>, SystemError> {
+fn reply(session: &mut Session) -> Result<Frame<PluginMessage>, SystemError> {
     let frame = session.reply()?;
     match frame.message {
         PluginMessage::Error(failure) => Err(failed(session.id(), failure)),
@@ -190,7 +185,7 @@ fn reply(session: &mut Session<Wire>) -> Result<Frame<PluginMessage>, SystemErro
 }
 
 /// The picture a thumbnail or decode answers with, checked against its header.
-fn picture(session: &mut Session<Wire>) -> Result<(PixelSize, ThumbPixels), SystemError> {
+fn picture(session: &mut Session) -> Result<(PixelSize, ThumbPixels), SystemError> {
     let frame = reply(session)?;
     let PluginMessage::Image(header) = &frame.message else {
         return Err(unexpected(session, &frame));
@@ -230,6 +225,6 @@ fn failed(plugin: &PluginId, failure: Failure) -> SystemError {
     }
 }
 
-fn unexpected(session: &Session<Wire>, frame: &Frame<PluginMessage>) -> SystemError {
+fn unexpected(session: &Session, frame: &Frame<PluginMessage>) -> SystemError {
     RunError::unexpected(session.id(), &frame.message).into()
 }

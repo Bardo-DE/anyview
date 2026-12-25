@@ -109,7 +109,7 @@ fn the_keys_scroll_a_text_by_line_by_page_and_to_its_ends() {
 }
 
 fn capsule(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 #[test]

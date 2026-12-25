@@ -5,8 +5,8 @@ use anyview_core::{
     ByteLen, FileAction, Helper, MetadataCarry, PageSelection, PdfExport, PdfExportKind,
     RasterExport, RasterExportKind, RasterTarget, Resize, TextExport,
 };
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const PNG: ExportDraft = ExportDraft::Raster(RasterExport::Image(

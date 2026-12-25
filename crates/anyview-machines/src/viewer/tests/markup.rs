@@ -12,9 +12,9 @@ use crate::sheet::{Departure, Sheet, SheetIn, SheetOut, SheetParams};
 use crate::stage::{PdfStage, Stage};
 use crate::viewer::{Viewer, ViewerIn, ViewerOut, ViewerParams};
 use anyview_core::{Edit, FormWidget, MarkTool, PageIndex, PageRect, Permille, WidgetKind};
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use std::sync::Arc;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn field() -> FormWidget {

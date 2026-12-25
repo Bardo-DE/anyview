@@ -168,3 +168,22 @@ fn a_crash_mid_export_is_a_typed_error_with_what_it_said() {
     assert!(status.contains("crashing mid export"), "{status}");
     assert!(!output.exists(), "the output is written only on success");
 }
+
+#[test]
+fn an_export_that_reports_progress_may_outlast_the_silence_timeout() {
+    let scratch = Scratch::new();
+    scratch.install(Where::User, "fake", 1, &[]);
+    let (request, _) = request(&scratch, "txt");
+    // Ten steps of 40 ms each: twice the silence allowed between two messages.
+    let impatient = PluginRunner::new(
+        Timeouts::default()
+            .with_hello(Duration::from_secs(5))
+            .with_silence(Duration::from_millis(200))
+            .with_cancel_grace(Duration::from_millis(400)),
+    );
+    let started = Instant::now();
+    impatient
+        .export(&scratch.plugin("fake"), &request, &Stop::new(), |_| {})
+        .unwrap();
+    assert!(started.elapsed() > Duration::from_millis(200));
+}

@@ -11,8 +11,8 @@ use super::model::{
 use super::steps::stepped as step_line;
 use crate::typed::TypedText;
 use anyview_core::{LineIndex, Resume};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 pub(super) type Step = (TextStage, Vec<TextOut>);
 

@@ -244,3 +244,50 @@ fn probe_facts_keep_the_labels_the_viewer_knows() {
     assert_eq!(labels, [FactLabel::Kind, FactLabel::Title]);
     assert_eq!(facts.value(FactLabel::Title).unwrap().as_str(), "Dune");
 }
+
+#[test]
+fn a_plugin_that_floods_its_error_output_is_still_answered() {
+    let scratch = Scratch::new();
+    scratch.install(Where::User, "fake", 1, &["--fault", "stderr-flood"]);
+    let path = scratch.book("a.book", "Dune");
+    let got = PluginRunner::default()
+        .probe(&scratch.plugin("fake"), &path)
+        .unwrap();
+    assert_eq!(rows(&got)[1], ("title".to_owned(), "Dune".to_owned()));
+}
+
+#[cfg(unix)]
+#[test]
+fn ending_a_request_kills_what_the_plugin_started() {
+    let scratch = Scratch::new();
+    let pid_file = scratch.dir.path().join("child-pid");
+    // A shell that starts a child of its own, says which, and never greets.
+    let manifest = format!(
+        "id = \"orphan\"\nname = \"orphan\"\nprotocol = 1\n[program]\npath = \"/bin/sh\"\n\
+         args = [\"-c\", 'sleep 60 & echo $! > \"$0\"; wait', '{}']\n\
+         [[provides]]\ncapability = \"probe\"\nkinds = [\"book\"]\n",
+        pid_file.display()
+    );
+    scratch.write_extension(Where::User, "orphan", &manifest);
+    let path = scratch.book("a.book", "x");
+    let error = quick().probe(&scratch.plugin("orphan"), &path).unwrap_err();
+    assert!(
+        matches!(error, SystemError::PluginSilent { .. }),
+        "{error:?}"
+    );
+    let pid = std::fs::read_to_string(&pid_file).unwrap();
+    // A process that was killed and not yet collected shows as a zombie.
+    let running = || {
+        let out = std::process::Command::new("ps")
+            .args(["-o", "stat=", "-p", pid.trim()])
+            .output()
+            .unwrap();
+        let stat = String::from_utf8_lossy(&out.stdout);
+        !stat.trim().is_empty() && !stat.trim().starts_with('Z')
+    };
+    let end = Instant::now() + Duration::from_secs(10);
+    while running() {
+        assert!(Instant::now() < end, "the plugin's child outlived it");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}

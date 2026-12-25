@@ -8,6 +8,6 @@ mod absent;
 mod open;
 mod stacking;
 
-pub use absent::{NoPicker, NoPrinter, NoSettings, NoShare};
+pub use absent::{NoPicker, NoPrinter, NoShare};
 pub use open::{SystemOpen, SystemReveal};
 pub use stacking::NoStacking;

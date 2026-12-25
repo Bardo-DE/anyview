@@ -62,21 +62,15 @@ ignore = [
     # ttf-parser: unmaintained. It comes through winit's client-side decorations (sctk-adwaita ->
     # ab_glyph) which parse only the system's UI font; no upgrade drops it. Remove when winit does.
     { id = "RUSTSEC-2026-0192", reason = "unmaintained, no known flaw; reached only through the window frame's own font, not through opened files" },
-    # zip 8.6: three flaws of `ZipArchive::extract` and `ZipStreamReader::extract`, which unpack a whole
-    # archive to disk (SUID bits kept, symlinks out of the destination, permissions set through a
-    # symlink). Nothing calls either: anyview-archive (in bardo) lists a zip and reads one entry into memory, never
-    # to disk, and calamine reads its parts in memory. zip 9 fixes them, but calamine 0.36.1 (the
-    # newest) requires zip ^8.6. Remove these, and move the workspace to zip 9, when calamine does.
-    { id = "RUSTSEC-2026-0367", reason = "zip's extract() keeps SUID bits; nothing here calls extract, and calamine holds zip at 8" },
-    { id = "RUSTSEC-2026-0368", reason = "zip's extract() writes symlinks out of the destination; nothing here calls extract, and calamine holds zip at 8" },
-    { id = "RUSTSEC-2026-0369", reason = "zip's extract() sets permissions through symlinks; nothing here calls extract, and calamine holds zip at 8" },
+    # yaml-rust: unmaintained. Only dev/syntax-dump (a developer tool, never shipped) uses it, through
+    # syntect's yaml-load, to read our own .sublime-syntax files. Remove when syntect moves off it.
+    { id = "RUSTSEC-2024-0320", reason = "unmaintained; only the syntax-dump developer tool reads our own syntax files with it" },
     # zbus 5's companion crates: zvariant, zvariant_derive and zbus_names are folded into zbus 6 as
-    # modules, so the standalone crates are marked unmaintained. No known flaw. zbus 5 comes through
-    # bardo's crates and ashpd, so the move to zbus 6 is the whole desktop's, not
-    # anyview's alone. Remove these when the desktop set moves to zbus 6.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant folded into zbus 6; no known flaw; zbus 5 comes through the desktop's own crates" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names folded into zbus 6; no known flaw; zbus 5 comes through the desktop's own crates" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive folded into zbus 6; no known flaw; zbus 5 comes through the desktop's own crates" },
+    # modules, so the standalone crates are marked unmaintained. No known flaw. zbus 5 comes through the
+    # `ui` crates and ashpd, so the move to zbus 6 waits for them. Remove these when they move.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant folded into zbus 6; no known flaw; zbus 5 comes through the ui crates and ashpd" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names folded into zbus 6; no known flaw; zbus 5 comes through the ui crates and ashpd" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive folded into zbus 6; no known flaw; zbus 5 comes through the ui crates and ashpd" },
 ]
 
 [bans]
@@ -88,17 +82,14 @@ wildcards = "allow"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# The pinned git dependencies: bardo, the one monorepo of the desktop's crates, at a tag; our forks
-# (blitz, anyrender, vello), mpv-wgpu, pdfrum, the upower bindings, and taffy (reached through blitz).
+# The pinned git dependencies: the `ui` crates at a tag, the forks they build with (blitz, dioxus,
+# anyrender, vello), mpv-wgpu and pdfrum.
 allow-git = [
     "https://github.com/Bardo-DE/anyrender",
-    "https://github.com/Bardo-DE/bardo",
     "https://github.com/Bardo-DE/blitz",
     "https://github.com/Bardo-DE/dioxus",
     "https://github.com/Bardo-DE/mpv-wgpu",
     "https://github.com/Bardo-DE/ui",
     "https://github.com/Bardo-DE/vello",
-    "https://github.com/DioxusLabs/taffy",
     "https://github.com/PoHsuanLai/pdfrum",
-    "https://github.com/pop-os/dbus-settings-bindings",
 ]

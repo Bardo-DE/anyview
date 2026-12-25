@@ -1,57 +1,14 @@
-//! Asking a plugin where plugin-host cannot start one (Windows: its runner is Unix's). The runner
+//! Asking a plugin where none can be started (Windows: `run` is Unix's). The runner
 //! has the requests of the Unix one and each answers that the plugin could not be started, so
 //! the viewer shows what it has without the plugin.
 
+use super::timeouts::Timeouts;
 use crate::error::SystemError;
 use anyview_core::work::Stop;
 use anyview_core::{FilePath, PixelArea, PixelLen};
 use anyview_platform::ThumbPixels;
 use anyview_plugin::Installed;
 use anyview_plugin_protocol::{Done, ExportRequest, FactRow, Hello, Progress};
-use std::time::Duration;
-
-/// How long the host waits on a plugin. Start from [`Timeouts::default`] and set what differs
-/// with the `with_` methods; fields may be added without breaking a caller.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Timeouts {
-    /// From starting the plugin to its greeting.
-    pub hello: Duration,
-    /// The longest a plugin may say nothing while a request is open.
-    pub silence: Duration,
-    /// After the cancel request, how long the plugin has to stop before it is killed.
-    pub cancel_grace: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Timeouts {
-            hello: Duration::from_secs(5),
-            silence: Duration::from_secs(30),
-            cancel_grace: Duration::from_secs(2),
-        }
-    }
-}
-
-impl Timeouts {
-    /// The same with `hello` as the wait for the greeting.
-    pub fn with_hello(self, hello: Duration) -> Timeouts {
-        Timeouts { hello, ..self }
-    }
-
-    /// The same with `silence` as the longest a plugin may say nothing.
-    pub fn with_silence(self, silence: Duration) -> Timeouts {
-        Timeouts { silence, ..self }
-    }
-
-    /// The same with `cancel_grace` as the time a plugin has to stop after a cancel.
-    pub fn with_cancel_grace(self, cancel_grace: Duration) -> Timeouts {
-        Timeouts {
-            cancel_grace,
-            ..self
-        }
-    }
-}
 
 /// Runs requests against plugins. Here none can be started.
 #[derive(Debug, Clone, Default)]

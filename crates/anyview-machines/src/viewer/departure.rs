@@ -18,7 +18,7 @@ use crate::picture::PictureEditIn;
 use crate::sheet::{Departure, SheetIn};
 use crate::stage::{Changes, EditSessionIn, Outside, Stage, StageIn, TableIn, TextIn, TreeIn};
 use crate::trim::TrimIn;
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 
 /// Go where `departure` says, or first ask what to do with changes that are not saved. A picture
 /// changed in a file that takes the change without loss is not asked about: as in Preview, a turn,

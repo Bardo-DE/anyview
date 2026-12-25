@@ -2,6 +2,8 @@
 //! joins (claiming the instance, relaying the requests that arrive later, building the pool and
 //! the desktop) are separate files so each is tested with fakes.
 
+#[cfg(all(feature = "desktop", target_os = "linux"))]
+mod desktop;
 mod relay;
 mod role;
 mod start;

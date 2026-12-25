@@ -3,8 +3,8 @@ use super::super::zoom::{Viewport, ZoomDir};
 use super::*;
 use crate::typed::TypedText;
 use anyview_core::{PageCount, PageIndex, Permille, Resume, Zoom};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 /// A ten-page document in a window where fit is 80% and the view shows 100%.
 fn params() -> PdfParams {

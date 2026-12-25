@@ -32,6 +32,7 @@ pub use shelf::{PdfShelf, use_pdf_shelf};
 pub use work::{Finish, FlightId, PdfAnswer, PdfAsk, PdfTask, ReadyTile};
 
 use super::raster;
+use crate::capsule::RankedSlot;
 use crate::families::view::{Area, Held, HitLine, StageCx, StageView};
 use crate::io::{NaturalSize, OpenError, OpenPort};
 use crate::{
@@ -42,7 +43,6 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FormatKind, PixelLen, PixelSize, Resume, Sniffed, Source, Zoom};
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// PDF documents.
 #[derive(Debug, Clone, Copy)]

@@ -16,6 +16,8 @@ pub(crate) use find::search_sheet;
 pub use sort::SortedOrder;
 pub(crate) use sort::sort_sheet;
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::{RankedSlot, essentials};
 use crate::families::FoundHits;
 use crate::families::view::{Area, EditDone, Held, HitLine, StageCx, StageView};
 use crate::io::{Job, OpenError, OpenPort};
@@ -29,8 +31,6 @@ use anyview_core::{Facts, FindOptions, Sniffed, Source};
 use anyview_text::EditStamp;
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
 use ui_components::prelude::Icon;
 use ui_core::selection::RowSelection;
 

@@ -20,8 +20,8 @@ use anyview_core::{
     Adjust, Edit, FilePath, NonEmpty, PixelLen, PixelSize, QuarterTurn, RasterExport, RasterTarget,
     Sequence, SequenceOrigin,
 };
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn path(text: &str) -> FilePath {

@@ -112,8 +112,8 @@ pub enum PanelIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for PanelIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for PanelIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         PanelIn::Elapsed
     }
 }

@@ -22,9 +22,12 @@ fn heic_is_served_by_the_plugin_when_it_is_installed() {
     for capability in [Capability::Decode, Capability::Thumbnail] {
         match plugins.route(capability, &subject(&heic)) {
             Route::Served(plugin) => {
-                assert_eq!(plugin.manifest.id.as_str(), "org.bardo.anyview.Heif")
+                assert_eq!(
+                    plugin.manifest.id.as_str(),
+                    "io.github.PoHsuanLai.anyview.Heif"
+                )
             }
-            Route::Off(_) | Route::Missing(_) | Route::Unserved => {
+            Route::Missing(_) | Route::Unserved => {
                 panic!("{capability:?} is not served")
             }
         }

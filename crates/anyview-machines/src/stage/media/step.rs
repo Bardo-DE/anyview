@@ -5,8 +5,8 @@ use super::model::{MediaError, MediaIn, MediaOut, MediaParams, MediaStage};
 use super::playing::{paused, playing};
 use super::scrubbing::{ended, scrubbing};
 use anyview_core::{MediaLength, MediaTime};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 pub(super) type Step = (MediaStage, Vec<MediaOut>);
 

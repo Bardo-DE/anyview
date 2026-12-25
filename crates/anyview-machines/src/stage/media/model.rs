@@ -175,8 +175,8 @@ pub enum MediaIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for MediaIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for MediaIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         MediaIn::Elapsed
     }
 }

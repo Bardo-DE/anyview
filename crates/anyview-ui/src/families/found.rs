@@ -2,10 +2,10 @@
 //! is closed the capsule says where the reader is among the hits and steps through them (⌘G and
 //! ⇧⌘G do the same).
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::RankedSlot;
 use crate::{Command, FindHits, Stage, StageCommand};
 use anyview_text::MAX_HITS;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::prelude::Icon;
 
 /// Where a search stands in words, as `3 of 17`; nothing before it has found a hit.

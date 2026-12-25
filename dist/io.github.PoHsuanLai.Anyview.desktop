@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Viewer
+GenericName=File Viewer
+Comment=View images, documents, recordings, text and data
+Exec=anyview %U
+TryExec=anyview
+Icon=io.github.PoHsuanLai.Anyview
+StartupWMClass=io.github.PoHsuanLai.Anyview
+Terminal=false
+# The viewer owns io.github.PoHsuanLai.Anyview1, its own single-instance interface, not
+# org.freedesktop.Application: so there is no DBusActivatable line and the desktop starts it by Exec.
+Categories=Graphics;Viewer;
+Keywords=viewer;image;pdf;video;audio;text;markdown;
+MimeType=application/epub+zip;application/json;application/pdf;application/vnd.comicbook+zip;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/xml;audio/aac;audio/flac;audio/mp4;audio/mpeg;audio/ogg;audio/vnd.wave;audio/x-aiff;audio/x-opus+ogg;image/avif;image/bmp;image/gif;image/heif;image/jpeg;image/jxl;image/png;image/qoi;image/svg+xml;image/tiff;image/vnd.adobe.photoshop;image/vnd.microsoft.icon;image/webp;image/x-dcraw;image/x-exr;image/x-hdr;image/x-icns;image/x-tga;text/css;text/csv;text/html;text/markdown;text/plain;text/tab-separated-values;video/mp2t;video/mp4;video/mpeg;video/ogg;video/quicktime;video/vnd.avi;video/webm;video/x-flv;video/x-matroska;video/x-ms-wmv;

@@ -17,7 +17,8 @@ use ui_harness::Input;
 use ui_helpers::{Catalog, Environment, FakeInstaller, Outcome, StandIn};
 
 /// The manifest template the installer fills in, and the file of tools the viewer ships.
-const TEMPLATE: &str = include_str!("../../../../dist/extensions/org.bardo.anyview.Heif.toml.in");
+const TEMPLATE: &str =
+    include_str!("../../../../dist/extensions/io.github.PoHsuanLai.anyview.Heif.toml.in");
 const HELPERS: &str = include_str!("../../../../dist/helpers/anyview.toml");
 
 /// The HEIF plugin built beside the test binaries, when this run built it (`cargo test

@@ -20,7 +20,7 @@ use crate::presentation::Presentation;
 use crate::sheet::Departure;
 use crate::stage::{Stage, StageIn, TextIn};
 use crate::trim::TrimIn;
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 
 pub(super) fn keyed(viewer: Viewer, key: &Press, at: Stamp, params: &ViewerParams) -> Step {
     if let Some(input) = crop_key(&viewer, key.keys().as_slice()) {

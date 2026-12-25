@@ -22,7 +22,7 @@ path = "src/main.rs"
 [features]
 default = ["audio", "desktop"]
 audio = ["anyview-media/audio", "anyview-media-host/audio"]
-desktop = ["anyview-platform/desktop", "anyview-system/desktop", "ui-desktop/dbus"]
+desktop = ["anyview-platform/desktop", "anyview-system/desktop", "dep:zbus"]
 
 [dependencies]
 anyview-core = { workspace = true }
@@ -48,23 +48,25 @@ anyview-ui = { workspace = true }
 dioxus = { workspace = true }
 ui-components = { workspace = true }
 ui-blitz = { workspace = true }
-ui-desktop = { workspace = true }
-ui-extensions = { workspace = true }
 ui-helpers = { workspace = true, features = ["desktop"] }
-ui-settings = { workspace = true, features = ["dioxus", "tokio"] }
 ui-host-hooks = { workspace = true }
-settings-store = { workspace = true }
-settings-store-fs = { workspace = true }
-settings-types = { workspace = true }
+# `style.css` is read with a size cap.
+base-fs = { workspace = true }
 futures-channel = { workspace = true }
 futures-util = { workspace = true }
 log = { workspace = true }
+# What the system prefers for its look.
+mundy = { workspace = true }
 notify = { workspace = true }
 percent-encoding = { workspace = true }
 thiserror = { workspace = true }
 # `signal`: the session's SIGTERM and SIGHUP end the program by its normal way out.
 tokio = { workspace = true, features = ["signal"] }
 trash = { workspace = true }
+
+# Whether PackageKit answers.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { workspace = true, optional = true }
 
 [lints]
 workspace = true

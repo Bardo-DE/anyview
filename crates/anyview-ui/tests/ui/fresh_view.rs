@@ -43,7 +43,7 @@ fn press(harness: &mut Harness, key: ShortcutKey) {
 }
 
 fn capsule(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 /// Everything on screen that is the view's state, as text.

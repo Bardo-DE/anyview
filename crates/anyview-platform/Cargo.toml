@@ -1,0 +1,56 @@
+[package]
+name = "anyview-platform"
+description = "The platform edge the desktop uses: the viewer's single instance and request hand-off, and the shared thumbnail cache, each with a portable or Linux implementation and a fake."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# The Linux desktop's services: D-Bus single instance with bus activation. Opt in: the default build
+# is the traits, the portable implementations and the `testing` fakes, with no zbus. The code behind
+# the feature is also gated on `target_os = "linux"`, so a build for another platform ignores it.
+default = []
+desktop = ["dep:zbus"]
+# The fakes (`anyview_platform::testing`), for the tests of the crates that consume the traits.
+testing = []
+
+[dependencies]
+base-words = { workspace = true }
+base-fs = { workspace = true }
+base-xdg = { workspace = true }
+# Capped reads and atomic writes of the thumbnail and cover caches.
+anyview-core = { path = "../anyview-core" }
+dirs = { workspace = true }
+# The socket (a named pipe on Windows) a second launch knocks on where there is no session bus.
+interprocess = { workspace = true }
+log = { workspace = true }
+md-5 = { workspace = true }
+percent-encoding = { workspace = true }
+png = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "time", "macros", "net", "io-util", "process"] }
+
+# Who this user is and who is on the other end of the socket, which std cannot say.
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["std", "fs", "net", "process"] }
+
+# The pipe's security descriptor is a wide C string.
+[target.'cfg(windows)'.dependencies]
+widestring = { workspace = true }
+
+# Only a Linux build has a session bus.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { workspace = true, features = ["tokio"], optional = true }
+
+[dev-dependencies]
+# The integration tests use the fakes and, with `desktop`, the shared private bus.
+anyview-platform = { path = ".", default-features = false, features = ["testing"] }
+base-testkit = { workspace = true, features = ["dbus"] }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

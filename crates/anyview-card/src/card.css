@@ -4,6 +4,13 @@
 .anyview-pane-media{ position:relative; flex:0 1 220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--s-8); min-width:0; min-height:0; overflow:hidden; }
 .anyview-pane-facts{ flex:none; min-width:0; }
 
+/* A page to read takes all the height there is and scrolls in it. */
+.anyview-pane-media[*|data-scrolls]{ flex:1 1 220px; align-items:stretch; justify-content:flex-start; }
+.anyview-scroll{ flex:1 1 0; min-width:0; min-height:0; overflow:auto; display:flex; flex-direction:column; align-items:flex-start; }
+/* The kit's focus ring, drawn inside: the box around this one cuts what lies outside it. */
+.anyview-pane .anyview-scroll:focus{ outline-offset:calc(-1 * var(--ring)); }
+.anyview-cut{ flex:none; margin:0; font-size:var(--fs-help); color:var(--ink-faint); }
+
 .anyview-picture{ position:relative; flex:1 1 0; align-self:stretch; display:block; min-width:0; min-height:0; }
 .anyview-picture-pending{ position:absolute; inset:0; display:flex; }
 .anyview-grid{ align-self:stretch; max-height:100%; min-height:0; overflow:hidden; font-size:var(--fs-small); }
@@ -11,3 +18,7 @@
   font-family:var(--font-code); font-size:var(--fs-help); line-height:1.45; color:var(--ink-soft);
   background:var(--surface); border:var(--hair) solid var(--line-soft); border-radius:var(--r-small); }
 .anyview-line{ white-space:pre; }
+/* In the scrolling box nothing is cut at the box: a line or a column runs as far as it is long.
+   The grid is to look at only, so a press in it is the box's and gives the box the keyboard. */
+.anyview-scroll > .anyview-lines{ flex:none; align-self:auto; min-width:100%; max-height:none; overflow:visible; }
+.anyview-scroll > .anyview-grid{ flex:none; align-self:auto; min-width:100%; max-height:none; overflow:visible; pointer-events:none; }

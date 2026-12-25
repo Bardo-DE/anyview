@@ -1,11 +1,11 @@
 //! The capsule's slots and the palette's rows: which buttons the file takes, and which commands a
 //! typed query names.
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::RankedSlot;
 use crate::{Command, FindOption, HitIndex, HitList, PaletteScope, Stage, StageCommand, TypedText};
 use anyview_core::{FileAction, FindOptions};
 use base_words::Word;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// The capsule's `slots` without the buttons for a file action the file does not take (`files` is
 /// what the palette and the menu list), and without the dividers that leave: none first or last,

@@ -1,14 +1,11 @@
 //! The first rows of a table, of a tree and of a list, all in the kit's `Table`.
 
+use crate::Limits;
 use anyview::{Entry, List, Node, Table, Tree};
 use dioxus::prelude::*;
 use ui_components::components::lists::table::model::{TableColumn, TableRow};
 use ui_components::components::lists::table::view::Table as Grid;
 use ui_components::prelude::Px;
-
-/// The most rows and columns that are drawn: past what a card has room for.
-const ROWS: usize = 40;
-const COLUMNS: usize = 6;
 
 /// The most characters of a cell that are drawn.
 const LONG: usize = 100;
@@ -18,9 +15,10 @@ const COLUMN: Px = Px(120.0);
 
 /// The rows as they are, under the letters a spreadsheet gives its columns: whether the first row
 /// is a header is not known.
-pub(crate) fn table(table: &Table, name: &str) -> Element {
-    let rows = || table.rows().iter().take(ROWS);
-    let width = rows().map(Vec::len).max().unwrap_or(0).min(COLUMNS);
+pub(crate) fn table(table: &Table, name: &str, limits: Limits) -> Element {
+    let rows = || table.rows().iter().take(limits.rows);
+    // No row is no column.
+    let width = rows().map(Vec::len).max().unwrap_or(0).min(limits.columns);
     let titles = ('A'..='Z').take(width).map(String::from).collect();
     let cells = rows().map(|row| {
         (0..width)
@@ -31,13 +29,13 @@ pub(crate) fn table(table: &Table, name: &str) -> Element {
 }
 
 /// Each value beside its name, set in by how deep it lies.
-pub(crate) fn tree(tree: &Tree, name: &str) -> Element {
+pub(crate) fn tree(tree: &Tree, name: &str, limits: Limits) -> Element {
     let row = |node: &Node| {
         let indent = "\u{2003}".repeat(node.depth().min(8));
         let key = node.key().map(cut).unwrap_or_default();
         vec![format!("{indent}{key}"), value(node)]
     };
-    let rows = tree.nodes().iter().take(ROWS).map(row).collect();
+    let rows = tree.nodes().iter().take(limits.rows).map(row).collect();
     grid(name, vec!["Name".to_owned(), "Value".to_owned()], rows)
 }
 
@@ -49,7 +47,7 @@ fn value(node: &Node) -> String {
     }
 }
 
-pub(crate) fn list(list: &List, name: &str) -> Element {
+pub(crate) fn list(list: &List, name: &str, limits: Limits) -> Element {
     let row = |entry: &Entry| {
         let name = entry.name().trim_end_matches('/');
         if entry.is_dir() {
@@ -59,7 +57,7 @@ pub(crate) fn list(list: &List, name: &str) -> Element {
             vec![cut(name), size]
         }
     };
-    let rows = list.entries().iter().take(ROWS).map(row).collect();
+    let rows = list.entries().iter().take(limits.rows).map(row).collect();
     grid(name, vec!["Name".to_owned(), "Size".to_owned()], rows)
 }
 
@@ -98,8 +96,10 @@ fn grid(label: &str, titles: Vec<String>, rows: Vec<Vec<String>>) -> Element {
             TableRow::new(at, label, cells)
         })
         .collect();
+    // The columns' own width, so that a box narrower than they are scrolls to the rest.
+    let width = columns.len() * COLUMN.0 as usize;
     rsx! {
-        div { class: "anyview-grid",
+        div { class: "anyview-grid", style: "width:{width}px",
             Grid::<usize, usize> {
                 label: label.to_owned(),
                 columns,

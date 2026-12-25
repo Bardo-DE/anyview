@@ -17,8 +17,10 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = "x86_64-unknown-linux-gnu"
-# The grammars anyview-text (in bardo) compiles in, found through its manifest in `cargo metadata`.
+# The grammars anyview-text compiles in, found through its manifest in `cargo metadata`.
 SYNTAXES_OF = "anyview-text"
+# Members that are run by hand and never shipped.
+DEVELOPER_TOOLS = {"syntax-dump"}
 LICENCE_NAMES = ("license", "licence", "copying", "notice", "unlicense")
 
 
@@ -31,9 +33,10 @@ def metadata():
 
 
 def shipped(meta):
-    """Ids of the packages reached from the workspace members through normal dependencies."""
+    """Ids of the packages reached from the shipped workspace members through normal dependencies."""
     nodes = {node["id"]: node for node in meta["resolve"]["nodes"]}
-    seen, todo = set(), list(meta["workspace_members"])
+    tools = {p["id"] for p in meta["packages"] if p["name"] in DEVELOPER_TOOLS}
+    seen, todo = set(), [m for m in meta["workspace_members"] if m not in tools]
     while todo:
         pid = todo.pop()
         if pid in seen:
@@ -120,7 +123,7 @@ def main():
         "",
         f"## Syntax definitions ({len(sources)})",
         "",
-        "Sublime syntax files compiled into the viewer's highlighter (bardo's anyview-text, its",
+        "Sublime syntax files compiled into the viewer's highlighter (anyview-text, its",
         "syntaxes folder, packed by its dev/syntax-dump). Each is under the licence shown; the text follows with the",
         "licence texts. Where a grammar was only published as .tmLanguage, the file is bat's",
         "conversion of it (bat is MIT OR Apache-2.0) and the licence is the original grammar's.",

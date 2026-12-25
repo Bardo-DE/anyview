@@ -20,12 +20,15 @@ reaches() {
     | awk -v dep="$dep" '$1 == dep { found = 1 } END { exit !found }'
 }
 
-# anyview-core, anyview-store, anyview-image, anyview-text, anyview-archive, anyview-book, anyview-font,
-# anyview-fs, anyview-peek and anyview-platform live in bardo's monorepo now and carry their boundary
-# rules there; this table holds what stays in this workspace.
+# anyview-core is values and the decisions over them: no UI, GPU, decoder, highlighter or JSON.
+# anyview-image, anyview-text, anyview-archive, anyview-book and anyview-font are blocking readers: none
+# reaches a runtime, a bus, the window or another family's codecs. anyview-peek's default features are
+# the headless peek a mail client or a terminal links: no dioxus, no window, no GPU. anyview-platform is
+# the OS traits and their portable halves, with the D-Bus single instance behind `desktop`.
 # anyview-store-writer is the write half of the viewer's memory: blocking file I/O and nothing else (the
 # history, the per-file view memory, kept versions and safe saving): no runtime, no UI, no decoder, no bus.
-# anyview-system is the viewer's own edge: it alone names the bus and the freedesktop formats (checked for
+# anyview-system is the viewer's own edge: it alone names the bus and the freedesktop formats (but for the
+# binary's two questions, below; checked for
 # every other crate further down, behind its `desktop` feature), and it reaches no UI, GPU, decoder,
 # player or highlighter. It runs on the binary's tokio runtime and spawns nothing itself.
 # anyview-machines holds the viewer's pure state machines (chrome, panel, palette, sheet, navigation,
@@ -38,31 +41,32 @@ reaches() {
 # in anyview-machines, whose source is checked file by file below.
 # anyview-pane is the viewer as a pane another desktop app hosts in its own process (temor, the terminal): a thin
 # crate over anyview-ui, so it carries the window's tree (the renderer, wgpu, pdfrum, tokio) and nothing more. It
-# never asks the OS for anything, so it reaches no bus (zbus, ashpd), no action or account crates, no player (by default), no libav and no
+# never asks the OS for anything, so it reaches no bus (zbus, ashpd), no player (by default), no libav and no
 # sound card; abilities arrive as data (`PlatformAbilities`). Like anyview-ui it does not name wgpu, tokio or a PDF
 # library itself (the DIRECT table below). Only the host links it; the viewer and the peek do not.
 # With its `player` feature (off by default, so the default tree above has no player in it) the pane also links
 # anyview-media-host: the player host and the hub of sessions, over the person's own mpv run as a child process
-# (mpv-wgpu-player's `subprocess` host). It still reaches no bus, no action or account crates, no libmpv, no libav and no
+# (mpv-wgpu-player's `subprocess` host). It still reaches no bus, no libmpv, no libav and no
 # sound card (the media host's `audio` feature, which brings cpal and the symphonia decoders, is not the pane's
 # `player`); PANE_PLAYER_FORBIDDEN below checks that tree and PANE_PLAYER_BUDGET sizes it.
 # anyview-media-host is the host side of the player, shared by the viewer and the pane: PlayerHost (the MediaHost
 # the views are lent), MediaHub (the sessions, the desktop's now-playing entry through anyview-system's
 # `MediaSession` trait, one audio source at a time) and the thread each player runs on. It names the views'
 # seam (anyview-ui), the system crate WITHOUT `desktop`, the plugin vocabulary and anyview-runtime, and
-# reaches no bus, no action or account crates, no libmpv or libav and (with its default features) no sound card. The
+# reaches no bus, no libmpv or libav and (with its default features) no sound card. The
 # MPRIS entry is a session the binary passes in.
 # anyview-runtime is the program's threads (the pool, the runner, the actors): anyview-core and thiserror, and
 # no UI, no GPU, no bus, no player, no runtime of tokio's.
 # anyview-pdf is the same kind of blocking back end, and the one crate that may name pdfrum. It draws
-# to CPU pixels and never encodes them: page images are encoded by anyview-image (in bardo), so `image` and the
+# to CPU pixels and never encodes them: page images are encoded by anyview-image, so `image` and the
 # other codecs stay out (as does the GPU rasterizer, which would bring wgpu), and `rayon` stays out
 # because the binary owns every thread.
 # anyview-app (the binary) owns every thread and joins the crates: the window (anyview-ui, ui-components, ui-blitz),
 # the system edge, the plugin registry, the media crate, the readers, the store and the core. Everything they bring comes along (the renderer, `wgpu`, the decoders, D-Bus), so it has no rule
 # of what it may reach; what it may not NAME in its own manifest is the DIRECT table below: the binary
-# asks for the renderer, a decoder, the player, a codec library, the bus or a PDF library only through
-# the crate that owns it. It does name `dioxus`, for the root component every window shares.
+# asks for the renderer, a decoder, the player, a codec library or a PDF library only through the
+# crate that owns it. It names zbus for one question of its own, whether PackageKit answers,
+# in a file named desktop.rs. It does name `dioxus`, for the root component every window shares.
 # No crate links libmpv or libav (codec and copyleft libraries run as separate processes, never linked): `rsmpv`, `rsmpv-sys`,
 # `ffmpeg-next` and `ffmpeg-sys-next` are forbidden in every crate's tree by FORBIDDEN_EVERYWHERE
 # below, and `dev/ldd-test.sh` checks that the built binary has no libmpv and no libav*. Playing is the
@@ -70,13 +74,12 @@ reaches() {
 # `mpv-wgpu-player`'s `subprocess` host, which links no mpv), and probing and writing recordings is the
 # FFmpeg plugin. The media crate itself spawns nothing, reads no clock and draws nothing: no runtime,
 # no bus, no UI.
-# anyview-plugin-protocol is what a plugin author depends on, so it is pure and small: plugin-host's wire
-# (plugin-host without its `host` feature: `serde`, `serde_json` and `thiserror`), `serde` and `thiserror`
-# and nothing of the viewer's (no anyview-core, no ui-core, no `toml`), and no runtime, bus, GPU,
+# anyview-plugin-protocol is what a plugin author depends on, so it is pure and small: the wire, over
+# `serde`, `serde_json` and `thiserror`, and nothing of the viewer's (no anyview-core, no ui-core, no `toml`), and no runtime, bus, GPU,
 # decoder or UI. anyview-plugin is the viewer's capabilities and the registry as values: it names
-# anyview-core, the protocol and plugin-host (whose host half parses the manifest's TOML), and reaches no
-# runtime, bus, GPU, decoder, player or UI. anyview-plugin-fake is a plugin like any other: the protocol crate, and plugin-host's testing fake for the wire faults
-# (its dev-dependencies, which the checks below do not look at, are the host's crates).
+# anyview-core and the protocol, parses the manifest's TOML, and reaches no runtime, bus, GPU, decoder,
+# player or UI. anyview-plugin-fake is a plugin like any other: the protocol crate and `serde` (its
+# dev-dependencies, which the checks below do not look at, are the host's crates).
 # anyview-ffmpeg (under plugins/, since it is a program shipped as its own package and no layer of
 # the viewer) is a plugin like the fake one: the protocol crate, anyview-plugin-common (std only: how a
 # picture is fitted and how a program is found, shared with anyview-tool-kit), `serde`, `serde_json` and
@@ -111,9 +114,18 @@ RULES=(
   "anyview-system: dioxus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender syntect pulldown-cmark resvg jxl-oxide"
   "anyview-ui: zbus mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next"
   "anyview-runtime: dioxus ui-components ui-blitz tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom blitz-paint anyrender syntect"
-  "anyview-media-host: zbus ashpd action-provider action-core account-core provenance rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys symphonia"
-  "anyview-pane: zbus ashpd action-provider action-core account-core mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys"
+  "anyview-media-host: zbus ashpd rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys symphonia"
+  "anyview-pane: zbus ashpd mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys"
   "anyview-export: zbus mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next"
+  "anyview-core: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image syntect blitz-dom anyrender serde_json"
+  "anyview-store: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom blitz-paint anyrender"
+  "anyview-image: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender syntect pulldown-cmark"
+  "anyview-platform: dioxus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next image blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender syntect pulldown-cmark resvg jxl-oxide"
+  "anyview-text: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender image resvg jxl-oxide"
+  "anyview-archive: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender image resvg jxl-oxide syntect pulldown-cmark skrifa"
+  "anyview-book: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender image resvg jxl-oxide syntect pulldown-cmark skrifa"
+  "anyview-font: dioxus tokio zbus wgpu pdfrum mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender image resvg jxl-oxide syntect pulldown-cmark zip tar sevenz-rust2 flate2 bzip2 ruzstd lzma-rs lzma-rust2"
+  "anyview-peek: dioxus ui-components ui-blitz wgpu mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next zbus ashpd cpal alsa alsa-sys"
   "anyview-pdf: dioxus tokio zbus wgpu mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next blitz-dom blitz-paint blitz-traits blitz-html blitz-shell blitz-embed anyrender image resvg jxl-oxide syntect pulldown-cmark rayon"
   # blitz-embed without its default `blitz` feature is the GPU opening lock alone (std, wgpu, serde), which the player takes.
   "anyview-media: dioxus tokio zbus pdfrum image syntect pulldown-cmark resvg jxl-oxide blitz-dom blitz-paint blitz-traits blitz-html blitz-shell anyrender"
@@ -124,7 +136,7 @@ RULES=(
 # themselves, so a texture is made through `ui-blitz`'s `TextureLayer`, a page through its
 # `PdfFileThumb` cache, and nothing here spawns.
 DIRECT=(
-  "anyview-app: cpal symphonia zbus ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
+  "anyview-app: cpal symphonia ashpd freedesktop-desktop-entry service-locator interprocess wgpu pdfrum pdfrum-edit mpv-wgpu-player rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next image anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
   "anyview-ui: pdfrum pdfrum-anyrender pdfrum-edit"
   "anyview-pane: wgpu tokio pdfrum pdfrum-anyrender pdfrum-edit"
   "anyview-export: wgpu pdfrum pdfrum-anyrender pdfrum-edit image tokio mpv-wgpu-player rsmpv ffmpeg-next ffmpeg-sys-next anyrender anyrender_vello_gpu vello_gpu blitz-dom blitz-paint blitz-html blitz-shell dioxus-native"
@@ -134,10 +146,7 @@ DIRECT=(
 # dependencies only: growth here is growth of the binary, so raise a budget in the change that adds the
 # dependency, with the reason (FINDINGS). The viewer (anyview-app) carries the window (ui-components and
 # ui-blitz, with Blitz, the renderer and wgpu), the system edge, the plugin registry and the readers; the
-# pane the same without the bus. Measured again on bardo v0.1.2: the desktop's crates are split finer there
-# (base-*, settings-types/-store, keymap with its GNOME and KDE tables), the renderer is vello_gpu where it was
-# vello_hybrid, dioxus 0.8 and parley bring a few crates of their own, and the viewer's writes are
-# anyview-store-writer.
+# pane the same without the bus. Measure again after a change of the UI kit.
 BUDGETS=(
   "anyview-app: 763"
   "anyview-machines: 34"
@@ -146,7 +155,7 @@ BUDGETS=(
   "anyview-media-host: 646"
 )
 # The pane with its `player` feature: what a host that plays recordings in a pane links.
-PANE_PLAYER_FORBIDDEN=(zbus ashpd action-provider action-core account-core provenance rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys symphonia)
+PANE_PLAYER_FORBIDDEN=(zbus ashpd rsmpv rsmpv-sys ffmpeg-next ffmpeg-sys-next cpal alsa alsa-sys symphonia)
 PANE_PLAYER_BUDGET=647
 fail=0
 
@@ -248,7 +257,7 @@ for budget in "${BUDGETS[@]}"; do
   fi
 done
 
-# The pane with its `player` feature reaches no bus, no action or account crates, no libmpv or libav and no sound card,
+# The pane with its `player` feature reaches no bus, no libmpv or libav and no sound card,
 # and stays inside its own budget (the default pane, above, has no player at all).
 for dep in "${PANE_PLAYER_FORBIDDEN[@]}"; do
   if reaches "$dep" -p anyview-pane --features player -e normal,build; then
@@ -265,36 +274,37 @@ else
   echo "budget holds: anyview-pane --features player has $pane_player packages of $PANE_PLAYER_BUDGET"
 fi
 
-# action-dbus reads callers from a fixture /proc only with `fixture-callers`, a test build's
-# feature: the shipped viewer must never turn it on, or a fake /proc could name the action router.
-if cargo tree -p anyview-app -e features -i action-dbus 2>/dev/null | grep -q 'fixture-callers'; then
-  echo "LEAK: the viewer builds action-dbus with fixture-callers"
-  fail=1
-else
-  echo "fixture callers held: the viewer builds action-dbus without fixture-callers"
-fi
-
 # The allowed edges between our own crates (ARCHITECTURE.md section 1): each crate's direct normal
-# and build dependencies that live in a path (this workspace) or in the bardo or ui repository (a git
+# and build dependencies that live in a path (this workspace) or in the ui repository (a git
 # dependency shows with its url, or with a path under a local checkout), and nothing else. A
 # dependency on a crate not listed here is a leak; so is one the crate no longer has, so the table
 # stays exact.
 EDGES=(
   "anyview: "
-  "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui settings-store settings-store-fs settings-types ui-blitz ui-components ui-desktop ui-extensions ui-helpers ui-host-hooks ui-settings"
-  "anyview-machines: anyview-core base-words keymap ui-core"
-  "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"
-  "anyview-pane: anyview-core anyview-media anyview-media-host anyview-peek anyview-store anyview-store-writer anyview-ui ui-components"
+  "anyview-app: anyview-core anyview-export anyview-fs anyview-image anyview-machines anyview-media anyview-media-host anyview-pdf anyview-peek anyview-platform anyview-plugin anyview-plugin-protocol anyview-runtime anyview-store anyview-store-writer anyview-system anyview-ui base-fs ui-blitz ui-components ui-helpers ui-host-hooks"
+  "anyview-core: base-words keymap ui-core"
+  "anyview-store: anyview-core base-fs"
+  "anyview-fs: anyview-core base-fs"
+  "anyview-machines: anyview-core base-machine base-words keymap ui-core"
+  "anyview-ui: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-machines anyview-pdf anyview-peek anyview-store-writer anyview-text base-ids base-machine base-words keymap ui-blitz ui-components ui-core ui-host-hooks ui-shell"
+  "anyview-pane: anyview-core anyview-media anyview-media-host anyview-peek anyview-store anyview-store-writer anyview-ui base-machine ui-components"
+  "anyview-image: anyview-core base-words"
+  "anyview-text: anyview-core anyview-fs base-words ui-core"
+  "anyview-platform: anyview-core base-fs base-words base-xdg"
+  "anyview-peek: anyview-archive anyview-book anyview-core anyview-font anyview-fs anyview-image anyview-text base-words ui-blitz ui-components ui-core"
   "anyview-media: anyview-core base-words blitz-embed"
   "anyview-media-host: anyview-core anyview-media anyview-plugin anyview-runtime anyview-system anyview-ui ui-blitz ui-components"
   "anyview-runtime: anyview-core"
+  "anyview-archive: anyview-core base-words"
+  "anyview-book: anyview-archive anyview-core"
+  "anyview-font: anyview-core"
   "anyview-pdf: anyview-core"
   "anyview-export: anyview-core anyview-image anyview-pdf anyview-store-writer anyview-text base-words ui-blitz"
   "anyview-store-writer: anyview-core anyview-store base-fs base-time"
-  "anyview-system: anyview-core anyview-platform anyview-plugin anyview-plugin-protocol base-fs base-testkit base-words plugin-host settings-store-fs settings-types ui-extensions"
-  "anyview-plugin: anyview-core anyview-plugin-protocol plugin-host"
-  "anyview-plugin-protocol: plugin-host"
-  "anyview-plugin-fake: anyview-plugin-protocol plugin-host"
+  "anyview-system: anyview-core anyview-platform anyview-plugin anyview-plugin-protocol base-fs base-testkit base-words"
+  "anyview-plugin: anyview-core anyview-plugin-protocol"
+  "anyview-plugin-protocol: "
+  "anyview-plugin-fake: anyview-plugin-protocol"
   "anyview-ffmpeg: anyview-plugin-common anyview-plugin-protocol"
   "anyview-heif: anyview-plugin-protocol anyview-tool-kit"
   "anyview-raw: anyview-plugin-protocol anyview-tool-kit"
@@ -305,7 +315,7 @@ for edge in "${EDGES[@]}"; do
   crate="${edge%%:*}"
   read -r -a allowed <<<"${edge#*:}"
   found=$(cargo tree -p "$crate" --depth 1 -e normal,build --prefix none --all-features 2>/dev/null \
-    | grep -E '\((/|https://github.com/Bardo-DE/(bardo|ui)[?])' | awk '{print $1}' | grep -vx "$crate" | sort -u | tr '\n' ' ')
+    | grep -E '\((/|https://github.com/Bardo-DE/ui[?])' | awk '{print $1}' | grep -vx "$crate" | sort -u | tr '\n' ' ')
   want=$(printf '%s\n' "${allowed[@]}" | grep . | sort -u | tr '\n' ' ')
   if [ "$found" != "$want" ]; then
     echo "EDGE: $crate depends on [${found% }], the table allows [${want% }]"
@@ -317,8 +327,7 @@ done
 
 # Only anyview-system names the bus or the freedesktop formats (ARCHITECTURE.md section 1): every
 # other crate of this workspace must reach none of them, however indirectly. The binary links the system
-# crate, so it reaches them through it; its DIRECT row above holds it to never naming them. The crates
-# of bardo's monorepo (anyview-platform, ui-settings, ui-helpers) carry their own rules there.
+# crate, so it reaches them through it, and asks the bus two questions of its own (the DIRECT table).
 EDGE_ONLY=(zbus ashpd freedesktop-desktop-entry freedesktop-icons freedesktop-file-parser)
 for dir in crates/*/ plugins/*/; do
   crate="$(basename "$dir")"
@@ -343,8 +352,7 @@ for dir in crates/*/ plugins/*/; do
   fi
 done
 # anyview-system reaches the bus and the freedesktop entry readers only through its opt-in `desktop`
-# feature (ARCHITECTURE.md section 2e): with it off, none of them is in its tree. This is the
-# crate's own tree; ui-settings still brings zbus into the binary's, and that is not the system crate's doing.
+# feature (ARCHITECTURE.md section 2e): with it off, none of them is in its tree.
 for dep in zbus ashpd freedesktop-desktop-entry memfd; do
   if reaches "$dep" -p anyview-system --no-default-features -e normal,build; then
     echo "PORTABLE: anyview-system reaches $dep without desktop"

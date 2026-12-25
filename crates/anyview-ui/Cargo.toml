@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+base-machine = { workspace = true }
 anyview-archive = { workspace = true }
 anyview-book = { workspace = true }
 anyview-core = { workspace = true }

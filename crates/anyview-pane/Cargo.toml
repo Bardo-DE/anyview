@@ -1,6 +1,6 @@
 [package]
 name = "anyview-pane"
-description = "The viewer as a pane another Bardo app hosts in its own window: ViewerPane, the edge it runs over, the requests it makes of its host and the commands it lends the host's palette."
+description = "The viewer as a pane another app hosts in its own window: ViewerPane, the edge it runs over, the requests it makes of its host and the commands it lends the host's palette."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,6 +16,7 @@ default = []
 player = ["dep:anyview-media-host", "dep:anyview-media"]
 
 [dependencies]
+base-machine = { workspace = true }
 anyview-core = { workspace = true }
 # `AudioDriver` and `MpvHost`, which a host names to build the hub and its plugins.
 anyview-media = { workspace = true, features = ["player"], optional = true }

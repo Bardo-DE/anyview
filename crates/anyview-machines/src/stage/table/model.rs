@@ -311,8 +311,8 @@ pub enum TableIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for TableIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for TableIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         TableIn::Elapsed
     }
 }

@@ -149,7 +149,6 @@ fn Unplayable(doc: Held<MediaDoc>, needs: Option<Need>, cx: StageCx) -> Element 
             facts: listed(&doc.0.facts),
             note,
             install: needs.as_ref().and_then(|need| need.helper),
-            turn_on: needs.and_then(|need| need.turn_on),
             poster: doc.0.cover().cloned(),
             cx,
         }

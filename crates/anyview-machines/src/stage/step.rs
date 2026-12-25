@@ -7,8 +7,8 @@ use super::raster::RasterStage;
 use super::table::TableStage;
 use super::text::TextStage;
 use super::tree::TreeStage;
-use ui_core::machine::{Elapsed, Machine};
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::{Elapsed, Machine};
+use base_machine::time::stamp::Stamp;
 
 type Step = (Stage, Vec<StageOut>);
 

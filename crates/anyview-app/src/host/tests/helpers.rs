@@ -1,8 +1,7 @@
 use super::support::{desktop, desktop_installing};
-use crate::host::{HelperHost, Hosting, ImageHost, Outcome, PluginRegistry, Task};
+use crate::host::{HelperHost, Hosting, ImageHost, Outcome, PluginRegistry, Task, shipped_catalog};
 use crate::media::MediaPlugins;
 use anyview_core::{FormatKind, Helper};
-use anyview_media_host::PlayRoute;
 use anyview_plugin::{
     Candidate, Manifest, Origin, PluginError, Plugins, Readiness, Route, Subject,
 };
@@ -168,10 +167,10 @@ fn the_shipped_file_declares_exactly_the_tools_the_viewer_names() {
 #[test]
 fn the_shipped_file_loads_from_a_data_dir_where_the_installer_puts_it() {
     let dir = tempfile::tempdir().unwrap();
-    let folder = dir.path().join("bardo/helpers");
+    let folder = dir.path().join("anyview/helpers");
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("anyview.toml"), SHIPPED).unwrap();
-    let catalog = Catalog::load("anyview", &[dir.path().to_owned()]).unwrap();
+    let catalog = shipped_catalog(&[dir.path().to_owned()]).unwrap();
     assert_eq!(catalog.capabilities().count(), Helper::ALL.len());
 }
 
@@ -478,7 +477,8 @@ fn a_manifest_whose_mpv_is_absent_offers_to_install_it_and_one_whose_plugin_is_a
         let text = "id = \"mpv\"\nname = \"mpv\"\nprotocol = 1\n[[provides]]\ncapability = \"play\"\n\
                     kinds = [\"video\"]\nmpv = \"/usr/bin/mpv\"\ncplugin = \"/opt/av/cplugin.so\"\n";
         let mut manifest = Manifest::parse(text).unwrap();
-        manifest.id = anyview_plugin::PluginId::parse_dotted("org.bardo.anyview.Mpv").unwrap();
+        manifest.id =
+            anyview_plugin::PluginId::parse_dotted("io.github.PoHsuanLai.anyview.Mpv").unwrap();
         Plugins::resolve(vec![Candidate {
             manifest,
             origin: Origin::System,
@@ -521,39 +521,6 @@ fn a_manifest_whose_mpv_is_absent_offers_to_install_it_and_one_whose_plugin_is_a
     let missing = missing_of(&plugins);
     let media = MediaPlugins::new(plugins, Default::default());
     assert_eq!(media.need_of(&missing).helper, None);
-}
-
-#[test]
-fn a_plugin_that_is_turned_off_says_so_and_offers_turn_on_not_install() {
-    let machine = Machine::fedora();
-    let (helpers, _) = host(&machine, Installed::Installed, &[]);
-    let text = "id = \"mpv\"\nname = \"mpv\"\nprotocol = 1\n[[provides]]\ncapability = \"play\"\n\
-                kinds = [\"video\"]\nmpv = \"/usr/bin/mpv\"\ncplugin = \"/opt/av/cplugin.so\"\n";
-    let provides = Manifest::parse(text).unwrap().provides;
-    let plugins = Plugins::none().with_off(vec![anyview_plugin::OffPlugin::new(
-        "org.bardo.anyview.Mpv",
-        "mpv",
-        provides,
-    )]);
-    let video = Subject {
-        kind: FormatKind::Video,
-        mime: None,
-    };
-    assert!(matches!(
-        plugins.route(Capability::Play, &video),
-        Route::Off(_)
-    ));
-    let media = MediaPlugins::new(plugins, Default::default()).offering(Arc::clone(&helpers));
-    let PlayRoute::Missing(missing) = media.player(&video) else {
-        panic!("a recording with only a turned-off player reads as having none");
-    };
-    let need = media.need_of(&missing);
-    assert_eq!(need.fact.value.as_str(), "mpv is turned off");
-    assert_eq!(need.turn_on.as_deref(), Some("org.bardo.anyview.Mpv"));
-    assert_eq!(
-        need.helper, None,
-        "nothing to install: Turn On…, not Install…"
-    );
 }
 
 #[test]

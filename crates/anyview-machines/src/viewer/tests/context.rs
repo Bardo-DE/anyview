@@ -13,8 +13,8 @@ use crate::panel::{Panel, PanelTab};
 use crate::sheet::Sheet;
 use crate::viewer::{Viewer, ViewerIn, ViewerOut, ViewerParams};
 use anyview_core::{Adjust, FileAction, QuarterTurn};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const HERE: Spot = Spot { x: 40, y: 50 };

@@ -1,8 +1,8 @@
 use super::*;
 use crate::testing::settle;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use std::time::Duration;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
 
 const REVEAL: Duration = Duration::from_millis(150);
 const FADE_IN: ChromeOut = ChromeOut::Fade {

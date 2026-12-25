@@ -1,9 +1,8 @@
-//! Finding plugins in scratch XDG directories: Extensions under `bardo/extensions`.
+//! Finding plugins in scratch XDG directories: Extensions under `anyview/extensions`.
 
 use crate::support;
 
-use anyview_plugin::{Origin, PluginError, Route};
-use anyview_plugin_protocol::Capability;
+use anyview_plugin::{Origin, PluginError};
 use std::os::unix::fs::PermissionsExt;
 use support::{FAKE, Scratch, Where, fake_manifest};
 
@@ -150,18 +149,80 @@ fn no_plugin_folders_is_an_empty_registry() {
     assert!(found.rejected.is_empty());
 }
 
+/// The names of the plugins found and the files refused, with why.
+fn outcome(scratch: &Scratch) -> (Vec<String>, Vec<(std::path::PathBuf, String)>) {
+    let found = anyview_system::discover(&scratch.env);
+    (
+        found
+            .plugins
+            .installed()
+            .iter()
+            .map(|plugin| plugin.manifest.id.as_str().to_owned())
+            .collect(),
+        found
+            .rejected
+            .iter()
+            .map(|r| (r.file.clone(), format!("{:?}", r.error)))
+            .collect(),
+    )
+}
+
 #[test]
-fn a_turned_off_plugin_serves_nothing_and_is_off_not_missing() {
+fn a_program_path_that_climbs_out_of_its_folder_is_refused() {
     let scratch = Scratch::new();
-    scratch.install(Where::System, "fake", 1, &[]);
-    scratch.turn_off(&["fake"]);
-    let plugins = anyview_system::discover(&scratch.env).plugins;
-    assert!(plugins.installed().is_empty());
-    match plugins.route(Capability::Probe, &support::book()) {
-        Route::Off(plugin) => {
-            assert_eq!(plugin.id(), "fake");
-            assert_eq!(plugin.name(), "Fake fake");
-        }
-        Route::Served(_) | Route::Missing(_) | Route::Unserved => panic!("off"),
-    }
+    let climbing = fake_manifest("climbing", 1, &[]).replace(FAKE, "../climbing/run");
+    let file = scratch.write_extension(Where::User, "climbing", &climbing);
+    let (installed, rejected) = outcome(&scratch);
+    assert!(installed.is_empty());
+    assert_eq!(rejected.len(), 1);
+    assert_eq!(rejected[0].0, file);
+    assert!(
+        rejected[0].1.starts_with("PathEscapes"),
+        "{}",
+        rejected[0].1
+    );
+}
+
+#[test]
+fn a_program_linked_out_of_its_folder_sets_the_plugin_aside() {
+    let scratch = Scratch::new();
+    let linked = fake_manifest("linked", 1, &[]).replace(FAKE, "run");
+    let file = scratch.write_extension(Where::User, "linked", &linked);
+    std::os::unix::fs::symlink(FAKE, file.with_file_name("run")).unwrap();
+    let found = anyview_system::discover(&scratch.env);
+    assert!(found.plugins.installed().is_empty());
+    let unusable = found.plugins.unusable();
+    assert_eq!(unusable.len(), 1);
+    assert!(
+        matches!(unusable[0].reason, PluginError::PathEscapes { .. }),
+        "{:?}",
+        unusable[0].reason
+    );
+}
+
+/// Writes the manifest of `id` into the folder an install made under the earlier name used.
+fn write_earlier(scratch: &Scratch, id: &str) {
+    let folder = scratch.env.dirs.data.join("bardo/extensions").join(id);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("extension.toml"), fake_manifest(id, 1, &[])).unwrap();
+}
+
+#[test]
+fn a_plugin_installed_under_the_earlier_folder_and_id_is_found_under_the_new_id() {
+    let scratch = Scratch::new();
+    write_earlier(&scratch, "org.bardo.anyview.Heif");
+    let (installed, rejected) = outcome(&scratch);
+    assert_eq!(installed, ["io.github.PoHsuanLai.anyview.Heif"]);
+    assert!(rejected.is_empty(), "{rejected:?}");
+}
+
+#[test]
+fn the_new_folder_wins_over_the_earlier_one() {
+    let scratch = Scratch::new();
+    write_earlier(&scratch, "org.bardo.anyview.Heif");
+    let new = "io.github.PoHsuanLai.anyview.Heif";
+    scratch.install(Where::User, new, 1, &["--new"]);
+    let plugin = scratch.plugin(new);
+    assert_eq!(plugin.manifest.program.unwrap().args, ["--new"]);
+    assert_eq!(scratch.plugins().installed().len(), 1);
 }

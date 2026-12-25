@@ -2,6 +2,8 @@
 //! at (no bus, a bus call, the disk) is `anyview_platform::PlatformError`, carried whole; the rest
 //! is what starting a program and talking to a plugin add.
 
+#[cfg(unix)]
+use crate::plugin::RunError;
 use anyview_platform::PlatformError;
 use anyview_plugin_protocol::{Capability, ErrorCode};
 use std::time::Duration;
@@ -98,9 +100,8 @@ impl SystemError {
 }
 
 #[cfg(unix)]
-impl From<plugin_host::run::RunError<Capability>> for SystemError {
-    fn from(error: plugin_host::run::RunError<Capability>) -> Self {
-        use plugin_host::run::RunError;
+impl From<RunError> for SystemError {
+    fn from(error: RunError) -> Self {
         match error {
             RunError::Spawn { program, kind } => SystemError::Spawn { program, kind },
             RunError::Silent { plugin, waited } => SystemError::PluginSilent {

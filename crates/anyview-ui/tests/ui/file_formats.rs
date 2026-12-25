@@ -67,7 +67,7 @@ fn a_picture_wider_than_the_gpu_texture_limit_is_shown_not_refused() {
 fn the_wheel_under_command_zooms_a_picture_as_it_does_a_pdf() {
     for scale in SCALES {
         let mut harness = opened(&[sample("quadrants.png")], scale);
-        let before = harness.text_of(".ds-capsule-readout");
+        let before = harness.text_of(".anyview-capsule-readout");
         harness.send(Input::gesture(Gesture::Scroll {
             source: ScrollSource::Wheel,
             phase: GesturePhase::Changed,
@@ -81,7 +81,7 @@ fn the_wheel_under_command_zooms_a_picture_as_it_does_a_pdf() {
         settle(&mut harness);
         assert_ne!(
             before,
-            harness.text_of(".ds-capsule-readout"),
+            harness.text_of(".anyview-capsule-readout"),
             "STEP_FAIL Command+wheel over a picture at scale {scale} leaves the zoom at {before:?}"
         );
     }

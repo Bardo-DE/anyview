@@ -1,0 +1,25 @@
+/* The pill of controls over content: the scope fills its parent and takes no pointer; the capsule
+   stands at its bottom centre, `--s-16` up from the edge, painted in the Osd material its surface
+   sets, and fully rounded. Buttons are toolbar buttons at their
+   40 px pitch with `--s-4` between them; a readout is tabular figures in the faint ink; a divider
+   is one hairline. Hidden, nothing is laid out; it fades in and out over `--t-quick` and only
+   takes the pointer while it is on screen. Attribute selectors carry `*|`. */
+
+.anyview-capsule-scope{ position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:var(--s-16); box-sizing:border-box; pointer-events:none; }
+.anyview-capsule-scope > *{ display:flex; justify-content:center; width:100%; }
+.anyview-capsule{ position:relative; z-index:var(--z-raise); display:flex; align-items:center; gap:var(--s-4); box-sizing:border-box; height:52px; padding:0 var(--s-8);
+  border-radius:var(--r-pill); background:var(--m-tint-solid); box-shadow:var(--m-box); color:var(--ink); user-select:none; pointer-events:auto; }
+.anyview-capsule[*|data-shown=hidden]{ display:none; }
+.anyview-capsule[*|data-presence=entering],.anyview-capsule[*|data-presence=present]{ animation:fade var(--t-quick) var(--e-out); }
+.anyview-capsule[*|data-presence=entering][*|data-pulse=b],.anyview-capsule[*|data-presence=present][*|data-pulse=b]{ animation-name:fade--b; }
+.anyview-capsule[*|data-presence=present][*|data-pulse=held]{ animation:hold var(--t-quick) var(--e-linear); }
+.anyview-capsule[*|data-presence=leaving]{ animation:menu-out var(--t-quick) var(--e-exit) forwards; pointer-events:none; }
+.anyview-capsule-readout{ min-width:var(--s-36); padding:0 var(--s-4); text-align:center; white-space:nowrap; font-size:var(--fs-control); font-variant-numeric:tabular-nums; color:var(--ink-soft); }
+.anyview-capsule-divider{ flex:none; width:var(--hair); height:var(--s-18); margin:0 var(--s-4); background:var(--line); }
+/* The media capsule: a progress bar that takes the width the buttons leave (a capsule that holds
+   one is `data-span=wide` and spans its scope less a margin each side, up to a fixed width), and a
+   level of fixed width. The bar's tooltip rises above the capsule's row, so the capsule is not
+   clipped. */
+.anyview-capsule[*|data-span=wide]{ width:calc(100% - var(--s-16) * 2); max-width:640px; }
+.anyview-capsule-scrub{ flex:1 1 auto; min-width:120px; padding:0 var(--s-8); }
+.anyview-capsule-level{ flex:none; width:96px; padding:0 var(--s-4); }

@@ -44,9 +44,9 @@ impl Scratch {
     }
 
     /// Writes `text` as the manifest of the Extension folder `folder` of `place`
-    /// (`bardo/extensions/<folder>/extension.toml`); the folder's name need not be the id inside.
+    /// (`anyview/extensions/<folder>/extension.toml`); the folder's name need not be the id inside.
     pub fn write_extension(&self, place: Where, folder: &str, text: &str) -> PathBuf {
-        let folder = self.root(place).join("bardo/extensions").join(folder);
+        let folder = self.root(place).join("anyview/extensions").join(folder);
         fs::create_dir_all(&folder).unwrap();
         let path = folder.join("extension.toml");
         fs::write(&path, text).unwrap();
@@ -56,18 +56,6 @@ impl Scratch {
     /// An Extension for the fake plugin under `id`, passing `args`, speaking `protocol`.
     pub fn install(&self, place: Where, id: &str, protocol: u32, args: &[&str]) -> PathBuf {
         self.write_extension(place, id, &fake_manifest(id, protocol, args))
-    }
-
-    /// Turns the Extensions `ids` off, as Settings does: `bardo/extensions.toml` in the config
-    /// directory.
-    pub fn turn_off(&self, ids: &[&str]) {
-        let rows: String = ids
-            .iter()
-            .map(|id| format!("[[extensions.off]]\nid = \"{id}\"\n"))
-            .collect();
-        let folder = self.env.dirs.config.join("bardo");
-        fs::create_dir_all(&folder).unwrap();
-        fs::write(folder.join("extensions.toml"), rows).unwrap();
     }
 
     /// A text file whose first line is `line`.

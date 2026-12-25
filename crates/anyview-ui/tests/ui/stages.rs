@@ -80,7 +80,7 @@ fn a_key_and_a_pinch_zoom_the_picture_and_the_capsule_says_how_far() {
     let (_dir, mut harness) = picture();
     harness.send(Input::pointer_move(centre()));
     harness.advance(Duration::from_millis(300));
-    let readout = |harness: &Harness| harness.text_of(".ds-capsule-readout");
+    let readout = |harness: &Harness| harness.text_of(".anyview-capsule-readout");
     assert_eq!(readout(&harness).as_deref(), Some("100%"));
     harness.send(Input::key(ShortcutKey::Char('+')));
     harness.advance(Duration::from_millis(100));
@@ -122,8 +122,8 @@ fn zooming_out_goes_below_fit_to_a_tenth_and_the_minus_button_greys_out_there() 
     let (_dir, mut harness) = picture();
     harness.send(Input::pointer_move(centre()));
     harness.advance(Duration::from_millis(300));
-    let readout = |harness: &Harness| harness.text_of(".ds-capsule-readout");
-    let minus = |harness: &Harness| harness.attr(".ds-capsule .ds-button", "aria-disabled");
+    let readout = |harness: &Harness| harness.text_of(".anyview-capsule-readout");
+    let minus = |harness: &Harness| harness.attr(".anyview-capsule .ds-button", "aria-disabled");
     assert_eq!(readout(&harness).as_deref(), Some("100%"));
     assert_ne!(minus(&harness).as_deref(), Some("true"), "room to zoom out");
     harness.send(Input::key(ShortcutKey::Char('-')));

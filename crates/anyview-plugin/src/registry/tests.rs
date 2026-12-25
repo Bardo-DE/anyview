@@ -1,4 +1,5 @@
 use super::*;
+use crate::envelope::Version;
 use crate::error::PluginError;
 use crate::manifest::{Manifest, PluginId};
 use anyview_core::{FormatKind, Mime};
@@ -113,40 +114,11 @@ fn a_kind_nobody_serves_names_its_package_or_nothing() {
 }
 
 #[test]
-fn a_kind_only_a_turned_off_plugin_serves_is_off_not_missing() {
-    let off = OffPlugin::new(
-        "org.bardo.anyview.Ffmpeg",
-        "FFmpeg",
-        candidate("tool", 1, Origin::System, "\"video\"", "")
-            .manifest
-            .provides,
-    );
-    let plugins = Plugins::none().with_off(vec![off.clone()]);
-    assert_eq!(plugins.route(Capability::Probe, &video()), Route::Off(&off));
-    // It provides probe for video only: audio is still missing, and an installed plugin that
-    // serves a kind beats an off one.
-    let audio = Subject {
-        kind: FormatKind::Audio,
-        mime: None,
-    };
-    assert!(matches!(
-        plugins.route(Capability::Probe, &audio),
-        Route::Missing(_)
-    ));
-    let on = candidate("other", 1, Origin::System, "\"video\"", "");
-    let both = Plugins::resolve(vec![on]).with_off(vec![off]);
-    assert!(matches!(
-        both.route(Capability::Probe, &video()),
-        Route::Served(_)
-    ));
-}
-
-#[test]
 fn a_served_kind_is_routed_to_its_plugin() {
     let plugins = Plugins::resolve(vec![candidate("tool", 1, Origin::User, "\"video\"", "")]);
     match plugins.route(Capability::Probe, &video()) {
         Route::Served(plugin) => assert_eq!(plugin.manifest.id.as_str(), "tool"),
-        Route::Off(_) | Route::Missing(_) | Route::Unserved => panic!("served"),
+        Route::Missing(_) | Route::Unserved => panic!("served"),
     }
     // Served for probe, not for thumbnail: the plugin does not provide it.
     assert!(matches!(
@@ -188,7 +160,7 @@ fn mpv_plugin_unready(reason: PluginError) -> Plugins {
     let text = "id = \"mpv\"\nname = \"mpv\"\nprotocol = 1\n[[provides]]\ncapability = \"play\"\n\
                 kinds = [\"video\"]\nmpv = \"/usr/bin/mpv\"\ncplugin = \"/opt/av/mpv-wgpu-cplugin.so\"\n";
     let mut manifest = Manifest::parse(text).unwrap();
-    manifest.id = PluginId::parse_dotted("org.bardo.anyview.Mpv").unwrap();
+    manifest.id = PluginId::parse_dotted("io.github.PoHsuanLai.anyview.Mpv").unwrap();
     Plugins::resolve(vec![Candidate {
         manifest,
         origin: Origin::System,
@@ -233,5 +205,36 @@ fn a_plugin_that_cannot_run_for_want_of_the_systems_tool_says_so() {
     ];
     for (name, plugins, package, want) in cases {
         assert_eq!(plugins.tool_absent(package), want, "{name}");
+    }
+}
+
+#[test]
+fn of_one_id_the_person_wins_then_the_newer_version() {
+    let copy = |origin, version: &str| {
+        let mut one = candidate("tool", 1, origin, "\"video\"", "");
+        one.manifest.version = Some(Version::parse(version).unwrap());
+        one
+    };
+    // name, the candidates, the one kept (origin, version)
+    let cases = [
+        (
+            "1.10 is newer than 1.9, whichever is listed first",
+            vec![copy(Origin::System, "1.9"), copy(Origin::System, "1.10")],
+            (Origin::System, "1.10"),
+        ),
+        (
+            "the person's copy wins over a newer system one",
+            vec![copy(Origin::System, "2.0"), copy(Origin::User, "1.0")],
+            (Origin::User, "1.0"),
+        ),
+    ];
+    for (name, candidates, want) in cases {
+        let plugins = Plugins::resolve(candidates);
+        let kept: Vec<_> = plugins
+            .installed()
+            .iter()
+            .map(|p| (p.origin, p.manifest.version.as_ref().unwrap().to_string()))
+            .collect();
+        assert_eq!(kept, [(want.0, want.1.to_owned())], "{name}");
     }
 }

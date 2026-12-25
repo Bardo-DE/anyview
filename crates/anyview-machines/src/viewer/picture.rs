@@ -17,7 +17,7 @@ use crate::sheet::{
 use crate::stage::{RasterIn, Stage, StageIn};
 use crate::trim::MediaTrim;
 use anyview_core::{DocPoint, Edit, RasterExport, RasterTarget, Zoom};
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::ShortcutKey;
 
 /// An input of the picture edits. When the file has been read again after a save, where the

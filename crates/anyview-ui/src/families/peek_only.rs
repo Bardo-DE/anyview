@@ -283,10 +283,7 @@ impl StageView for PeekOnlyStageView {
         }
     }
 
-    fn slots(
-        _doc: &PeekOnlyDoc,
-        _cx: &StageCx,
-    ) -> Vec<ui_components::components::chrome::capsule::priority::RankedSlot<Command>> {
+    fn slots(_doc: &PeekOnlyDoc, _cx: &StageCx) -> Vec<crate::capsule::RankedSlot<Command>> {
         Vec::new()
     }
 

@@ -2,9 +2,9 @@
 
 use anyview_plugin_protocol::Capability;
 
-/// Why a manifest, or the program it names, cannot be used: plugin-host's shared reasons (the file,
-/// the id, the protocol, the programs) with this viewer's own in [`ProvisionFault`].
-pub type PluginError = plugin_host::manifest::ManifestError<Capability, ProvisionFault>;
+/// Why a manifest, or the program it names, cannot be used: the envelope's reasons (the file, the id,
+/// the protocol, the programs) with this viewer's own in [`ProvisionFault`].
+pub type PluginError = crate::envelope::ManifestError<Capability, ProvisionFault>;
 
 /// Why the viewer refuses a `[[provides]]` entry that is well formed.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

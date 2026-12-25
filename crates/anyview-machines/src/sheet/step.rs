@@ -9,8 +9,8 @@ use super::install::{helping, unavailable};
 use super::model::{Sheet, SheetIn, SheetOut, SheetParams};
 use super::option::PageSpan;
 use super::picture::{PictureSheet, PictureSheetIn, PictureSheetOut};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 pub(super) type Step = (Sheet, Vec<SheetOut>);
 

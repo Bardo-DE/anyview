@@ -1,7 +1,7 @@
 use super::*;
 use anyview_core::{MediaLength, MediaTime, Percent, Speed, TrackChoice, Volume};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 const LENGTH: MediaLength = MediaLength(MediaTime::from_secs(100));
 

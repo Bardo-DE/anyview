@@ -6,9 +6,9 @@ use crate::stage::find::{FindHits, FindOut, HitStep, StageFind};
 use crate::stage::row::RowNo;
 use crate::stage::zoom::ContentScale;
 use crate::typed::TypedText;
-use ui_core::machine::Machine;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::selection::{Pick, RowSelection};
-use ui_core::time::stamp::Stamp;
 
 type Step = (TableStage, Vec<TableOut>);
 

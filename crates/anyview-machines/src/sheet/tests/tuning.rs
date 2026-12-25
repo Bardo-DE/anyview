@@ -8,8 +8,8 @@ use anyview_core::{
     PdfExport, PdfExportKind, Percent, Permille, PixelLen, PixelSize, PrintLayout, Quality,
     RasterExport, RasterExportKind, RasterTarget, Resize, TextExport, TimeRange,
 };
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 fn marks() -> TimeRange {
     TimeRange::new(

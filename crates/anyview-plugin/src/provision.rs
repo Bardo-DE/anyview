@@ -1,10 +1,10 @@
 //! One capability a manifest provides, with what it handles.
 
+use crate::envelope::{Entry, PathReach, PathRole, Provides, Refusal, absolute};
 use crate::error::ProvisionFault;
 use crate::handles::Handles;
 use anyview_core::{FormatKind, Mime};
 use anyview_plugin_protocol::Capability;
-use plugin_host::manifest::{Entry, PathReach, PathRole, Provides, Refusal, absolute};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 

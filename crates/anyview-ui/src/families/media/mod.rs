@@ -19,6 +19,7 @@ pub use live::{MediaLive, MediaPlace, TrimMarks};
 pub use shelf::{MediaShelf, use_media_shelf};
 pub use window::audio_window_size;
 
+use crate::capsule::RankedSlot;
 use crate::families::view::{Area, Held, Leaving, StageCx, StageView};
 use crate::io::{MediaLine, NaturalSize, OpenError, OpenPort};
 use crate::{
@@ -29,7 +30,6 @@ use anyview_core::work::Stop;
 use anyview_core::{Facts, FormatKind, Resume, Sniffed, Source};
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// Video and audio.
 #[derive(Debug, Clone, Copy)]

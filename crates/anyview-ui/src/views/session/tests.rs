@@ -1,6 +1,8 @@
 use super::commands::{commands, picture_commands};
 use super::offers::{Exports, Offers, PictureOffer, Playback};
 use super::rows::{names, offered_slots};
+use crate::capsule::CapsuleSlot;
+use crate::capsule::RankedSlot;
 use crate::families::family_of;
 use crate::{
     Command, ContextEntry, ContextPick, EditOffer, FileAccess, PanelTab, PanelTabs,
@@ -12,8 +14,6 @@ use FileAction::{
 };
 use anyview_core::{FileAction, FormatKind};
 use anyview_machines::seam::entries;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 
 /// What a file of `kind` lists, by the palette (`commands`) and the context menu (`entries`).
 fn lists(kind: FormatKind, offers: Offers) -> (Vec<Command>, Vec<ContextEntry>) {
@@ -406,7 +406,7 @@ fn play_pause_is_listed_for_a_recording_only() {
 
 #[test]
 fn the_capsule_drops_the_file_buttons_the_palette_does_not_list_and_the_dividers_they_leave() {
-    use ui_components::components::chrome::capsule::priority::SlotPriority;
+    use crate::capsule::SlotPriority;
     use ui_components::prelude::Icon;
     let button = |command: Command| {
         RankedSlot::new(

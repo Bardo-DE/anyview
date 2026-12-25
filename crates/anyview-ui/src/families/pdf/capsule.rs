@@ -3,10 +3,10 @@
 use super::doc::{PdfDoc, room_of};
 use super::live::page_view;
 use super::scene::{Frame, fits, scale_of};
+use crate::capsule::CapsuleSlot;
+use crate::capsule::RankedSlot;
 use crate::families::view::StageCx;
 use crate::{Command, StageCommand};
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::prelude::Icon;
 
 /// How soon each control goes when the capsule is too wide for the stage (the toolkit's capsule).

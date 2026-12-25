@@ -49,13 +49,13 @@ impl Workers for Inline {
 /// The requests the window made of its host.
 pub type Requests = Arc<Mutex<Vec<HostRequest>>>;
 
-/// A fixture of `crate_dir`. One rule: the fixtures of a format whose reader moved to bardo
-/// (`anyview-image`, `anyview-peek`, `anyview-text`) live in `<repo>/fixtures/<that crate>`; every
+/// A fixture of `crate_dir`. One rule: the fixtures of `anyview-image`, `anyview-peek` and
+/// `anyview-text` that other crates read live in `<repo>/fixtures/<that crate>`; every
 /// other crate keeps its own in `crates/<crate>/tests/fixtures`.
 pub fn fixture(crate_dir: &str, name: &str) -> PathBuf {
-    const MOVED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
+    const SHARED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    if MOVED.contains(&crate_dir) {
+    if SHARED.contains(&crate_dir) {
         root.join("../fixtures").join(crate_dir).join(name)
     } else {
         root.join(crate_dir).join("tests/fixtures").join(name)
@@ -230,7 +230,6 @@ impl Memory {
             | HostRequest::OpenFiles(_)
             | HostRequest::Reveal(_)
             | HostRequest::Provide(_)
-            | HostRequest::TurnOn(_)
             | HostRequest::SizeWindow(_)
             | HostRequest::Present(_) => {}
         }

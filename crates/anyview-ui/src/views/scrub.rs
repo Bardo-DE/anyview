@@ -2,11 +2,11 @@
 //! in thousandths of the length; the stage in times, so the length is read from the stage.
 
 use super::shelf::Dispatch;
+use crate::capsule::ScrubEvent;
 use crate::families::{bar_time, level_to_volume};
 use crate::{MediaIn, Stage, StageIn, ViewerIn};
 use base_ids::Fraction;
 use dioxus::prelude::*;
-use ui_components::components::chrome::capsule::model::ScrubEvent;
 
 fn send(dispatch: Dispatch, input: MediaIn) {
     dispatch.send(ViewerIn::Stage(StageIn::Media(input)));

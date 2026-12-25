@@ -77,8 +77,8 @@ pub enum PaletteIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for PaletteIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for PaletteIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         PaletteIn::Elapsed
     }
 }

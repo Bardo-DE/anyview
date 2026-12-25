@@ -8,8 +8,8 @@ use super::model::{Destination, PageEdits, PageView, PdfIn, PdfOut, PdfParams, P
 use crate::edits::EditRequest;
 use crate::typed::TypedText;
 use anyview_core::{Edit, PageIndex, PageRange, Permille, Resume, Zoom};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 pub(super) type Step = (PdfStage, Vec<PdfOut>);
 

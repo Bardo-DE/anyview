@@ -14,11 +14,11 @@ use crate::{
 use anyview_core::{FindOptions, PageIndex, PageRect};
 use anyview_machines::{OutlineFold, OutlineIn, OutlineShape};
 use anyview_pdf::{Hits, PdfLink, Schedule, TileBatch, TileCoord, TileKey};
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use ui_blitz::TextureHandle;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
 
 /// The most tiles one job draws: a short job puts its tiles on screen sooner and is cut short at
 /// less cost.

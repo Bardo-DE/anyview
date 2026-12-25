@@ -1,7 +1,7 @@
 use super::*;
 use crate::stage::StageFamily;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 const T1: Ticket = Ticket(1);
 const T2: Ticket = Ticket(2);

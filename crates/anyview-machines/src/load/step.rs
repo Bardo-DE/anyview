@@ -1,8 +1,8 @@
 //! Load's transitions. A result is accepted only when its ticket is the current one.
 
 use super::model::{Load, LoadFlow, LoadIn, LoadOut, PeekFrame, Ticket};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 type Step = (Load, Vec<LoadOut>);
 

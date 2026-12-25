@@ -10,6 +10,8 @@ mod view;
 pub use doc::{RasterBackend, RasterDoc, RasterDone, RasterJob, RasterOpen};
 pub(crate) use view::PointerModes;
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::RankedSlot;
 use crate::families::view::{Area, Held, StageCx, StageView};
 use crate::io::{NaturalSize, OpenError, OpenPort};
 use crate::{
@@ -20,8 +22,6 @@ use anyview_core::work::Stop;
 use anyview_core::{Adjust, Facts, Permille, PixelSize, Resume, Sniffed, Source};
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::components::chrome::toolbar::model::ToolbarItem;
 use ui_components::prelude::Icon;
 use ui_core::vocab::Availability;

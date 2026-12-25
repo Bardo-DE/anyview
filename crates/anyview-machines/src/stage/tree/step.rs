@@ -7,8 +7,8 @@ use crate::stage::row::RowNo;
 use crate::stage::zoom::ContentScale;
 use crate::typed::TypedText;
 use anyview_core::OpenNodes;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 type Step = (TreeStage, Vec<TreeOut>);
 

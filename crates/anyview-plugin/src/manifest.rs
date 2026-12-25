@@ -1,14 +1,14 @@
-//! The manifest: the TOML a plugin installs as an Extension, `<data dir>/bardo/extensions/<id>/extension.toml`,
+//! The manifest: the TOML a plugin installs as an Extension, `<data dir>/anyview/extensions/<id>/extension.toml`,
 //! parsed and checked once so everything past it holds a value that cannot be malformed. The envelope
-//! (id, name, protocol, program) is plugin-host's; the viewer's own part is [`Provision`], which
-//! reads each `[[provides]]` table.
+//! (id, name, protocol, program) is read in `envelope`; [`Provision`] reads each `[[provides]]`
+//! table.
 
 use crate::provision::Provision;
 
-pub use plugin_host::manifest::{PathRole, PluginId, Program};
+pub use crate::envelope::{PathRole, PluginId, Program};
 
 /// A plugin as it describes itself.
-pub type Manifest = plugin_host::manifest::Manifest<Provision>;
+pub type Manifest = crate::envelope::Manifest<Provision>;
 
 #[cfg(test)]
 mod tests {

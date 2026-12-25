@@ -1,87 +1,84 @@
-//! The desktop's appearance, followed live: one watch of the shared `bardo/appearance.toml` and of
-//! the settings portal, feeding every window the program opens. The file is the desktop's, not
-//! this program's: it is read and watched here, never written, and there is no file of its own.
+//! The appearance the windows follow, live: the system's preferences
+//! and the person's `style.css` for this program, one watch of each for every window the program
+//! opens. Both are read here and never written.
 
+use super::watch::{Watcher, WindowWatch};
+use anyview_core::FilePath;
 use anyview_ui::{Look, LookFeed, LookSender, StylesRescue};
-use settings_store::{Loaded, SettingsDoc};
-use settings_store_fs::{Store, Watch};
+use futures_util::StreamExt as _;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
-use ui_components::spawn::Spawner;
-use ui_components::style::kit::UserStyle;
-use ui_settings::{AppearanceFile, Environment, SystemSettingsSource, SystemSettingsWatch};
+use tokio::runtime::Handle;
+use ui_components::prelude::SystemSettings;
 
 mod styling;
+mod system;
 
-use styling::Sheets;
+use styling::Sheet;
 pub use styling::Styling;
+pub use system::System;
+use system::system_settings;
 
 /// The look every window follows, and the means to hand it to a window.
 #[derive(Debug, Clone)]
 pub struct Appearances {
     feed: LookFeed,
+    /// The watch of `style.css`, which lasts as long as the appearances do.
+    _sheet: Option<Arc<WindowWatch>>,
 }
 
 impl Appearances {
-    /// Load the appearance `store` holds and the desktop's settings from `system`, and keep both
-    /// live: the watches run on `spawner`, and every settled change reaches the windows. The
-    /// look carries the sheets of `styling` too: `store`'s `style.css`, the program's own and the
-    /// chosen look Extension's. The two `style.css` files are watched like the appearance file.
-    /// The look Extension's sheet is read when the choice changes, not when its file does.
+    /// Read the system's preferences from `system` and the `style.css` of `styling`, and keep
+    /// both live: the preferences are followed on `runtime`, the file through `watcher`, and
+    /// every change reaches the windows. Without a watcher the file is read this once. On macOS
+    /// this is to be polled on the main thread.
     pub async fn follow(
-        store: Store,
         styling: Styling,
-        system: SystemSettingsSource,
-        spawner: Arc<dyn Spawner>,
+        system: System,
+        runtime: &Handle,
+        watcher: Option<&Watcher>,
     ) -> Appearances {
-        let loaded = store.load::<AppearanceFile>();
-        report(&loaded);
-        let system_watch = SystemSettingsWatch::start(&system, &*spawner).await;
-        let environment = Environment {
-            settings: loaded.value,
-            system: system_watch.current(),
-        };
-        let (sender, feed) = LookFeed::new(look_of(&environment));
-        let sheets = Sheets::read(styling.clone(), store.clone());
+        let (current, changes) = system.open().await;
+        let sheet = Sheet::read(styling);
+        let file = sheet.file();
+        let (sender, feed) = LookFeed::new(Look::default());
         let shared = Arc::new_cyclic(|me: &Weak<Shared>| {
             let me = me.clone();
             Shared {
                 state: Mutex::new(State {
-                    environment,
-                    sheets,
+                    system: current,
+                    sheet,
                 }),
                 sender,
                 turn_on: Arc::new(move || {
                     if let Some(shared) = me.upgrade() {
-                        shared.change(|state| state.sheets.turn_on_again());
+                        shared.change(|state| state.sheet.turn_on_again());
                     }
                 }),
             }
         });
-        // The first look carries the sheets, and the guard begins its record.
+        // The first look carries the sheet, and the guard begins its record.
         shared.change(|_| {});
-        spawner.spawn(Box::pin(follow_files(
-            Arc::clone(&shared),
-            store.watch::<AppearanceFile>(&*spawner),
-        )));
-        spawner.spawn(Box::pin(follow_sheet(
-            Arc::clone(&shared),
-            store.watch::<UserStyle>(&*spawner),
-            |sheets| &mut sheets.desktop,
-        )));
-        spawner.spawn(Box::pin(follow_sheet(
-            Arc::clone(&shared),
-            styling.app.watch::<UserStyle>(&*spawner),
-            |sheets| &mut sheets.app,
-        )));
-        spawner.spawn(Box::pin(follow_system(shared, system_watch)));
-        Appearances { feed }
+        let watch = watcher
+            .zip(file)
+            .and_then(|(watcher, file)| watch_sheet(watcher, file, &shared));
+        if let Some(mut changes) = changes {
+            runtime.spawn(async move {
+                while let Some(preferences) = changes.next().await {
+                    shared.change(|state| state.system = system_settings(preferences));
+                }
+            });
+        }
+        Appearances {
+            feed,
+            _sheet: watch,
+        }
     }
 
-    /// A look that never changes: for a window with no desktop to follow.
+    /// A look that never changes: for a window with no system to follow.
     #[must_use]
     pub fn fixed(look: Look) -> Appearances {
         let (_sender, feed) = LookFeed::new(look);
-        Appearances { feed }
+        Appearances { feed, _sheet: None }
     }
 
     /// The look now.
@@ -97,7 +94,31 @@ impl Appearances {
     }
 }
 
-/// The environment and the sheets the watches change, and where the resulting look goes.
+/// Read `file` into the look again whenever it changes. The folder is made so that there is one
+/// to watch before the person writes the file.
+fn watch_sheet(
+    watcher: &Watcher,
+    file: FilePath,
+    shared: &Arc<Shared>,
+) -> Option<Arc<WindowWatch>> {
+    if let Some(folder) = file.parent()
+        && let Err(error) = std::fs::create_dir_all(folder.as_path())
+    {
+        log::warn!("style.css will not be followed: {error}");
+        return None;
+    }
+    let shared = Arc::clone(shared);
+    let watch = watcher.window(move |_| shared.change(|state| state.sheet.reread()));
+    match watch.watch(&file) {
+        Ok(()) => Some(Arc::new(watch)),
+        Err(error) => {
+            log::warn!("style.css will not be followed: {error}");
+            None
+        }
+    }
+}
+
+/// The state the watches change, and where the resulting look goes.
 struct Shared {
     state: Mutex<State>,
     sender: LookSender,
@@ -106,8 +127,8 @@ struct Shared {
 }
 
 struct State {
-    environment: Environment,
-    sheets: Sheets,
+    system: SystemSettings,
+    sheet: Sheet,
 }
 
 impl Shared {
@@ -121,62 +142,19 @@ impl Shared {
 }
 
 impl State {
-    /// What a window draws: the environment's look with the sheets, drawn or not as the person's
-    /// switch and the crash guard say.
+    /// What a window draws: the system's preferences with the sheet, drawn or not as the crash
+    /// guard says.
     fn look(&mut self, turn_on: &Arc<dyn Fn() + Send + Sync>) -> Look {
-        let settings = &self.environment.settings.appearance;
-        let (choice, custom) = (settings.look.clone(), settings.custom_styles);
-        let drawn = self.sheets.draw(&choice, custom);
+        let drawn = self.sheet.draw();
         Look {
+            system: self.system,
             styles: drawn.styles,
             custom_styles: drawn.custom,
             rescue: drawn
                 .guard
                 .map(|guard| StylesRescue::new(guard, Arc::clone(turn_on))),
-            ..look_of(&self.environment)
+            ..Look::default()
         }
-    }
-}
-
-/// What a window draws for `environment`: the choices `Ds` resolves, from the file's keys and the
-/// desktop's settings, with no sheets (`State::look` adds them).
-pub fn look_of(environment: &Environment) -> Look {
-    let settings = &environment.settings.appearance;
-    Look {
-        appearance: settings.appearance(),
-        system: environment.system,
-        ..Look::default()
-    }
-}
-
-/// Print what the file held that did not become a setting, once per read.
-fn report(loaded: &Loaded<AppearanceFile>) {
-    for line in loaded.diagnostics(AppearanceFile::FILE) {
-        log::warn!("appearance: {line}");
-    }
-}
-
-async fn follow_files(shared: Arc<Shared>, mut files: Watch<AppearanceFile>) {
-    while let Some(loaded) = files.changed().await {
-        report(&loaded);
-        shared.change(|state| state.environment.settings = loaded.value);
-    }
-}
-
-/// Follow one `style.css`: `sheet` picks which of the two the file is.
-async fn follow_sheet(
-    shared: Arc<Shared>,
-    mut files: Watch<UserStyle>,
-    sheet: fn(&mut Sheets) -> &mut UserStyle,
-) {
-    while let Some(loaded) = files.changed().await {
-        shared.change(|state| *sheet(&mut state.sheets) = loaded.value);
-    }
-}
-
-async fn follow_system(shared: Arc<Shared>, mut watch: SystemSettingsWatch) {
-    while let Some(system) = watch.changed().await {
-        shared.change(|state| state.environment.system = system);
     }
 }
 

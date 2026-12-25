@@ -1,7 +1,7 @@
 //! The viewer's own services at the system's edge, beside the shared platform edge
 //! (`anyview-platform`, which has single instance, the request hand-off and the thumbnail cache):
 //! the media session, printing, sharing, revealing a file, choosing a file, opening a web link,
-//! opening Settings at a place, window stacking, starting a program, and finding and asking
+//! window stacking, starting a program, and finding and asking
 //! plugins. Each is a trait with a portable or Linux implementation (`linux`) and a fake
 //! (`testing`, behind the `testing` feature). Where D-Bus is named it is here or in
 //! `anyview-platform`; the directories and the session bus come in through [`SystemEnv`], which
@@ -25,7 +25,6 @@ mod picker;
 mod plugin;
 mod printer;
 mod reveal;
-mod settings;
 mod share;
 mod spawn;
 mod stacking;
@@ -49,8 +48,6 @@ pub use picker::{FileKinds, PickOutcome, Picker};
 pub use plugin::{Discovery, PluginFacts, PluginRunner, Rejected, Timeouts, discover, discover_in};
 pub use printer::{JobTitle, PrintOutcome, Printer};
 pub use reveal::Reveal;
-pub use settings::{OpenSettings, Opening};
-pub use settings_types::target::{ExtensionId, SettingsTarget};
 pub use share::{Share, ShareTarget};
 pub use spawn::{Argv, ProcessSpawn, RefuseSpawn, Spawn};
 pub use stacking::{Stacking, StackingOutcome, WindowStacking};

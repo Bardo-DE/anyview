@@ -3,12 +3,14 @@
 
 use super::super::chrome::BarRoom;
 use crate::Command;
+use crate::capsule::RankedSlot;
+use crate::capsule::fit;
 use crate::families::Area;
-use ui_components::components::app::spaces::SIDEBAR_MIN_WIDTH;
-use ui_components::components::chrome::capsule::fit::fit;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_components::components::chrome::split_view::model::{PaneSize, PaneSpec};
 use ui_components::prelude::*;
+
+/// The narrowest the panel on the left may be, in pixels.
+const SIDEBAR_MIN_WIDTH: f32 = 212.0;
 
 /// The most the sidebar is dragged to, in logical pixels.
 const PANEL_MOST: u32 = 320;

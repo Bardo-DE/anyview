@@ -131,8 +131,8 @@ pub enum LoadIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for LoadIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for LoadIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         LoadIn::Elapsed
     }
 }

@@ -212,8 +212,8 @@ pub enum TreeIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for TreeIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for TreeIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         TreeIn::Elapsed
     }
 }

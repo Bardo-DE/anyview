@@ -57,8 +57,8 @@ jobs:
 
       - name: Metadata
         run: |
-          desktop-file-validate dist/org.bardo.Anyview.desktop
-          appstreamcli validate --no-net dist/org.bardo.Anyview.metainfo.xml
+          desktop-file-validate dist/io.github.PoHsuanLai.Anyview.desktop
+          appstreamcli validate --no-net dist/io.github.PoHsuanLai.Anyview.metainfo.xml
 
       # [profile.release] in Cargo.toml (thin LTO, one codegen unit, stripped debug info). The viewer
       # and the three Rust plugins; the mpv plugin's C plugin is built by install.sh from the

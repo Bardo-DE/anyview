@@ -10,6 +10,8 @@ mod view;
 pub use doc::TreeDoc;
 pub(crate) use find::search_tree;
 
+use crate::capsule::CapsuleSlot;
+use crate::capsule::{RankedSlot, essentials};
 use crate::families::FoundHits;
 use crate::families::SortedOrder;
 use crate::families::view::{Area, EditDone, Held, HitLine, StageCx, StageView};
@@ -24,8 +26,6 @@ use anyview_core::{Facts, FindOptions, Resume, Sniffed, Source};
 use anyview_text::{Coverage, EditStamp, NodeKind, RowLabel};
 use dioxus::prelude::*;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
 use ui_components::prelude::Icon;
 
 /// JSON and JSON Lines files, shown as a tree that opens node by node.

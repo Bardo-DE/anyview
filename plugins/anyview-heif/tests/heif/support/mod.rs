@@ -17,7 +17,7 @@ pub const PLUGIN: &str = env!("CARGO_BIN_EXE_anyview-heif");
 
 /// The manifest template the installer fills in.
 const TEMPLATE: &str =
-    include_str!("../../../../../dist/extensions/org.bardo.anyview.Heif.toml.in");
+    include_str!("../../../../../dist/extensions/io.github.PoHsuanLai.anyview.Heif.toml.in");
 
 pub fn file(path: &Path) -> FilePath {
     FilePath::new(path).unwrap()
@@ -41,7 +41,7 @@ impl Scratch {
         found
             .installed()
             .iter()
-            .find(|plugin| plugin.manifest.id.as_str() == "org.bardo.anyview.Heif")
+            .find(|plugin| plugin.manifest.id.as_str() == "io.github.PoHsuanLai.anyview.Heif")
             .cloned()
             .expect("the manifest is discovered")
     }
@@ -52,7 +52,7 @@ impl Scratch {
             .env
             .dirs
             .data
-            .join("bardo/extensions/org.bardo.anyview.Heif");
+            .join("anyview/extensions/io.github.PoHsuanLai.anyview.Heif");
         fs::create_dir_all(&folder).unwrap();
         let args: Vec<String> = args.iter().map(|arg| format!("{arg:?}")).collect();
         let text = TEMPLATE

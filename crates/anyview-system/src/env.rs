@@ -115,19 +115,3 @@ impl SystemEnv {
         }
     }
 }
-
-#[cfg(all(feature = "desktop", target_os = "linux"))]
-impl SystemEnv {
-    /// A connection builder for the session bus, or [`SystemError`](crate::SystemError) (no bus)
-    /// when the route is [`BusRoute::Absent`].
-    pub(crate) fn session_builder(
-        &self,
-    ) -> Result<zbus::connection::Builder<'static>, crate::SystemError> {
-        match &self.env.session {
-            BusRoute::Usual => zbus::connection::Builder::session(),
-            BusRoute::Address(address) => zbus::connection::Builder::address(address.as_str()),
-            BusRoute::Absent => return Err(crate::SystemError::no_bus()),
-        }
-        .map_err(|error| crate::SystemError::bus("connect to the session bus", error))
-    }
-}

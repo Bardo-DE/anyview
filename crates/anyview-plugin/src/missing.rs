@@ -1,15 +1,15 @@
 //! The package that would serve a kind when no installed plugin does.
 
 use crate::handles::Subject;
+use crate::suggest::{Suggestion, suggest};
 use anyview_core::{Fact, FactLabel, FactValue, FormatKind, Helper};
 use anyview_plugin_protocol::Capability;
-use plugin_host::{Suggestion, suggest};
 
 /// A package a person installs with their system's package manager. Its helper is the distro tool
 /// the package's plugin runs: what the viewer offers to install when the plugin is there and its
 /// tool is not. Its tool is the file name of the program the plugin's manifest names, when it names
 /// one the system provides (mpv's), which is then visible in the manifest as a missing file.
-pub type Package = plugin_host::Package<Helper>;
+pub type Package = crate::suggest::Package<Helper>;
 
 /// Playback, through the user's own mpv.
 const MPV: Package = Package::new("anyview-mpv", Helper::VideoPlayback, Some("mpv"));

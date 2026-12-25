@@ -1,0 +1,33 @@
+[package]
+name = "anyview-archive"
+description = "Archives for the viewer: zip, tar, 7z and compressed-stream listings, extracting one entry, and the archive peek."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base-words = { workspace = true }
+anyview-core = {path = "../anyview-core"}
+bzip2 = { workspace = true }
+flate2 = {workspace = true, features = ["rust_backend"]}
+lzma-rust2 = { workspace = true, features = ["std", "xz"] }
+quick-xml = { workspace = true }
+ruzstd = { workspace = true }
+sevenz-rust2 = { workspace = true }
+tar = {workspace = true, features = ["default"]}
+thiserror = { workspace = true }
+zip = { workspace = true, features = ["deflate"] }
+
+[dev-dependencies]
+# `OnDisk`: the input of a file in the scratch folder (core opens no file).
+anyview-fs = {path = "../anyview-fs"}
+# Builds the .xz fixtures the tests read.
+lzma-rs = { workspace = true }
+sevenz-rust2 = { workspace = true, features = ["compress"] }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

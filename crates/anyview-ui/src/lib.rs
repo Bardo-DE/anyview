@@ -1,7 +1,7 @@
 //! The viewer: the views that draw its state machines, and the effects that feed them.
 //!
 //! Every region of the viewer (chrome, panel, palette, sheet, navigation, presentation, loading,
-//! the stages) is a [`ui_core::machine::Machine`], and those live in `anyview-machines`, which has
+//! the stages) is a [`base_machine::machine::Machine`], and those live in `anyview-machines`, which has
 //! no Dioxus and no window: they take an input and the time it happened, and return their next
 //! state and the effects they want as data. This crate re-exports them, so a caller names
 //! `anyview_ui::Viewer` as ever. The effects are carried out by `io` (blocking work for a pool the
@@ -13,6 +13,7 @@
 
 #![warn(missing_docs)]
 
+mod capsule;
 mod families;
 mod io;
 mod look;
@@ -50,6 +51,7 @@ pub use anyview_machines::{
     ViewerParams, Viewport, Wanted, Wrap, Writing, Zone, ZoomDir, format_of, freshness, is_numeric,
     kind_hint, kind_name, quality_of, route, sorted_rows,
 };
+pub use capsule::{CapsuleSlot, LevelSlot, RankedSlot, ScrubEvent, ScrubSlot, SlotPriority};
 pub use families::{
     Area, EditDone, FamilyVisitor, Finish, FlightId, FoundHits, FrameLook, Held, HitLine, Leaving,
     LineWindow, LoadedDoc, MEDIA_CSS, MediaDoc, MediaLive, MediaPlace, MediaShelf, MediaStageView,

@@ -1,36 +1,32 @@
 //! Which plugin serves a kind and capability: the registry built from what discovery found. The
-//! ranking is plugin-host's; what "serves a kind" means is the viewer's.
+//! ranking is `ranking`'s; what "serves a kind" means is the viewer's.
 
 use crate::extension_id::package_extension_id;
 use crate::handles::Subject;
 use crate::missing::{MissingPlugin, Package, suggested_package};
-use crate::off::OffPlugin;
 use crate::provision::{Provision, TargetName};
+use crate::ranking::{Fit, Registry};
 use anyview_plugin_protocol::{Capability, PROTOCOL_VERSION};
-use plugin_host::registry::{Fit, Registry};
 
-pub use plugin_host::registry::Origin;
+pub use crate::ranking::Origin;
 
 /// Whether the files a manifest names can be used.
-pub type Readiness = plugin_host::registry::Readiness<Provision>;
+pub type Readiness = crate::ranking::Readiness<Provision>;
 
 /// A manifest as discovery found it.
-pub type Candidate = plugin_host::registry::Candidate<Provision>;
+pub type Candidate = crate::ranking::Candidate<Provision>;
 
 /// A plugin the viewer can use.
-pub type Installed = plugin_host::registry::Installed<Provision>;
+pub type Installed = crate::ranking::Installed<Provision>;
 
 /// A plugin that was found and cannot be used, with the reason.
-pub type Unusable = plugin_host::registry::Unusable<Provision>;
+pub type Unusable = crate::ranking::Unusable<Provision>;
 
-/// What a lookup came to. A plugin that is turned off is not missing: it is named so the viewer can
-/// offer to turn it on.
+/// What a lookup came to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route<'a> {
     /// This plugin serves it.
     Served(&'a Installed),
-    /// None that is on does, and this one would if it were turned on.
-    Off(&'a OffPlugin),
     /// None does, and this package would.
     Missing(MissingPlugin),
     /// None does and no package is known: nothing to offer.
@@ -47,15 +43,11 @@ pub enum Route<'a> {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Plugins {
     registry: Registry<Provision>,
-    off: Vec<OffPlugin>,
 }
 
 impl From<Registry<Provision>> for Plugins {
     fn from(registry: Registry<Provision>) -> Plugins {
-        Plugins {
-            registry,
-            off: Vec::new(),
-        }
+        Plugins { registry }
     }
 }
 
@@ -70,19 +62,6 @@ impl Plugins {
     #[must_use]
     pub fn resolve(candidates: Vec<Candidate>) -> Plugins {
         Plugins::from(Registry::resolve(candidates, PROTOCOL_VERSION))
-    }
-
-    /// These plugins with `off` as the ones that are installed and turned off: they serve
-    /// nothing, and [`Plugins::route`] names one when it would have been the answer.
-    #[must_use]
-    pub fn with_off(self, off: Vec<OffPlugin>) -> Plugins {
-        Plugins { off, ..self }
-    }
-
-    /// The plugins that are installed and turned off.
-    #[must_use]
-    pub fn off(&self) -> &[OffPlugin] {
-        &self.off
     }
 
     /// The usable plugins, in serving order.
@@ -119,22 +98,13 @@ impl Plugins {
         if let Some(plugin) = self.serving(capability, subject) {
             return Route::Served(plugin);
         }
-        if let Some(off) = self
-            .off
-            .iter()
-            .find(|plugin| plugin.serves(capability, subject))
-        {
-            return Route::Off(off);
-        }
         match self.missing_for(capability, subject) {
             Some(missing) => Route::Missing(missing),
             None => Route::Unserved,
         }
     }
 
-    /// The package that provides `capability` for `subject`, whether or not it is installed: what
-    /// an engine that knows only [`MissingPlugin`] is handed for a [`Route::Off`] too, so that
-    /// [`Plugins::off_package`] can tell the two apart where the words are chosen.
+    /// The package that provides `capability` for `subject`, whether or not it is installed.
     #[must_use]
     pub fn missing_for(
         &self,
@@ -146,13 +116,6 @@ impl Plugins {
             kind: subject.kind,
             package,
         })
-    }
-
-    /// The installed plugin that `package` names, when it is turned off.
-    #[must_use]
-    pub fn off_package(&self, package: Package) -> Option<&OffPlugin> {
-        let id = package_extension_id(package)?;
-        self.off.iter().find(|plugin| plugin.id() == id)
     }
 
     /// Whether the plugin `package` names is installed and cannot run only because the program of

@@ -34,7 +34,7 @@ fn only_the_content_shows_until_the_pointer_moves_and_the_chrome_leaves_when_it_
     let hidden = |harness: &ui_harness::Harness| {
         (
             harness.attr(".viewer-titlebar", "data-shown"),
-            harness.attr(".ds-capsule", "data-shown"),
+            harness.attr(".anyview-capsule", "data-shown"),
         )
     };
     assert_eq!(

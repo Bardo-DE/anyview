@@ -121,8 +121,8 @@ mod tests {
     use crate::stage::raster::Animation;
     use crate::stage::text::{TextPlace, TextView, Wrap};
     use anyview_core::{DocUnit, LineIndex, PageIndex, Permille, QuarterTurn, SectionIndex};
-    use ui_core::machine::Machine;
-    use ui_core::time::stamp::Stamp;
+    use base_machine::machine::Machine;
+    use base_machine::time::stamp::Stamp;
 
     const CENTRE: DocPoint = DocPoint {
         x: DocUnit(640),

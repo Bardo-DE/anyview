@@ -4,13 +4,13 @@
 use super::chrome::{Controls, Titlebar};
 use super::context::items_of;
 use super::panel::InfoPanel;
+use crate::capsule::CapsuleSlot;
+use crate::capsule::{RankedSlot, essentials};
 use crate::{Command, ContextPick, PanelTab, PanelTabs, StageCommand};
 use anyview_core::{FactLabel, FactValue, Facts, FileAction, FormatKind};
 use anyview_machines::seam::entries;
 use dioxus::prelude::*;
 use ui_components::assembly::ds::Inject;
-use ui_components::components::chrome::capsule::model::CapsuleSlot;
-use ui_components::components::chrome::capsule::priority::{RankedSlot, essentials};
 use ui_components::host::measure::Anchor;
 use ui_components::prelude::*;
 use ui_lint::{LintConfig, markup};

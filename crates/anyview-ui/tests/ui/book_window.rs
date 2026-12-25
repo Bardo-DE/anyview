@@ -109,12 +109,14 @@ fn opened(path: &PathBuf, scale_percent: u16, wiring: Wiring) -> (Harness, Reque
 }
 
 fn capsule(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 /// The page the capsule reads, and how many pages there are.
 fn place(harness: &Harness) -> (u32, u32) {
-    let text = harness.text_of(".ds-capsule-readout").unwrap_or_default();
+    let text = harness
+        .text_of(".anyview-capsule-readout")
+        .unwrap_or_default();
     let (here, pages) = text.split_once(" of ").unwrap_or(("", ""));
     (here.parse().unwrap_or(0), pages.parse().unwrap_or(0))
 }

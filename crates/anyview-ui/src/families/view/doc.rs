@@ -4,6 +4,7 @@
 use super::cx::{Area, HitLine, Leaving, StageCx};
 use super::shared::EditDone;
 use super::stage::StageView;
+use crate::capsule::RankedSlot;
 use crate::io::{Job, MediaLine, NaturalSize};
 use crate::{
     Command, EditOffer, HitIndex, MediaOffer, PanelParams, PanelTab, Stage, StageIn, StageParams,
@@ -14,7 +15,6 @@ use anyview_text::EditStamp;
 use dioxus::prelude::*;
 use std::fmt::Debug;
 use std::sync::Arc;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
 use ui_core::selection::RowSelection;
 
 /// A loaded document of any family: shared, immutable, handed from the worker that opened it to

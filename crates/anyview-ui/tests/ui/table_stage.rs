@@ -179,7 +179,7 @@ fn cities() -> String {
 }
 
 fn capsule(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 fn selected_row(harness: &Harness) -> String {

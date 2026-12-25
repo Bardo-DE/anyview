@@ -468,7 +468,7 @@ fn a_secondary_click_on_the_capsule_is_the_capsules_own() {
     let (_dir, mut harness, _) = picture();
     harness.send(Input::pointer_move(at(450.0, 300.0)));
     settle(&mut harness);
-    let capsule = harness.centre(".ds-capsule").expect("the capsule");
+    let capsule = harness.centre(".anyview-capsule").expect("the capsule");
     right_click(&mut harness, capsule);
     assert_eq!(harness.count(".ds-menu"), 0);
 }

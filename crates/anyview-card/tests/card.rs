@@ -1,13 +1,15 @@
 //! The card in a window, for a page of every shape.
 
 use anyview::{Page, Size, View};
-use anyview_card::Card;
+use anyview_card::{Card, Form};
 use dioxus::prelude::*;
 use std::io::Cursor;
 use std::sync::Arc;
+use std::time::Duration;
 use ui_components::components::fields::fact_list::Fact;
+use ui_components::prelude::ShortcutKey;
 use ui_components::prelude::{Appearance, Ds, Material};
-use ui_harness::{Backdrop, Backend, Harness, HarnessConfig, Viewport};
+use ui_harness::{Backdrop, Backend, Clock, Harness, HarnessConfig, Input, Viewport};
 
 const VIEW: Viewport = Viewport {
     width: 360,
@@ -19,15 +21,19 @@ const VIEW: Viewport = Viewport {
 struct Shown {
     page: Option<Arc<Page>>,
     facts: Vec<Fact>,
+    form: Form,
 }
 
+/// The card inside something that listens for keys, as a program's root does.
 fn app() -> Element {
-    let Shown { page, facts } = use_context();
+    let Shown { page, facts, form } = use_context();
     rsx! {
         Ds {
             appearance: Appearance::default(),
             material: Material::Window,
-            Card { name: "x.y", page, facts }
+            div { style: "width:100%; height:100vh", onkeydown: move |_| {},
+                Card { name: "x.y", page, facts, form }
+            }
         }
     }
 }
@@ -42,9 +48,15 @@ fn page(name: &str, bytes: &[u8]) -> Option<Arc<Page>> {
 }
 
 fn window(page: Option<Arc<Page>>, facts: Vec<Fact>) -> Harness {
+    in_form(Form::Pane, page, facts)
+}
+
+fn in_form(form: Form, page: Option<Arc<Page>>, facts: Vec<Fact>) -> Harness {
     Harness::new(
         app,
-        HarnessConfig::new(VIEW).with_context(Shown { page, facts }),
+        HarnessConfig::new(VIEW)
+            .with_clock(Clock::Virtual)
+            .with_context(Shown { page, facts, form }),
     )
 }
 
@@ -136,12 +148,101 @@ fn a_long_page_leaves_the_facts_in_the_box() {
     }
 }
 
+/// Two hundred lines, each far wider than the card.
+fn long_text() -> String {
+    (0..200)
+        .map(|at| format!("line {at} {}\n", "across ".repeat(30)))
+        .collect()
+}
+
+/// Two hundred rows of six columns, wider together than the card.
+fn long_table() -> String {
+    (0..200).map(|at| format!("row {at},b,c,d,e,f\n")).collect()
+}
+
+/// Where the first element matching `selector` starts, which moves back as its box scrolls.
+fn start(window: &Harness, selector: &str) -> (f32, f32) {
+    let at = window.rect(selector).expect("it is drawn").origin;
+    (at.x.0, at.y.0)
+}
+
+#[test]
+fn a_long_text_and_a_long_table_fill_the_pane_and_scroll_both_ways() {
+    for (name, text, content) in [
+        ("a.txt", long_text(), ".anyview-lines"),
+        ("a.csv", long_table(), ".anyview-grid"),
+    ] {
+        let mut window = window(page(name, text.as_bytes()), Vec::new());
+        let area = window.rect(".anyview-scroll").expect("a box to scroll");
+        let tall = area.size.height.0;
+        assert!(tall > 300.0 && tall <= 400.0, "{name}: {area:?}");
+        let at = window.centre(".anyview-scroll").expect("it is drawn");
+        let wait = Duration::from_millis(600);
+
+        let before = start(&window, content);
+        window.send(Input::detents(at, 0.0, -3.0));
+        window.advance(wait);
+        let wheeled = start(&window, content);
+        assert!(wheeled.1 < before.1, "{name}: the wheel goes down");
+        window.send(Input::detents(at, -3.0, 0.0));
+        window.advance(wait);
+        assert!(start(&window, content).0 < before.0, "{name}: and across");
+
+        window.send(Input::click(at));
+        assert!(window.focus_of(".anyview-scroll"), "{name}: takes the keys");
+        let clicked = start(&window, content);
+        window.send(Input::key(ShortcutKey::PageDown));
+        window.advance(wait);
+        let paged = start(&window, content);
+        assert!(clicked.1 - paged.1 > tall / 2.0, "{name}: PageDown");
+        window.send(Input::key(ShortcutKey::Home));
+        window.advance(wait);
+        assert_eq!(start(&window, content).1, before.1, "{name}: Home");
+        window.send(Input::key(ShortcutKey::End));
+        window.advance(wait);
+        assert!(start(&window, content).1 < paged.1, "{name}: End");
+    }
+}
+
+#[test]
+fn a_page_cut_at_a_limit_says_so_and_a_whole_one_does_not() {
+    let many_lines = "a line\n".repeat(3_000);
+    let many_rows = "a cell,another\n".repeat(600);
+    for (name, text, is_cut) in [
+        ("a.txt", long_text(), false),
+        ("b.txt", many_lines, true),
+        ("a.csv", long_table(), false),
+        ("b.csv", many_rows, true),
+    ] {
+        let window = window(page(name, text.as_bytes()), Vec::new());
+        assert_eq!(window.count(".anyview-cut"), usize::from(is_cut), "{name}");
+    }
+}
+
+#[test]
+fn a_thumbnail_keeps_its_cut() {
+    let mut window = in_form(
+        Form::Thumbnail,
+        page("a.txt", long_text().as_bytes()),
+        Vec::new(),
+    );
+    assert_eq!(window.count(".anyview-scroll"), 0);
+    assert_eq!(window.count(".anyview-cut"), 0);
+    assert_eq!(window.count(".anyview-line"), 60);
+    let at = window.centre(".anyview-pane-media").expect("it is drawn");
+    let before = start(&window, ".anyview-line");
+    window.send(Input::detents(at, 0.0, -3.0));
+    window.advance(Duration::from_millis(600));
+    assert_eq!(start(&window, ".anyview-line"), before);
+}
+
 /// Passes without looking where there is no graphics device to draw with.
 #[test]
 fn a_picture_is_drawn_whole_and_in_its_own_colours() {
     let shown = Shown {
         page: page("a.png", &halves()),
         facts: Vec::new(),
+        form: Form::Pane,
     };
     let config = HarnessConfig::new(VIEW)
         .with_backend(Backend::Hybrid)

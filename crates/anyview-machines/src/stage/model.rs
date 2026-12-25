@@ -77,8 +77,8 @@ pub enum StageIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for StageIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for StageIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         StageIn::Elapsed
     }
 }

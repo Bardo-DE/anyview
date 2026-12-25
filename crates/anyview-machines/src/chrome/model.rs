@@ -1,8 +1,8 @@
 //! The chrome's states, inputs and outputs, and its timing.
 
 use super::pins::{PinReason, PinReasons};
+use base_machine::time::stamp::Stamp;
 use std::time::Duration;
-use ui_core::time::stamp::Stamp;
 
 /// Whether the chrome is on screen, and what will change that.
 ///
@@ -66,8 +66,8 @@ pub enum ChromeIn {
     Elapsed,
 }
 
-impl From<ui_core::machine::Elapsed> for ChromeIn {
-    fn from(_: ui_core::machine::Elapsed) -> Self {
+impl From<base_machine::machine::Elapsed> for ChromeIn {
+    fn from(_: base_machine::machine::Elapsed) -> Self {
         ChromeIn::Elapsed
     }
 }

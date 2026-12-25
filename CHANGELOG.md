@@ -7,7 +7,15 @@ versioning, with pre-releases while the program is in beta.
 
 ### Plugins
 
-- The plugins are Extensions of the desktop: each installs as a folder with one manifest under `share/bardo/extensions/` (`org.bardo.anyview.Ffmpeg`, `.Heif`, `.Raw` and `.Mpv`), and Settings lists them with an on/off switch. When the plugin a file needs is turned off, the viewer says "<Name> is turned off." and offers Turn On…, instead of asking you to install it. For this release the old `share/anyview/plugins/*.toml` files are still read, and `uninstall.sh` removes them; the next release stops reading them, so a plugin package of your own should install to `share/bardo/extensions/<id>/extension.toml`.
+- The plugins are Extensions: each installs as a folder with one manifest under `share/anyview/extensions/` (`io.github.PoHsuanLai.anyview.Ffmpeg`, `.Heif`, `.Raw` and `.Mpv`). The old `share/anyview/plugins/*.toml` files are no longer read, so a plugin package of your own should install to `share/anyview/extensions/<id>/extension.toml`.
+
+### Names
+
+- The app id and the bus name are `io.github.PoHsuanLai.Anyview` and `io.github.PoHsuanLai.Anyview1`, and the desktop entry, icons and metainfo are named for the app id. Installing over an earlier install removes its old-named files. Plugins installed under the earlier folder and ids are still found. A default program set with `--set-default` names the old entry: run `dist/install.sh --set-default` again.
+- anyview no longer offers its actions to an assistant: its second bus name, the intents manifest and the skill are gone.
+- A plugin can no longer be turned off from a desktop's Settings window, and there is no Turn On… button.
+- The look follows what the system prefers (light or dark, contrast, reduced motion), on Linux, macOS and Windows, and `~/.config/anyview/style.css`. A theme, accent or look set in a desktop's Settings is no longer read.
+
 ### Recordings
 
 - Trim… (⌘T, the palette and the right-click menu) trims a video or a song in place, as QuickTime Player does. A bar comes up over the player with two yellow handles on a track the length of the recording; drag them to choose the part to keep, Space plays just that part, Return (Trim) applies it and Esc leaves. The player then shows only the part kept, and ⌘S saves it over the file with the original kept as a version to go back to with Revert To. Leaving a trimmed recording asks Save or Don't Save, and ⌘Z takes the trim back before it is saved. A video is cut at the keyframe at or before the start; a song is cut to the sample, written again in its own format at the quality it had when it could not be copied exactly. Without the FFmpeg plugin, Trim… offers to install it. Save a Copy and Revert To are now in the menus of recordings too.
@@ -40,7 +48,7 @@ versioning, with pre-releases while the program is in beta.
 
 ### Embedding
 
-- The viewer can be hosted as a pane in another bardo app's window (`anyview-pane`: `ViewerPane`). A pane draws the file, the bottom bar when the pointer is over it, the info panel (over the file when the pane is narrow) and the context menu; it draws no title bar, sheets or command palette, leaves every shortcut with a modifier to the app that hosts it, takes plain keys only while the app says it has the keyboard, and gives the keyboard back on Esc once there is nothing left to close. The app lists the pane's commands in its own palette. A recording in a pane opens in a viewer window of its own, unless the app hosting the pane gives it a player: then video and audio play in the pane, and when several panes share one player only the one that started last keeps playing. Given the viewer's store (`PaneEdge::with_store`), a pane remembers the files shown and where you left each one without bothering the app. It gives the keyboard back when you click or Tab away from it to another part of the app, once, and it draws its selection and caret at rest while the app has not given it the keyboard.
+- The viewer can be hosted as a pane in another app's window (`anyview-pane`: `ViewerPane`). A pane draws the file, the bottom bar when the pointer is over it, the info panel (over the file when the pane is narrow) and the context menu; it draws no title bar, sheets or command palette, leaves every shortcut with a modifier to the app that hosts it, takes plain keys only while the app says it has the keyboard, and gives the keyboard back on Esc once there is nothing left to close. The app lists the pane's commands in its own palette. A recording in a pane opens in a viewer window of its own, unless the app hosting the pane gives it a player: then video and audio play in the pane, and when several panes share one player only the one that started last keeps playing. Given the viewer's store (`PaneEdge::with_store`), a pane remembers the files shown and where you left each one without bothering the app. It gives the keyboard back when you click or Tab away from it to another part of the app, once, and it draws its selection and caret at rest while the app has not given it the keyboard.
 - A viewer pane can find in its file through the app's own palette. The app opens its palette in a find mode, passes each query typed to the pane (`PaneHandle::find`), lists the matches the pane gives back as rows (`PaneHandle::hits`: the words around each match, and its line or page, then a Show All row) and runs a picked row to go to it; `end_find` puts the find away. The pane marks the matches in the file as the viewer's window does.
 
 - A host that embeds the viewer needs no async runtime's types for it. The desktop's look reaches a pane through `LookFeed::new(look)`, which gives a `LookSender` to change it and a `LookFeed` to hand to the pane (`ViewerPane`'s `look`), and `PeekBudget` and the viewer's `Launch` are built with `with_*` methods from `PeekBudget::default()` and `Launch::new(file)` instead of as struct literals, so a setting added later breaks no host.
@@ -140,7 +148,7 @@ versioning, with pre-releases while the program is in beta.
 
 ### Naming
 
-- The program is called Viewer everywhere you see it: the welcome window, the helper sheet ("Viewer needs mpv to play videos."), the now-playing entry and the desktop entry. One constant, `anyview_core::APP_NAME`, holds the name; the binary, the app id and the bus names stay `anyview`, `org.bardo.Anyview` and `org.bardo.Anyview1`.
+- The program is called Viewer everywhere you see it: the welcome window, the helper sheet ("Viewer needs mpv to play videos."), the now-playing entry and the desktop entry. One constant, `anyview_core::APP_NAME`, holds the name; the binary, the app id and the bus names stay `anyview`, `io.github.PoHsuanLai.Anyview` and `io.github.PoHsuanLai.Anyview1`.
 
 ### Windows
 
@@ -211,7 +219,7 @@ versioning, with pre-releases while the program is in beta.
   Now closes the question and asks nothing more until the button is pressed again; where the system cannot
   install (a Flatpak sandbox, no PackageKit) or has no such package, the sheet says what to install.
   `dist/helpers/anyview.toml` names the packages for Fedora, Debian and Ubuntu, Arch and openSUSE and is
-  installed to `share/bardo/helpers/anyview.toml`.
+  installed to `share/anyview/helpers/anyview.toml`.
 - Audio plays without mpv. MP3, AAC (ADTS and M4A), ALAC, FLAC, WAV, AIFF and Ogg Vorbis are decoded in the
   viewer (pure Rust) and played through the sound card, with play and pause, seeking, volume, the resume
   position, the desktop's now-playing entry and media keys, and background playback. With the `mpv` plugin
@@ -259,5 +267,5 @@ The first beta.
 - `THIRD-PARTY-NOTICES.md` for every crate built in, installed under `share/doc/anyview`.
 - AppStream metainfo and a corrected desktop entry category.
 - `cargo deny` passes in full, with each accepted advisory explained in `deny.toml`.
-- bardo and the other repositories are pinned git dependencies: a fresh clone builds with
+- The `ui` and other repositories are pinned git dependencies: a fresh clone builds with
   `cargo build --locked`.

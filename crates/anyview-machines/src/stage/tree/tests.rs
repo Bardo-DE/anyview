@@ -10,8 +10,8 @@ use crate::stage::text::Editable;
 use crate::stage::zoom::{ContentScale, ZoomDir};
 use crate::typed::TypedText;
 use anyview_core::{OpenNodes, TreePath};
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 fn at(steps: &[u32]) -> TreePath {
     steps.iter().fold(TreePath::root(), |p, s| p.child(*s))

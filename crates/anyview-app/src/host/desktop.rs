@@ -18,18 +18,15 @@ use anyview_store_writer::Versions;
 use anyview_system::SystemEnv;
 use anyview_system::portable::SystemOpen;
 use anyview_system::{
-    ExtensionId, FileKinds, JobTitle, OpenLink, OpenSettings, PickOutcome, Picker, PrintOutcome,
-    Printer, Reveal, SettingsTarget, Share,
+    FileKinds, JobTitle, OpenLink, PickOutcome, Picker, PrintOutcome, Printer, Reveal, Share,
 };
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 use anyview_system::{
     linux::FileManagerReveal, linux::MailShare, linux::PortalPicker, linux::PortalPrinter,
-    linux::SettingsApp,
 };
 #[cfg(not(all(feature = "desktop", target_os = "linux")))]
 use anyview_system::{
-    portable::NoPicker, portable::NoPrinter, portable::NoSettings, portable::NoShare,
-    portable::SystemReveal,
+    portable::NoPicker, portable::NoPrinter, portable::NoShare, portable::SystemReveal,
 };
 use anyview_ui::{DesktopService, EditRequest, HelperEnd, PlatformAbilities, VersionRow};
 use std::fmt::Display;
@@ -114,7 +111,6 @@ struct Parts<R, S, P, T, F, L> {
     media: Media,
     helpers: Option<Arc<HelperHost>>,
     images: Arc<ImageHost>,
-    settings: Arc<dyn OpenSettings>,
 }
 
 /// What the desktop keeps and plays with besides the platform's traits: the history and view
@@ -131,8 +127,6 @@ pub struct Services {
     pub helpers: Option<Arc<HelperHost>>,
     /// The plugins that decode the pictures a copy is made from when the viewer cannot.
     pub images: ImageHost,
-    /// Where Turn On… opens Settings: the desktop's, or none where there is no Settings to open.
-    pub settings: Arc<dyn OpenSettings>,
 }
 
 /// The tasks of every window, carried out on `runtime` through the platform's traits `R`
@@ -170,7 +164,6 @@ impl<R, S, P, T, F, L> Desktop<R, S, P, T, F, L> {
             versions,
             helpers,
             images,
-            settings,
         } = services;
         let store = Arc::new(store);
         let panel = Mutex::new(store.panel_width().unwrap_or_default());
@@ -192,7 +185,6 @@ impl<R, S, P, T, F, L> Desktop<R, S, P, T, F, L> {
                 media,
                 helpers,
                 images: Arc::new(images),
-                settings,
             }),
         }
     }
@@ -200,12 +192,6 @@ impl<R, S, P, T, F, L> Desktop<R, S, P, T, F, L> {
 
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 impl PlatformDesktop {
-    /// The Settings this platform opens a place in: the desktop's, over `env`'s session bus.
-    #[must_use]
-    pub fn settings(env: &SystemEnv) -> Arc<dyn OpenSettings> {
-        Arc::new(SettingsApp::new(env.clone()))
-    }
-
     /// The Linux desktop of `env`, its store under `store`.
     #[must_use]
     pub fn platform(runtime: Handle, env: &SystemEnv, services: Services) -> PlatformDesktop {
@@ -224,12 +210,6 @@ impl PlatformDesktop {
 
 #[cfg(not(all(feature = "desktop", target_os = "linux")))]
 impl PlatformDesktop {
-    /// The Settings this platform opens a place in: none, so Turn On… is never offered.
-    #[must_use]
-    pub fn settings(_env: &SystemEnv) -> Arc<dyn OpenSettings> {
-        Arc::new(NoSettings)
-    }
-
     /// The portable desktop of `env`, its store under `store`.
     #[must_use]
     pub fn platform(runtime: Handle, env: &SystemEnv, services: Services) -> PlatformDesktop {
@@ -345,7 +325,6 @@ where
                 !self.parts.share.targets().is_empty(),
             ),
             (DesktopService::FileManager, self.parts.reveal.present()),
-            (DesktopService::Settings, self.parts.settings.present()),
         ];
         PlatformAbilities::of(
             there
@@ -381,10 +360,6 @@ where
             ),
         },
         Task::OpenLink(uri) => failed("open the link", parts.links.open(&uri)),
-        Task::TurnOn(extension) => {
-            let target = SettingsTarget::Extension(ExtensionId(extension));
-            failed("open Settings", parts.settings.open(&target).await)
-        }
         Task::Reveal(file) => failed("reveal the file", parts.reveal.reveal(&file).await),
         Task::Share(file) => share(parts, &file).await,
         Task::Print(probed) => print(parts, probed).await,

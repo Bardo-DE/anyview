@@ -9,9 +9,9 @@ use crate::stage::row::{RowNo, RowStep};
 use crate::stage::text::{Changes, Editable};
 use crate::stage::zoom::{ContentScale, ZoomDir};
 use crate::typed::TypedText;
-use ui_core::machine::Machine;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::selection::{Pick, PickHow, RowSelection};
-use ui_core::time::stamp::Stamp;
 
 const fn browsing(sheet: u32) -> TableStage {
     browsing_by(sheet, None)

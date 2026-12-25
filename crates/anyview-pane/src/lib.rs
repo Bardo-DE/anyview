@@ -1,4 +1,4 @@
-//! The viewer as a pane another Bardo app hosts in its own window.
+//! The viewer as a pane another app hosts in its own window.
 //!
 //! [`ViewerPane`] is a component a host draws in a region of its window, over a [`PaneEdge`] that
 //! carries the workers and the seams it has an implementation for. It is the viewer's window

@@ -4,7 +4,7 @@ use crate::keys::{Act, Press};
 use crate::stage::HitIndex;
 use crate::typed::TypedText;
 use anyview_core::FileAction;
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 const EXPORT: Command = Command::File(FileAction::Export);

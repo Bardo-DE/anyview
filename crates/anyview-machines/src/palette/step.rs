@@ -7,11 +7,11 @@ use super::model::{
     HitList, Palette, PaletteIn, PaletteIndex, PaletteOut, PaletteParams, PaletteScope,
 };
 use crate::command::{Command, StageCommand};
-use ui_core::machine::Machine;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::palette::model::{
     PaletteIn as Base, PaletteOut as BaseOut, PaletteParams as BaseParams,
 };
-use ui_core::time::stamp::Stamp;
 
 /// The palette, its scope and what it wants done, after one input.
 pub(crate) type ScopedStep = (Palette, PaletteScope, Vec<PaletteOut>);

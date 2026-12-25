@@ -9,19 +9,18 @@ use ui_components::prelude::{Appearance, SystemSettings};
 use ui_components::style::kit::Styles;
 use ui_host_hooks::StylesGuard;
 
-/// The desktop's look: theme, accent and motion, and the system's scheme and contrast. The
-/// material's values and the typeface are stylesheet tokens, set by a look's sheet.
+/// The look: theme, accent and motion, and the system's scheme and contrast. The material's
+/// values and the typeface are stylesheet tokens, which the person's sheet may set.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Look {
     /// Theme, accent, motion.
     pub appearance: Appearance,
     /// The system's scheme, contrast and reduced-motion answers.
     pub system: SystemSettings,
-    /// The chosen look's sheet and the person's two (`~/.config/bardo/style.css`,
-    /// `~/.config/anyview/style.css`), as the host read them. Blank by default.
+    /// The person's sheet (`~/.config/anyview/style.css`), as the host read it. Blank by
+    /// default.
     pub styles: Styles,
-    /// Whether `styles` are drawn: the host's answer from `appearance.custom_styles` and the crash
-    /// guard.
+    /// Whether `styles` are drawn: the host's answer from the crash guard.
     pub custom_styles: bool,
     /// The crash guard of `styles`, when the host keeps one.
     pub rescue: Option<StylesRescue>,

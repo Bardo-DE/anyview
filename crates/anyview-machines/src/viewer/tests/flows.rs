@@ -15,8 +15,8 @@ use crate::typed::TypedText;
 use crate::viewer::*;
 use crate::{Command, FindOption};
 use anyview_core::*;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::{Shortcut, ShortcutKey};
 
 fn path(text: &str) -> FilePath {

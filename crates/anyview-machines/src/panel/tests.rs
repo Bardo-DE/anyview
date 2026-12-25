@@ -1,6 +1,6 @@
 use super::*;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 
 const PDF_TABS: PanelTabs =
     PanelTabs::of(&[PanelTab::Thumbnails, PanelTab::Contents, PanelTab::Info]);

@@ -1,12 +1,12 @@
-//! The plugin's main loop: plugin-host's fake greets and misbehaves on the wire, this answers the one
+//! The plugin's main loop: [`Fake`] greets and misbehaves on the wire, this answers the one
 //! request that arrives.
 
+use crate::fake::{Conversation, Ending, Fake, Fault, fault_argument};
 use anyview_plugin_protocol::{
     Capability, DecodeRequest, Done, ErrorCode, ExportRequest, FactRow, FactsReply, Failure, Hello,
     HostMessage, ImageHeader, PROTOCOL_VERSION, PluginMessage, ProbeRequest, Progress,
     ThumbnailRequest, WireError, encode_frame,
 };
-use plugin_host::testing::{Conversation, Ending, Fake, Fault, Step, fault_argument};
 use std::io::Write;
 use std::process::ExitCode;
 use std::time::Duration;
@@ -21,7 +21,7 @@ const STEP: Duration = Duration::from_millis(40);
 
 type Talk<'a, W> = Conversation<'a, W, HostMessage>;
 
-/// The faults that need the viewer's messages; the rest are plugin-host's.
+/// The faults that need the viewer's messages; the rest are [`Fault`]'s.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Own {
     /// A picture request is answered with one pixel too few.
@@ -73,7 +73,7 @@ fn answer<W: Write>(
     request: HostMessage,
     talk: &mut Talk<'_, W>,
     own: Option<Own>,
-) -> Result<Step, WireError> {
+) -> Result<Ending, WireError> {
     if own == Some(Own::HugePayload) {
         let header = ImageHeader {
             width: 1,
@@ -83,14 +83,14 @@ fn answer<W: Write>(
         // The frame's second length word is the payload's: claim 100 MiB and send none.
         frame[4..8].copy_from_slice(&(100u32 << 20).to_le_bytes());
         talk.say_raw(&frame)?;
-        return Ok(Step::End(Ending::Hung));
+        return Ok(Ending::Hung);
     }
     match request {
         HostMessage::Probe(request) => probe(talk, &request),
         HostMessage::Thumbnail(request) => thumbnail(talk, own, &request),
         HostMessage::Decode(request) => decode(talk, &request),
         HostMessage::Export(request) => export(talk, own, &request),
-        HostMessage::Cancel => Ok(Step::End(Ending::Finished)),
+        HostMessage::Cancel => Ok(Ending::Finished),
     }
 }
 
@@ -99,16 +99,16 @@ fn say<W: Write>(
     talk: &mut Talk<'_, W>,
     message: &PluginMessage,
     payload: &[u8],
-) -> Result<Step, WireError> {
+) -> Result<Ending, WireError> {
     talk.say(message, payload)?;
-    Ok(Step::End(Ending::Finished))
+    Ok(Ending::Finished)
 }
 
 fn refuse<W: Write>(
     talk: &mut Talk<'_, W>,
     code: ErrorCode,
     message: &str,
-) -> Result<Step, WireError> {
+) -> Result<Ending, WireError> {
     let failure = Failure {
         code,
         message: message.to_owned(),
@@ -122,7 +122,7 @@ fn first_line(path: &Path) -> Result<String, String> {
     Ok(text.lines().next().unwrap_or_default().to_owned())
 }
 
-fn probe<W: Write>(talk: &mut Talk<'_, W>, request: &ProbeRequest) -> Result<Step, WireError> {
+fn probe<W: Write>(talk: &mut Talk<'_, W>, request: &ProbeRequest) -> Result<Ending, WireError> {
     let line = match first_line(&request.path) {
         Ok(line) => line,
         Err(reason) => return refuse(talk, ErrorCode::Unreadable, &reason),
@@ -156,7 +156,7 @@ fn thumbnail<W: Write>(
     talk: &mut Talk<'_, W>,
     own: Option<Own>,
     request: &ThumbnailRequest,
-) -> Result<Step, WireError> {
+) -> Result<Ending, WireError> {
     let edge = request.max_edge.min(16);
     let mut pixels = gradient(edge, edge);
     if own == Some(Own::ShortPicture) {
@@ -169,7 +169,7 @@ fn thumbnail<W: Write>(
     say(talk, &PluginMessage::Image(header), &pixels)
 }
 
-fn decode<W: Write>(talk: &mut Talk<'_, W>, request: &DecodeRequest) -> Result<Step, WireError> {
+fn decode<W: Write>(talk: &mut Talk<'_, W>, request: &DecodeRequest) -> Result<Ending, WireError> {
     let (mut width, mut height) = SOURCE;
     let area = u64::from(width) * u64::from(height);
     if area > request.max_area {
@@ -189,7 +189,7 @@ fn export<W: Write>(
     talk: &mut Talk<'_, W>,
     own: Option<Own>,
     request: &ExportRequest,
-) -> Result<Step, WireError> {
+) -> Result<Ending, WireError> {
     let Ok(text) = first_line(&request.input) else {
         return refuse(talk, ErrorCode::Unreadable, "cannot read the input");
     };
@@ -209,10 +209,10 @@ fn export<W: Write>(
         if own == Some(Own::CrashInExport) && done == 2 {
             let said = "fake plugin: crashing mid export";
             eprintln!("{said}");
-            return Ok(Step::End(Ending::Crashed {
+            return Ok(Ending::Crashed {
                 code: 4,
                 said: said.to_owned(),
-            }));
+            });
         }
         let progress = Progress { done, total: STEPS };
         talk.say(&PluginMessage::Progress(progress), &[])?;

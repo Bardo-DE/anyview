@@ -19,8 +19,8 @@ use anyview_store_writer::Clock;
 use anyview_system::{PickOutcome, PluginRunner, PrintOutcome};
 use anyview_system::{
     testing::FakeLinks, testing::FakeMediaHandle, testing::FakeMediaSession, testing::FakePicker,
-    testing::FakePrinter, testing::FakeReveal, testing::FakeSettings, testing::FakeShare,
-    testing::FakeStacking, testing::PluginSet, testing::StackingSupport, testing::plugins_with,
+    testing::FakePrinter, testing::FakeReveal, testing::FakeShare, testing::FakeStacking,
+    testing::PluginSet, testing::StackingSupport, testing::plugins_with,
 };
 use anyview_ui::Look;
 use std::num::NonZeroUsize;
@@ -47,13 +47,13 @@ impl Trash for NoTrash {
     }
 }
 
-/// A fixture of `crate_dir`. One rule: the fixtures of a format whose reader moved to bardo
-/// (`anyview-image`, `anyview-peek`, `anyview-text`) live in `<repo>/fixtures/<that crate>`; every
+/// A fixture of `crate_dir`. One rule: the fixtures of `anyview-image`, `anyview-peek` and
+/// `anyview-text` that other crates read live in `<repo>/fixtures/<that crate>`; every
 /// other crate keeps its own in `crates/<crate>/tests/fixtures`.
 pub fn fixture(crate_dir: &str, name: &str) -> PathBuf {
-    const MOVED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
+    const SHARED: [&str; 3] = ["anyview-image", "anyview-peek", "anyview-text"];
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    if MOVED.contains(&crate_dir) {
+    if SHARED.contains(&crate_dir) {
         root.join("../fixtures").join(crate_dir).join(name)
     } else {
         root.join(crate_dir).join("tests/fixtures").join(name)
@@ -155,7 +155,6 @@ pub fn open_wired(file: &Path, scratch: &Path, plugins: Arc<MediaPlugins>, wired
                 .images
                 .clone()
                 .unwrap_or_else(ImageHost::without_plugins),
-            settings: Arc::new(FakeSettings::default()),
         },
     );
     let mut factory = Factory::new(
@@ -393,7 +392,6 @@ pub fn desktop(
             },
             helpers: None,
             images: ImageHost::without_plugins(),
-            settings: Arc::new(FakeSettings::default()),
         },
     ))
 }

@@ -296,7 +296,7 @@ fn cancel_kills_ffmpeg_and_removes_the_partial_file() {
     assert_eq!(
         error,
         SystemError::PluginCancelled {
-            plugin: "org.bardo.anyview.Ffmpeg".to_owned()
+            plugin: "io.github.PoHsuanLai.anyview.Ffmpeg".to_owned()
         }
     );
     assert!(

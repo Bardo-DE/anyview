@@ -66,6 +66,7 @@ impl Launch {
 #[must_use]
 pub fn stylesheet() -> String {
     [
+        crate::capsule::CSS,
         include_str!("window.css"),
         include_str!("peek.css"),
         include_str!("sheets.css"),

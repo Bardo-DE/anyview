@@ -7,9 +7,9 @@ use super::model::{
 };
 use crate::time::after;
 use anyview_core::{DocPoint, DocUnit, QuarterTurn, Resume, Zoom};
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use std::time::Duration;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
 
 type Step = (RasterStage, Vec<RasterOut>);
 

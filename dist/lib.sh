@@ -6,8 +6,8 @@
 
 DRY_RUN=no
 DESTDIR="${DESTDIR:-}"
-APP_ID=org.bardo.Anyview
-BUS_NAME=org.bardo.Anyview1
+APP_ID=io.github.PoHsuanLai.Anyview
+BUS_NAME=io.github.PoHsuanLai.Anyview1
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -94,6 +94,7 @@ stage_begin() { # after choose_sudo and make_scratch
   mkdir -p -- "$STAGE/tree"
   : >"$STAGE/first"
   : >"$STAGE/list"
+  : >"$STAGE/drop"
 }
 
 # put_file MODE SRC DST [LIST]: write SRC as DST with MODE, or stage it for commit_staged.
@@ -111,6 +112,12 @@ put_file() {
 # What the elevated step runs, given the stage and the prefix (plain sh: it is root's).
 APPLY_STAGED='set -eu
 stage=$1 prefix=$2
+while read -r op path; do
+  case $op in
+    rm) rm -f -- "$path" ;;
+    rmdir) [ ! -d "$path" ] || rmdir --ignore-fail-on-non-empty -- "$path" ;;
+  esac
+done <"$stage/drop"
 for list in first list; do
   while read -r mode dst; do
     install -Dm"$mode" "$stage/tree$dst" "$dst"
@@ -169,7 +176,48 @@ note_install_dirs() {
 # note_install_file DST: remember that this run wrote DST.
 note_install_file() { RECEIPT_NEW+=("file $1"); }
 
-# write_receipt PREFIX: the receipt, with what an earlier install recorded kept. A dry run only says so.
+# renamed_away PREFIX PATH: succeed for a path under PREFIX that an install made under the project's
+# earlier names, which this install replaces.
+renamed_away() {
+  [[ "$2" == "$1"/* && "$2" != *"/../"* && "$2" != */.. ]] || return 1
+  [[ "$2" == *org.bardo.* || "$2" == "$1"/share/bardo || "$2" == "$1"/share/bardo/* ]]
+}
+
+# drop_renamed PREFIX: remove the files under earlier names that an earlier install's receipt lists,
+# and the folders it lists that are then empty. write_receipt forgets them.
+drop_renamed() {
+  local prefix="$1" receipt line path files=() dirs=()
+  receipt="$(dest "$prefix/$RECEIPT_REL")"
+  [[ -f "$receipt" ]] || return 0
+  while IFS= read -r line; do
+    path="${line#* }"
+    renamed_away "$prefix" "$path" || continue
+    case "$line" in
+      "file "*) files+=("$path") ;;
+      # The receipt lists folders outermost first; they are removed innermost first.
+      "dir "*) dirs=("$path" ${dirs[@]+"${dirs[@]}"}) ;;
+    esac
+  done <"$receipt"
+  for path in ${files[@]+"${files[@]}"}; do
+    [[ -e "$(dest "$path")" ]] || continue
+    if [[ -n "$STAGE" ]]; then
+      say "  remove $path"
+      printf 'rm %s\n' "$path" >>"$STAGE/drop"
+    else
+      step "remove $path" privileged rm -f "$(dest "$path")"
+    fi
+  done
+  for path in ${dirs[@]+"${dirs[@]}"}; do
+    if [[ -n "$STAGE" ]]; then
+      printf 'rmdir %s\n' "$path" >>"$STAGE/drop"
+    elif [[ "$DRY_RUN" == no && -d "$(dest "$path")" ]]; then
+      privileged rmdir --ignore-fail-on-non-empty "$(dest "$path")"
+    fi
+  done
+}
+
+# write_receipt PREFIX: the receipt, with what an earlier install recorded kept, but for the names
+# drop_renamed removed. A dry run only says so.
 write_receipt() {
   local prefix="$1" receipt old tmp
   receipt="$prefix/$RECEIPT_REL"
@@ -180,10 +228,15 @@ write_receipt() {
     say "      (records what this install wrote, for uninstall.sh)"
     return 0
   fi
-  old=""
-  [[ -f "$(dest "$receipt")" ]] && old="$(cat "$(dest "$receipt")")"
+  local line
+  old=()
+  if [[ -f "$(dest "$receipt")" ]]; then
+    while IFS= read -r line; do
+      renamed_away "$prefix" "${line#* }" || old+=("$line")
+    done <"$(dest "$receipt")"
+  fi
   tmp="$(mktemp)"
-  { [[ -z "$old" ]] || printf '%s\n' "$old"; printf '%s\n' "${RECEIPT_NEW[@]}"; } | awk '!seen[$0]++' >"$tmp"
+  printf '%s\n' ${old[@]+"${old[@]}"} "${RECEIPT_NEW[@]}" | awk '!seen[$0]++' >"$tmp"
   put_file 644 "$tmp" "$receipt" first
   rm -f -- "$tmp"
 }

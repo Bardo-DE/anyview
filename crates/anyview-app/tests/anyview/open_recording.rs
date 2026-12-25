@@ -88,13 +88,17 @@ fn an_audio_file_with_no_mpv_plays_in_the_built_in_player_and_the_desktops_keys_
         hover(harness);
         harness.count(".ds-scrubber") == 1
             && harness
-                .text_of(".ds-capsule")
+                .text_of(".anyview-capsule")
                 .is_some_and(|text| text.contains("0:0"))
     });
     assert_eq!(rig.harness.count(".viewer-peek"), 0, "not the facts card");
-    let text = rig.harness.text_of(".ds-capsule").unwrap_or_default();
+    let text = rig.harness.text_of(".anyview-capsule").unwrap_or_default();
     assert!(text.contains("0:02"), "the length: {text}");
-    assert_eq!(rig.harness.count(".ds-capsule .ds-slider"), 1, "the volume");
+    assert_eq!(
+        rig.harness.count(".anyview-capsule .ds-slider"),
+        1,
+        "the volume"
+    );
     assert!(
         !text.contains('×') && !rig.harness.html().contains("Faster"),
         "the built-in player has no speed control: {text}"

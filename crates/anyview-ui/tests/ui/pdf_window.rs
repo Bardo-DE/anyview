@@ -40,7 +40,7 @@ fn middle() -> Point {
 
 /// What the capsule reads out: the page and the zoom.
 fn capsule(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 fn saved(harness: &mut Harness, name: &str) {
@@ -448,13 +448,13 @@ fn a_pdf_capsule_fits_a_window_at_its_least_width() {
         y: Px(160.0),
     }));
     settle(&mut harness);
-    let capsule = harness.rect(".ds-capsule").expect("the capsule shows");
+    let capsule = harness.rect(".anyview-capsule").expect("the capsule shows");
     assert!(
         capsule.origin.x.0 >= 0.0 && capsule.origin.x.0 + capsule.size.width.0 <= 480.0,
         "the capsule is inside the window: {capsule:?}"
     );
     assert_eq!(
-        harness.count(".ds-capsule .ds-button"),
+        harness.count(".anyview-capsule .ds-button"),
         7,
         "all seven buttons at 480"
     );

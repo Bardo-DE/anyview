@@ -92,7 +92,7 @@ fn a_changed_picture_reloads_at_the_zoom_the_person_chose() {
     harness.advance(Duration::from_millis(300));
     press(&mut harness, ShortcutKey::Char('+'));
     assert_eq!(
-        harness.text_of(".ds-capsule-readout").as_deref(),
+        harness.text_of(".anyview-capsule-readout").as_deref(),
         Some("125%")
     );
     let green = RgbaImage::from_pixel(64, 48, image::Rgba([0, 255, 0, 255]));
@@ -101,7 +101,7 @@ fn a_changed_picture_reloads_at_the_zoom_the_person_chose() {
     settle(&mut harness);
     settle(&mut harness);
     assert_eq!(
-        harness.text_of(".ds-capsule-readout").as_deref(),
+        harness.text_of(".anyview-capsule-readout").as_deref(),
         Some("125%"),
         "the zoom is kept"
     );

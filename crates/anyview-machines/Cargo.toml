@@ -1,6 +1,6 @@
 [package]
 name = "anyview-machines"
-description = "The viewer's pure state machines (chrome, panel, palette, sheet, navigation, presentation, loading, the stages, key routing, the root) as ui-core machines: no Dioxus, no ds, no window."
+description = "The viewer's pure state machines (chrome, panel, palette, sheet, navigation, presentation, loading, the stages, key routing, the root) as base-machine machines: no Dioxus, no design system, no window."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+base-machine = { workspace = true }
 anyview-core = { workspace = true }
 # The keymap's nouns (actions, chords, contexts): the viewer resolves its keys through them.
 keymap = { workspace = true }

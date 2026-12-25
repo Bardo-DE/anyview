@@ -85,7 +85,7 @@ fn hover(harness: &mut Harness) {
 }
 
 fn readouts(harness: &Harness) -> String {
-    harness.text_of(".ds-capsule").unwrap_or_default()
+    harness.text_of(".anyview-capsule").unwrap_or_default()
 }
 
 fn track(kind: StreamKind, id: u32, title: &str, playing: bool) -> MediaTrack {
@@ -128,7 +128,11 @@ fn a_recording_starts_a_player_and_its_news_brings_the_capsule_to_life() {
     assert!(text.contains("1:40"), "the length: {text}");
     assert!(text.contains("1×"), "the speed: {text}");
     assert_eq!(harness.count(".ds-scrubber"), 1, "the progress bar");
-    assert_eq!(harness.count(".ds-capsule .ds-slider"), 1, "the volume");
+    assert_eq!(
+        harness.count(".anyview-capsule .ds-slider"),
+        1,
+        "the volume"
+    );
     assert_eq!(
         harness.count(".viewer-media-status"),
         0,
@@ -162,7 +166,7 @@ fn space_and_the_play_button_toggle_playback_and_the_player_hears_both() {
     // The play button is the second of the capsule's buttons.
     harness.send(Input::click(
         harness
-            .centre(".ds-capsule .ds-button:nth-child(2)")
+            .centre(".anyview-capsule .ds-button:nth-child(2)")
             .unwrap(),
     ));
     settle(&mut harness);
@@ -942,7 +946,7 @@ fn the_mini_window_has_no_titlebar_and_keeps_the_capsule() {
         0,
         "a borderless window draws no frame"
     );
-    assert_eq!(harness.count(".ds-capsule"), 1);
+    assert_eq!(harness.count(".anyview-capsule"), 1);
 }
 
 #[test]
@@ -1195,19 +1199,19 @@ fn narrow(width: u32) -> (Harness, tempfile::TempDir) {
 #[test]
 fn a_capsule_in_a_narrow_window_keeps_play_and_the_bar_and_fits_the_stage() {
     let (harness, _dir) = narrow(480);
-    let capsule = harness.rect(".ds-capsule").expect("the capsule shows");
+    let capsule = harness.rect(".anyview-capsule").expect("the capsule shows");
     assert!(
         capsule.origin.x.0 >= 0.0 && capsule.origin.x.0 + capsule.size.width.0 <= 480.0,
         "the capsule is inside the window: {capsule:?}"
     );
     assert_eq!(
-        harness.count(".ds-capsule .ds-button"),
+        harness.count(".anyview-capsule .ds-button"),
         3,
         "back, play, forward"
     );
     assert_eq!(harness.count(".ds-scrubber"), 1, "the bar stays");
     assert_eq!(
-        harness.count(".ds-capsule .ds-slider"),
+        harness.count(".anyview-capsule .ds-slider"),
         1,
         "the level stays: the 120 bar leaves it room"
     );
@@ -1217,7 +1221,7 @@ fn a_capsule_in_a_narrow_window_keeps_play_and_the_bar_and_fits_the_stage() {
         !text.contains("1:40") && !text.contains("1×"),
         "the length and the speed went: {text}"
     );
-    let bar = harness.rect(".ds-capsule-scrub").expect("the bar");
+    let bar = harness.rect(".anyview-capsule-scrub").expect("the bar");
     assert!(
         bar.size.width.0 >= 120.0,
         "the bar is no narrower than its least: {bar:?}"
@@ -1227,25 +1231,25 @@ fn a_capsule_in_a_narrow_window_keeps_play_and_the_bar_and_fits_the_stage() {
 #[test]
 fn a_capsule_in_a_wide_window_shows_all_it_has_room_for() {
     let (harness, _dir) = narrow(900);
-    let capsule = harness.rect(".ds-capsule").expect("the capsule shows");
+    let capsule = harness.rect(".anyview-capsule").expect("the capsule shows");
     assert!(
         capsule.origin.x.0 >= 0.0 && capsule.origin.x.0 + capsule.size.width.0 <= 900.0,
         "{capsule:?}"
     );
     assert_eq!(
-        harness.count(".ds-capsule .ds-button"),
+        harness.count(".anyview-capsule .ds-button"),
         6,
         "back, play, forward, slower, faster, export: the whole 640 capsule fits a 900 stage"
     );
     assert_eq!(harness.count(".ds-scrubber"), 1);
-    assert_eq!(harness.count(".ds-capsule .ds-slider"), 1, "the level");
+    assert_eq!(harness.count(".anyview-capsule .ds-slider"), 1, "the level");
     let text = readouts(&harness);
     for shown in ["0:25", "1:40", "1×"] {
         assert!(text.contains(shown), "{shown} in {text}");
     }
     // Everything fits inside the capsule's own box.
-    let bar = harness.rect(".ds-capsule-scrub").expect("the bar");
-    let level = harness.rect(".ds-capsule-level").expect("the level");
+    let bar = harness.rect(".anyview-capsule-scrub").expect("the bar");
+    let level = harness.rect(".anyview-capsule-level").expect("the level");
     assert!(
         level.origin.x.0 + level.size.width.0 <= capsule.origin.x.0 + capsule.size.width.0,
         "{level:?} in {capsule:?}"
@@ -1315,12 +1319,12 @@ fn the_capsule_thins_out_at_the_toolkits_thresholds_as_the_window_narrows() {
     for (name, width, buttons, level, shown, gone) in CASES {
         let (harness, _dir) = narrow(*width);
         assert_eq!(
-            harness.count(".ds-capsule .ds-button"),
+            harness.count(".anyview-capsule .ds-button"),
             *buttons,
             "{name} at {width}"
         );
         assert_eq!(
-            harness.count(".ds-capsule .ds-slider") == 1,
+            harness.count(".anyview-capsule .ds-slider") == 1,
             *level,
             "{name} at {width}"
         );

@@ -113,9 +113,9 @@ fn audit(h: &Harness, w: u32, ht: u32) -> Vec<String> {
         ".viewer-titlebar",
         ".ds-titlebar-name",
         ".ds-lights",
-        ".ds-capsule",
-        ".ds-capsule .ds-button",
-        ".ds-capsule-readout",
+        ".anyview-capsule",
+        ".anyview-capsule .ds-button",
+        ".anyview-capsule-readout",
         ".viewer-stage",
         ".viewer-raster-picture",
     ] {
@@ -144,7 +144,7 @@ fn audit(h: &Harness, w: u32, ht: u32) -> Vec<String> {
             bad.push(format!("title name over the lights {n:?} {l:?}"));
         }
     }
-    let cap = all(h, ".ds-capsule");
+    let cap = all(h, ".anyview-capsule");
     if let Some(c) = cap.first() {
         let mid = c.x + c.w / 2.0;
         if (mid - w / 2.0).abs() > 1.5 {
@@ -194,7 +194,7 @@ fn resize(h: &mut Harness, w: u32, ht: u32) {
 }
 
 fn zoom_text(h: &Harness) -> Option<String> {
-    h.text_of(".ds-capsule-readout")
+    h.text_of(".anyview-capsule-readout")
 }
 
 fn centre_of(b: Box4) -> Point {
@@ -227,7 +227,7 @@ fn a_window_resized_down_and_back_keeps_its_zoom_and_the_capsule_hits_where_it_i
                 (c.x.0 - w as f32 / 2.0).abs() <= 1.5 && (c.y.0 - ht as f32 / 2.0).abs() <= 1.5,
                 "L-live@{scale} {w}x{ht}: the picture is centred {pic:?}"
             );
-            let b = all(&h, ".ds-capsule .ds-button")[1];
+            let b = all(&h, ".anyview-capsule .ds-button")[1];
             h.send(Input::click(centre_of(b)));
             settle(&mut h);
             assert_ne!(
@@ -353,7 +353,7 @@ fn a_narrow_window_with_the_info_panel_open_keeps_its_content_title_and_capsule(
                     );
                 }
             }
-            for capsule in all(&h, ".ds-capsule") {
+            for capsule in all(&h, ".anyview-capsule") {
                 assert!(
                     capsule.w > 40.0,
                     "L-narrow: a sliver of a capsule {capsule:?} in {label}"

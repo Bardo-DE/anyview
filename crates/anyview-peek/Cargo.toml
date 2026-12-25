@@ -1,0 +1,62 @@
+[package]
+name = "anyview-peek"
+description = "The viewer's light tier: one peek per kind of file, the registry that maps every kind to its peek, and the card that draws what was peeked at."
+
+# `media` (on by default) is the recording's peek: pure-Rust parsers read its facts and, for audio,
+# its cover (symphonia, mp4parse, matroska-demuxer). Off, a recording is peeked as a file of a kind with no back end: its type, size and date.
+# `pane` (on by default) is everything that draws or rasterises: the `Card` component (dioxus) and a
+# PDF's first page (ui-blitz, which brings the renderer). Off, a headless caller (a mail client
+# peeking at attachments, a terminal) builds none of that, and a PDF is peeked as facts only.
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+[features]
+default = []
+media = ["dep:symphonia", "dep:mp4parse", "dep:matroska-demuxer"]
+pane = ["dep:dioxus", "dep:ui-components", "dep:ui-blitz"]
+
+[dependencies]
+base-words = { workspace = true }
+anyview-archive = {path = "../anyview-archive"}
+anyview-book = {path = "../anyview-book"}
+anyview-core = {path = "../anyview-core"}
+anyview-font = {path = "../anyview-font"}
+anyview-image = {path = "../anyview-image"}
+# `OnDisk`, `is_regular` and `open_regular`: core does no I/O, so a path is opened here.
+anyview-fs = {path = "../anyview-fs"}
+anyview-text = {path = "../anyview-text"}
+ui-core = { workspace = true }
+# A look that panics or is refused is logged; the binary installs the logger.
+log = { workspace = true }
+# The `pane` feature: the component, and the PDF page cache. Nothing outside `card/` names a type of
+# `ds` or dioxus, so a headless build links neither.
+dioxus = { workspace = true, features = ["macro", "html", "hooks", "signals"], optional = true }
+ui-components = { workspace = true, optional = true }
+# `pdf`: `pdf_thumb_blocking`, the first page of a PDF rasterised by pdfrum and cached. pdfrum is
+# reached only through it.
+ui-blitz = { workspace = true, features = ["pdf"], optional = true }
+thiserror = { workspace = true }
+# The `media` feature: pure-Rust readers of a recording's header (never a decoder).
+matroska-demuxer = { workspace = true, optional = true }
+mp4parse = { workspace = true, optional = true }
+symphonia = { workspace = true, features = ["aac", "aiff", "alac", "flac", "id3v1", "id3v2", "ape", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"], optional = true }
+
+[dev-dependencies]
+# The crate's own tests need its test-only features.
+anyview-peek = {path = ".", features = ["media"]}
+base-testkit = { workspace = true }
+ui-components = { workspace = true }
+# Pins the time zone the expected dates are written in.
+anyview-core = {path = "../anyview-core", features = ["testing"]}
+ui-harness = { workspace = true, features = ["pdf"] }
+ui-lint = { workspace = true }
+dioxus-ssr = { workspace = true }
+tempfile = { workspace = true }
+# Builds the zip the archive peek reads (a test fixture, never a normal dependency).
+zip = { workspace = true, features = ["deflate"] }
+
+[lints]
+workspace = true

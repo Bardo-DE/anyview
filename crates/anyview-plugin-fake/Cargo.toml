@@ -1,6 +1,6 @@
 [package]
 name = "anyview-plugin-fake"
-description = "A tiny plugin that speaks protocol v1 for one invented kind, for the tests of discovery and the host. Also the shortest example of a plugin: the protocol crate and plugin-host's fake plugin."
+description = "A tiny plugin that speaks protocol v1 for one invented kind, for the tests of discovery and the host. Also the shortest example of a plugin: the protocol crate and a greeting loop."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,7 +14,8 @@ path = "src/main.rs"
 
 [dependencies]
 anyview-plugin-protocol = { workspace = true }
-plugin-host = { workspace = true, features = ["testing"] }
+# The messages a conversation reads and writes.
+serde = { workspace = true }
 
 [dev-dependencies]
 anyview-core = { workspace = true }

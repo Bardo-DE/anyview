@@ -8,9 +8,9 @@ use anyview_ui::{
     Edge, HostRequest, Keeping, Noted, Opened, REMEMBER_EVERY, Remembering, ResumeKeeper,
     ResumeSource,
 };
+use base_machine::time::clock;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use ui_components::base::time::clock;
 
 /// The store at one root, read when a file opens and written by the host's workers.
 #[derive(Clone)]
@@ -76,7 +76,7 @@ impl ResumeKeeper for PaneStore {
 /// [`REMEMBER_EVERY`], and the latest one held back is written when the file is let go of
 /// ([`Kept::finish`]), so the last place is never lost. A place that has to wait is written when
 /// its interval ends ([`Kept::due_in`], then [`Kept::wake`]), on the clock of
-/// `ui_core::time::clock`, which the pane's component sleeps on.
+/// `base_machine::time::clock`, which the pane's component sleeps on.
 #[derive(Debug)]
 pub(crate) struct Kept {
     open: Option<Source>,
@@ -178,7 +178,6 @@ impl Kept {
             | HostRequest::Reveal(_)
             | HostRequest::OpenUri(_)
             | HostRequest::Provide(_)
-            | HostRequest::TurnOn(_)
             | HostRequest::SizeWindow(_) => false,
         }
     }

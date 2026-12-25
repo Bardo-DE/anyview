@@ -29,13 +29,13 @@ mod watch;
 #[cfg(test)]
 mod tests;
 
-pub use appearance::{Appearances, Styling, look_of};
+pub use appearance::{Appearances, Styling, System};
 pub use desktop::{Desktop, Hosting, PlatformDesktop, Services};
 pub use feedback::{
     Doing, log, notice_of, notice_of_declined, report, subject_of, tell, tell_declined,
     tell_problem,
 };
-pub use helpers::{HelperHost, Listening};
+pub use helpers::{CatalogFileError, HelperHost, Listening, shipped_catalog};
 pub use image_plugins::ImageHost;
 pub use locks::StoreLocks;
 pub use media::Media;

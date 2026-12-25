@@ -14,7 +14,7 @@ use crate::presentation::{Presentation, PresentationIn};
 use crate::sheet::{Departure, ExportDraft, ExportFamily, SheetIn, Wanted};
 use crate::stage::{Stage, StageIn, TextIn};
 use anyview_core::{Axis, Edit, FileAction, QuarterTurn};
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 
 pub(super) fn run(viewer: Viewer, command: Command, at: Stamp, params: &ViewerParams) -> Step {
     match command {

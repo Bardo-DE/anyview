@@ -4,10 +4,10 @@ use super::super::*;
 use crate::stage::media::StepDirection;
 use crate::testing::settle;
 use anyview_core::QuarterTurn;
+use base_machine::machine::Machine;
+use base_machine::time::stamp::Stamp;
 use std::num::NonZeroU32;
 use std::time::Duration;
-use ui_core::machine::Machine;
-use ui_core::time::stamp::Stamp;
 
 const fn frames(count: u32) -> FrameCount {
     match NonZeroU32::new(count) {

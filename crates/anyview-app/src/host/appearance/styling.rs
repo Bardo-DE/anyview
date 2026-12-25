@@ -1,90 +1,96 @@
-//! The sheets above the viewer's own in the cascade (the customization design, section 7): the
-//! chosen look Extension's, the person's desktop-wide `style.css` and their `style.css` for this
-//! program, and the crash guard that turns them off for a start that follows two starts which
-//! never got going. One value per program, read by the host; every window gets the result in its
+//! The person's `style.css` for this program, above the viewer's own sheets in the cascade, and
+//! the crash guard that turns it off for a start that follows two starts which never got going.
+//! One value per program, read by the host; every window gets the result in its
 //! [`Look`](anyview_ui::Look).
 
-use settings_store_fs::Store;
-use settings_types::schema::Provided;
+use anyview_core::FilePath;
+use base_fs::{ReadCap, read_text_capped};
 use std::path::PathBuf;
-use ui_components::style::kit::{LookStyle, StyleHomes, Styles, UserStyle};
-use ui_extensions::look::{LookSheet, stylesheet_for};
-use ui_extensions::{Capability, ExtensionsFile, Search};
+use ui_components::style::kit::{StyleHomes, Styles, UserStyle};
 use ui_host_hooks::StylesGuard;
 
 /// The name the crash guard keeps this program's record under.
 const PROGRAM: &str = "anyview";
 
-/// Where the sheets other than the desktop's come from: the program's own config directory (its
-/// `style.css`), the folders the look Extensions are in, and where the crash guard keeps its
-/// record. All are values, so a test hands its own scratch directories.
+/// The file of the person's sheet, in the program's config directory.
+const FILE: &str = "style.css";
+
+/// The most of a `style.css` that is read; a larger file is not a stylesheet.
+const SHEET_CAP: ReadCap = ReadCap::mib(1);
+
+/// Where the person's sheet is and where the crash guard keeps its record. Both are values, so a
+/// test hands its own scratch directories.
 #[derive(Debug, Clone)]
 pub struct Styling {
-    pub(super) app: Store,
-    search: Search,
+    config: PathBuf,
     state: PathBuf,
 }
 
 impl Styling {
-    /// The program's styling: its settings `app` (holding `style.css`), the `search` that finds
-    /// look Extensions, and the `state` directory of the crash guard (`$XDG_STATE_HOME/bardo`).
+    /// The program's styling: `config` is its config directory (`$XDG_CONFIG_HOME/anyview`,
+    /// holding `style.css`) and `state` the directory of the crash guard
+    /// (`$XDG_STATE_HOME/anyview`).
     #[must_use]
-    pub fn new(app: Store, search: Search, state: PathBuf) -> Styling {
-        Styling { app, search, state }
+    pub fn new(config: PathBuf, state: PathBuf) -> Styling {
+        Styling { config, state }
     }
 }
 
-/// The look's sheet as it was read for the choice that was in force.
-#[derive(Debug)]
-struct Looked {
-    choice: Provided,
-    sheet: Option<LookSheet>,
-}
-
-/// What the program draws from the sheets, for one look.
+/// What the program draws from the sheet, for one look.
 #[derive(Debug)]
 pub(super) struct Drawn {
-    /// The three sheets and the folders they may read files from.
+    /// The sheet and the folder it may read files from.
     pub(super) styles: Styles,
-    /// Whether they are drawn: false when the person turned them off or the guard did.
+    /// Whether it is drawn: false when the guard turned it off.
     pub(super) custom: bool,
-    /// The guard, when there are sheets and the person has not turned them off.
+    /// The guard, when there is a sheet.
     pub(super) guard: Option<StylesGuard>,
 }
 
-/// The three sheets as last read, and the crash guard over them.
+/// The sheet as last read, and the crash guard over it.
 #[derive(Debug)]
-pub(super) struct Sheets {
+pub(super) struct Sheet {
     styling: Styling,
-    /// The desktop's settings, where `style.css` and `extensions.toml` are.
-    desktop_store: Store,
-    /// `~/.config/bardo/style.css`, kept current by the host's watch.
-    pub(super) desktop: UserStyle,
-    /// `~/.config/anyview/style.css`, kept current by the host's watch.
-    pub(super) app: UserStyle,
-    looked: Option<Looked>,
+    text: UserStyle,
     guard: Option<StylesGuard>,
 }
 
-impl Sheets {
-    /// The sheets as the files hold them now. `desktop` is the desktop's settings store.
-    pub(super) fn read(styling: Styling, desktop: Store) -> Sheets {
-        Sheets {
-            desktop: desktop.load::<UserStyle>().value,
-            app: styling.app.load::<UserStyle>().value,
+impl Sheet {
+    /// The sheet as the file holds it now.
+    pub(super) fn read(styling: Styling) -> Sheet {
+        let mut sheet = Sheet {
             styling,
-            desktop_store: desktop,
-            looked: None,
+            text: UserStyle::default(),
             guard: None,
-        }
+        };
+        sheet.reread();
+        sheet
     }
 
-    /// What to draw for the look `choice` and the switch `custom`. The look's sheet is read again
-    /// only when `choice` is not the one it was last read for.
-    pub(super) fn draw(&mut self, choice: &Provided, custom: bool) -> Drawn {
-        self.keep_look(choice);
+    /// The path of the file, or `None` for a config directory that is not absolute.
+    pub(super) fn file(&self) -> Option<FilePath> {
+        // Only an absolute path can be watched; the file is then read this once.
+        FilePath::new(self.styling.config.join(FILE)).ok()
+    }
+
+    /// Read the file again. A file that is not there is an empty sheet.
+    pub(super) fn reread(&mut self) {
+        let path = self.styling.config.join(FILE);
+        self.text = match read_text_capped(&path, SHEET_CAP) {
+            Ok(text) => UserStyle(text),
+            Err(error) => {
+                if !error.is_missing() {
+                    log::warn!("style.css is not read: {error}");
+                }
+                UserStyle::default()
+            }
+        };
+    }
+
+    /// What to draw now.
+    pub(super) fn draw(&mut self) -> Drawn {
         let styles = self.styles();
-        let (custom, guard) = self.guarded(&styles, custom);
+        let (custom, guard) = self.guarded(&styles);
         Drawn {
             styles,
             custom,
@@ -92,59 +98,26 @@ impl Sheets {
         }
     }
 
-    /// The button Turn On Again: forget the starts that failed and begin again with the same sheets.
+    /// The button Turn On Again: forget the starts that failed and begin again with the same sheet.
     pub(super) fn turn_on_again(&mut self) {
         let styles = self.styles();
         self.guard = self.guard.take().map(|guard| guard.turn_on_again(&styles));
     }
 
     fn styles(&self) -> Styles {
-        let sheet = self
-            .looked
-            .as_ref()
-            .and_then(|looked| looked.sheet.as_ref());
         Styles {
-            look: LookStyle(sheet.map(|sheet| sheet.text.clone()).unwrap_or_default()),
-            desktop: self.desktop.clone(),
-            app: self.app.clone(),
+            app: self.text.clone(),
             homes: StyleHomes {
-                look: sheet.map(|sheet| sheet.folder.clone()),
-                desktop: self.desktop_store.dir(),
-                app: self.styling.app.dir(),
+                app: Some(self.styling.config.clone()),
+                ..StyleHomes::default()
             },
+            ..Styles::default()
         }
     }
 
-    fn keep_look(&mut self, choice: &Provided) {
-        if self
-            .looked
-            .as_ref()
-            .is_some_and(|looked| looked.choice == *choice)
-        {
-            return;
-        }
-        let sheet = self.look_sheet(choice);
-        self.looked = Some(Looked {
-            choice: choice.clone(),
-            sheet,
-        });
-    }
-
-    /// The chosen look Extension's sheet: the standard look has none, and neither has a choice
-    /// that is not installed, is turned off, or whose sheet cannot be read now.
-    fn look_sheet(&self, choice: &Provided) -> Option<LookSheet> {
-        choice.chosen()?;
-        let off = self.desktop_store.load::<ExtensionsFile>().value.off_ids();
-        let looks = self.styling.search.scan(&off).resolve(Capability::Look);
-        stylesheet_for(choice, &looks.registry)
-    }
-
-    /// The crash guard's answer for `styles`: there is none to ask when the person turned the
-    /// styles off or there are none, and the first start of these sheets begins a record.
-    fn guarded(&mut self, styles: &Styles, custom: bool) -> (bool, Option<StylesGuard>) {
-        if !custom {
-            return (false, None);
-        }
+    /// The crash guard's answer for `styles`: there is none to ask when there is no sheet, and the
+    /// first start of a sheet begins a record.
+    fn guarded(&mut self, styles: &Styles) -> (bool, Option<StylesGuard>) {
         if styles.is_blank() {
             self.guard = None;
             return (true, None);

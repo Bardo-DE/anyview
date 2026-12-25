@@ -9,10 +9,9 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **A crates.io release or a distro package cannot be built from this tree: it depends on git forks and unreleased
   libraries pinned by rev.** Forks of other projects: vello (five crates, `[patch.crates-io]`; ends when the
   changes are released upstream), anyrender (five; the same), dioxus (five; the dirty-task fix, ends when a
-  dioxus release has it) and blitz (with taffy reached through it; ends when its changes are released upstream).
-  The owner's own libraries, none yet a crates.io release: bardo's crates (the UI kit, `blitz-embed`, `keymap`, `plugin-host`,
-  the intents router, the accounts service with the memory and model layers and the caller-identity crates, and
-  `service-locator`) and mpv-wgpu (each ends when it is published). `deny.toml` allows
+  dioxus release has it) and blitz (ends when its changes are released upstream).
+  The owner's own libraries, none yet a crates.io release: the `ui` crates and mpv-wgpu (each ends when it is
+  published). `deny.toml` allows
   each git source by name. A source build is reproducible while those repositories keep the revs (`Cargo.lock` is
   committed, CI builds with `--locked`). The tag workflow (`.github/workflows/release.yml`) builds the Linux
   tarball from that lock and drafts a GitHub release; it never publishes to crates.io, which refuses a git
@@ -137,24 +136,24 @@ on. It is a reference, not a log: how each was found lives in git history.
   Open..., Print and Share where their service is absent, so the portable build shows none of them
   (a launch with files, drag and drop and the command line still open files). Ends when a portable chooser is
   written: `NoPicker` is replaced and its `present()` says yes.
-- **The install offer follows PackageKit as the program started.** `ui-desktop`'s `Helpers` capability is probed
-  once at start (`program::start::can_install`); a PackageKit that appears later is not noticed until a restart.
+- **The install offer follows PackageKit as the program started.** The system bus is asked for it once at start
+  (`program::desktop::can_install`); a PackageKit that appears later is not noticed until a restart.
   Without `desktop` the probe has no bus, so no Install... is offered (the row still names the tool).
 - **The portable build compiles on macOS and Windows and has not been run on either.** CI builds the workspace
   with its default features off, the viewer with `audio`, and the pane with its player on `macos-latest` and
   `windows-latest` (`cargo check --locked`; nothing is linked or run). `portable`'s opener command lines are
   table-tested for all three platforms. What is Linux's alone is left out of those builds: the video player
   (`anyview-media`'s `session/absent.rs` has its types and refuses to start one), the D-Bus services
-  (`desktop`) and, on Windows, the plugin runner (`plugin-host` starts a plugin with a process group and a
+  (`desktop`) and, on Windows, the plugin runner (the runner starts a plugin with a process group and a
   poll on its pipes; `plugin/runner_absent.rs` answers every request that the plugin cannot be started, so
-  Windows shows only what the built-in readers give). the toolkit still pulls `zbus` (`ui-settings`, `ui-helpers`)
+  Windows shows only what the built-in readers give). The toolkit still pulls `zbus` (`ui-helpers`)
   into every build, unused off Linux. Ends when the viewer is built and run on a Mac and on Windows, a
-  `plugin-host` runner for Windows (a job object and overlapped pipes) exists, and the video player has a
+  plugin runner for Windows (a job object and overlapped pipes) exists, and the video player has a
   portable frame transport.
 - **Single instance without the bus starts nothing.** The bus starts the viewer for a call to its name
-  (`dist/org.bardo.Anyview1.service`); the per-user socket (`service-locator`) does not, so a launcher cannot call a
+  (`dist/io.github.PoHsuanLai.Anyview1.service`); the per-user socket does not, so a launcher cannot call a
   viewer that is not running. Linux with `desktop` keeps the bus for that, and `forward_over` stays the
-  launcher's call. Ends if a launcher without the bus needs it: `service_locator::spawn` is the closure it would pass.
+  launcher's call. Ends if a launcher without the bus needs it.
 - **the toolkit's `PdfPage::Ready` carries a PNG `data:` URL.** The PDF peek goes through `ui_blitz::pdf_thumb_blocking`
   (the cache the launcher already uses), whose page is `ImageSource`, so a PDF's first page is the one
   picture here that is not a `TextureLayer`. Ends when the toolkit's `PdfPage::Ready` can hold pixels for a
@@ -305,9 +304,9 @@ on. It is a reference, not a log: how each was found lives in git history.
   `crates/anyview-text/src/code/syntaxes.packdump`: syntect's default syntaxes plus the Sublime syntax
   files under `crates/anyview-text/syntaxes` (TOML, TypeScript and TSX, Kotlin, SCSS and Sass, Dockerfile,
   CMake, Protocol Buffers, Zig, Terraform and HCL, Nix, Swift, Dart, PowerShell, `.env`, INI), packed by
-  `dev/syntax-dump/build.sh`. That tool is outside the workspace because it needs syntect's YAML loader,
-  which the viewer's tree must not carry (anyview-peek's package budget); CI rebuilds the dump and fails if
-  it differs. Each source and licence is in `syntaxes/sources.toml` and `THIRD-PARTY-NOTICES.md`. Syntect's
+  `dev/syntax-dump/build.sh`. That tool alone asks for syntect's YAML loader, which `anyview-text`
+  never does (anyview-peek's package budget); the dump is committed and nothing rebuilds it by itself.
+  Each source and licence is in `syntaxes/sources.toml` and `THIRD-PARTY-NOTICES.md`. Syntect's
   regex engine (fancy-regex) has no subroutine calls and its loader no `extends`, so two upstream files are
   patched or taken at an older commit (see `sources.toml`). Still plain: Vue, Svelte, GraphQL (WTFPL), Less, Julia,
   Elixir, Ninja, Jinja, Lean, Racket and others in bat's set; each needs a licence check or a
@@ -601,13 +600,13 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **A pool shared by several back ends has one worker scratch per back end per thread.** A back end whose
   scratch is large (pdfrum's `RenderSession` caches) is held by every worker that ran one of its jobs, up
   to the pool size. Ends if memory shows it: give that back end its own smaller `Pool`.
-- **A bus activation starts the viewer with no window.** `dist/org.bardo.Anyview1.service` runs `anyview` with no
+- **A bus activation starts the viewer with no window.** `dist/io.github.PoHsuanLai.Anyview1.service` runs `anyview` with no
   arguments (its `Exec=/usr/bin/anyview` assumes that install path), and the call that caused it arrives once the
   name is owned. A bus-claiming process with no file now starts its event loop at once with no window
   (`launch_idle`, `LastWindowClosed::StayFor(WARM_FOR)` counting from the start) and each request opens a window
   through the `AppHandle`; a launch with no files and no bus is still a usage error, answered before the loop
   starts. The windows carry the desktop
-  application id `org.bardo.Anyview`, for which no `.desktop` file is shipped yet: add a `org.bardo.Anyview.desktop` entry
+  application id `io.github.PoHsuanLai.Anyview`, for which no `.desktop` file is shipped yet: add a `io.github.PoHsuanLai.Anyview.desktop` entry
   (with `MimeType=` for the families and `Exec=anyview %F`) with the package.
 - **Requests the host does not carry out.** The few `HostRequest`s and file actions with no effect are logged as
   "not carried out" (`host::Declined`) and, where a person should hear of it, told too (`feedback`): `Present` of a
@@ -739,7 +738,7 @@ on. It is a reference, not a log: how each was found lives in git history.
   manifest from `MPV_WGPU_MPV` and `MPV_WGPU_CPLUGIN`). The same checks run against a private bus in
   `crates/anyview-app/tests/anyview/mpris_bus.rs`.
 - **The viewer links `anyview-peek` for header facts.** The binary's tree is now the launcher's plus the window:
-  667 packages against a budget of 667 (660 before the built-in audio player and 664 before single instance over a socket: `service-locator`, interprocess and its proc macro doctest-file), with no libmpv or libav in it. Ends if the header readers move to a crate
+  667 packages against a budget of 667 (660 before the built-in audio player and 664 before single instance over a socket: interprocess and its proc macro doctest-file), with no libmpv or libav in it. Ends if the header readers move to a crate
   of their own that the binary and the peek both link.
 - **Audio plays with no mpv, in a built-in player; video and Opus still need mpv.** `anyview-media`'s `audio`
   feature (on for the binary through its own `audio` feature) decodes with symphonia 0.6 and plays through cpal,
@@ -870,14 +869,6 @@ on. It is a reference, not a log: how each was found lives in git history.
   recording shows the row that names it. Ends when temor has played a video and two panes in one window, and the facts and
   the entry are wanted.
 
-- **Turn On… exists only where Settings answers.** The button opens `extension:<id>` through Settings'
-  `org.freedesktop.Application` action `open-target` (the call the launcher makes), offered only when the platform
-  has a session bus (`DesktopService::Settings`). A third-party plugin that is off and has no package in
-  `missing.rs` reads as unserved in the viewer's engines (the player, the writer), because those carry a
-  `MissingPlugin`; pictures say "turned off" for any plugin. Ends when `MissingPlugin` is not what the engines carry.
-- **The old flat plugin manifests are read for one release.** `anyview/plugins/*.toml` is read, with the four shipped
-  ids mapped to their Extension ids (`discover.rs`, `legacy`). Ends in the release after this one: delete `legacy`,
-  `shipped_extension_id`'s use in `anyview-platform`, and `remove_legacy_manifests` in `dist/uninstall.sh`.
 
 ## Standing facts
 
@@ -1083,17 +1074,6 @@ on. It is a reference, not a log: how each was found lives in git history.
   `anyview_pdf::Priority`) is mapped to the pool's `Lane` by `seam/workforce.rs`, so the tiles of the room run
   before the tiles read ahead, thumbnails and links; the stage also ends (`Stop`) the batches a scroll left
   behind.
-- **The windows follow the desktop's appearance, but the Space look is the root's default.** `Look` carries
-  theme, accent, motion, the system's scheme and contrast, and the material and typeface keys; `Ds { look }`
-  (a `SpaceLook`) has no key in `appearance.toml`, so it stays the default. A change of the file or the portal
-  reaches an open window through `Appearances` and `LookFeed`; the first read of the portal is awaited before
-  the first window, so a dark desktop does not flash light.
-- **`ui-settings` brings `zbus` to the binary only.** `anyview-ui` takes `Look` as data and does not name
-  `ui-settings` (its rule forbids `zbus`); the binary converts `Environment` to `Look` (`host/appearance.rs`).
-  `ui-settings`' `tokio` feature is on, matching the pinned `zbus`.
-- **`the toolkit/docs/workspace-deps.toml` has drifted from the toolkit's `Cargo.toml`.** The doc still pins blitz-embed
-  54b7908 and lacks the fork comment, `proc-macro-crate` and the zbus note; anyview took the doc and moved only
-  the blitz-embed rev to the toolkit's 43a6030.
 - **`install.sh --set-default` is not undone by `uninstall.sh`.** The default is a line in the person's
   mimeapps.list; a default naming a missing entry is ignored by the desktop. The default covers images, plain
   text, Markdown and PDF, never HTML, tables, audio or video.
@@ -1189,37 +1169,6 @@ on. It is a reference, not a log: how each was found lives in git history.
 - **`dist/install.sh` writes a receipt** (`<prefix>/share/anyview/install-receipt`) naming the files it wrote and
   the directories it made; `uninstall.sh` removes exactly those, directories only when empty. An install from
   before the receipt is removed by file names, as it was.
-
-## The agent layer (the intents router)
-
-- **The intents router's crates are taken from bardo.** `action-*`, `provenance` and `account-core` come at bardo's
-  one tag (before the monorepo they were git dependencies at pinned revs, 30aa26b8 and 260a14d), so Cargo keeps one copy
-  of each, and the memory and model crates they pull in come through them. Bardo is public, so a plain checkout of
-  anyview builds. Owner: the intents router.
-- **The action is `anyview.file.open`, not `file.open`.** The router's `validate` (in `action-manifest`) requires the action name to start with the
-  app's last element lowercased (`ActionOutsideApp`).
-- **The manifest TOML is read by the router's registry, which brings cedar.** anyview reads it with `toml` and
-  `action_manifest::validate` (what the registry's parse does) and the test checks the shipped file that way;
-  `agent-eval --check-skills` is the check with the router's own code.
-- **Only one intent.** `Request::Peek` (quick look) would fit a Read action but `Target::Files` cannot say "exactly
-  one", so it is left out; revealing or focusing a document has no request today. Open with no files is not
-  declared: the router refuses an empty `Files` target.
-- **Not offered yet:** the window context (what is open, the page) is reported private; a real snapshot waits for a
-  ds context model.
-
-- **The viewer's package budget is 682 (was 670).** the router's app side brings twelve packages, all behind
-  `desktop`: action-client, action-core, action-dbus, account-core, account-dbus, provenance, memory-core, computer-use-action,
-  model-provider, model-genai-names, model-vision-prep and base64 0.22.1. Most are vocabulary crates action-core names in its
-  signatures, not code the viewer runs. `anyview-peek` stays at 590. Ends when `action-core` splits the app-facing
-  types from the planner and reader vocabulary.
-
-- **The viewer's package budget is 683 (was 682).** `plugin-host`, the plugin library, is one package. The plugin
-  machinery it took over (the frames, the manifest envelope, discovery, the process handling) was already in the
-  tree as the code of `anyview-plugin`, `anyview-plugin-protocol` and `anyview-platform`, and its dependencies
-  (`toml`, `rustix`, `serde`, `serde_json`, `thiserror`) were already there, so nothing else is added.
-  `anyview-peek` stays at 591: it does not reach the plugin crates. The plugin programs take `plugin-host` without
-  its `host` feature, so `toml` stays out of their trees. Ends never: this is a package moved out of the
-  workspace into its own repo.
 
 - **A drag of files Viewer cannot show is not refused at the cursor.** The protocol allows it: the toolkit's drop board
   already tells the platform `set_valid_dnd_actions(&[])` for a drag that is not over a target, and the paths of a

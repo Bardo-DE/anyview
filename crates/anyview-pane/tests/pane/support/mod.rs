@@ -400,8 +400,7 @@ pub fn text_file(dir: &Path, name: &str, word: &str, lines: u32) -> PathBuf {
     std::fs::canonicalize(path).unwrap()
 }
 
-/// A copy of one of `anyview-image`'s fixtures, which live in `<repo>/fixtures/<that crate>` as
-/// its reader moved to bardo.
+/// A copy of one of the `anyview-image` fixtures in `<repo>/fixtures/anyview-image`.
 pub fn image_file(dir: &Path, name: &str, fixture: &str) -> PathBuf {
     let from = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/anyview-image")

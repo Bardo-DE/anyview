@@ -4,11 +4,11 @@
 //! the machine where the pointer is.
 
 use crate::Command;
+use crate::capsule::Capsule;
+use crate::capsule::RankedSlot;
+use crate::capsule::ScrubEvent;
 use base_ids::Fraction;
 use dioxus::prelude::*;
-use ui_components::components::chrome::capsule::model::ScrubEvent;
-use ui_components::components::chrome::capsule::priority::RankedSlot;
-use ui_components::components::chrome::capsule::view::Capsule;
 use ui_components::components::chrome::titlebar_parts::TitleParts;
 use ui_components::components::chrome::window_frame::{TitleRoom, WindowTitlebar};
 use ui_components::prelude::{Material, Surface};

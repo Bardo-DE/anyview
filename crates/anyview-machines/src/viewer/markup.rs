@@ -14,7 +14,7 @@ use crate::palette::Palette;
 use crate::sheet::{Sheet, SheetIn, SheetOut};
 use crate::stage::{Destination, PdfIn, PdfOut, Stage, StageIn, StageOut};
 use anyview_core::Edit;
-use ui_core::time::stamp::Stamp;
+use base_machine::time::stamp::Stamp;
 use ui_core::vocab::ShortcutKey;
 
 /// An input of the markup. Where it asks for a page to be shown, the stage is told to go there.

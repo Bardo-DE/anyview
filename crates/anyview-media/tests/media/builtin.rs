@@ -82,8 +82,7 @@ fn fixture(name: &str) -> PathBuf {
     .unwrap()
 }
 
-/// A fixture of `anyview-peek`, whose reader moved to bardo: such fixtures live in
-/// `<repo>/fixtures/<that crate>`.
+/// A fixture of `anyview-peek` that other crates read, from `<repo>/fixtures/anyview-peek`.
 fn peek_fixture(name: &str) -> PathBuf {
     std::fs::canonicalize(
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))

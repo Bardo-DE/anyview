@@ -84,30 +84,30 @@ anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
 
 # The `ui` library, pinned by one tag: the one place to bump it is every line that names it. The
 # blitz, dioxus, vello and pdfrum forks it is built on are in [patch.crates-io] below.
-base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 # The timed state machine and its clock: what every machine of the viewer is.
-base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 # The wgpu adapter choice the player's background device and the tests make.
-blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4", default-features = false }
-keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5", default-features = false }
+keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 # The design system and its Blitz host, and the test driver and lint (dev-dependencies only).
-ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
-ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
+ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 # What a component calls on the document that hosts it: the styles guard, the clipboard, the app and
 # window control, the runtime spawner.
-ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 # The missing-helper prompt: the sheet (ui-shell, drawn by the views) and the catalog, probe and
 # PackageKit install behind it (ui-helpers; its `desktop` PackageKit backend is the binary's).
-ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4", default-features = false }
-ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.4" }
+ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5", default-features = false }
+ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.5" }
 
 # Dioxus, renderer-free.
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["macro", "html", "hooks", "signals"] }
@@ -288,7 +288,7 @@ strip = "debuginfo"
 # followed.
 [patch.crates-io]
 # The renderer times itself with this crate and so does anyrender: one copy, from the renderer's fork.
-debug_timer = { git = "https://github.com/Bardo-DE/blitz", rev = "ccac4ef56b92ab748c82e57a1c7046bbd6ec4d8d" }
+debug_timer = { git = "https://github.com/Bardo-DE/blitz", rev = "79d364012843b27cc4a186539687e42b7993905d" }
 # The forks (FORKS.md), every crate of one from one commit.
 # Every pdfrum crate comes from the one tree pdfrum-anyrender needs (release 0.5.3 plus its anyrender
 # 0.16 port), so the engine is built once.

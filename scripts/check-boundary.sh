@@ -147,11 +147,12 @@ DIRECT=(
 # dependency, with the reason (FINDINGS). The viewer (anyview-app) carries the window (ui-components and
 # ui-blitz, with Blitz, the renderer and wgpu), the system edge, the plugin registry and the readers; the
 # pane the same without the bus. Measure again after a change of the UI kit.
+# The machines count syn twice, 2 and 3, while the derive macros under them are on either.
 BUDGETS=(
   "anyview-app: 763"
-  "anyview-machines: 34"
+  "anyview-machines: 35"
   "anyview-pane: 617"
-  "anyview-runtime: 34"
+  "anyview-runtime: 35"
   "anyview-media-host: 646"
 )
 # The pane with its `player` feature: what a host that plays recordings in a pane links.

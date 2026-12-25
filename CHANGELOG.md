@@ -13,8 +13,10 @@ versioning, with pre-releases while the program is in beta.
 
 - The app id and the bus name are `io.github.PoHsuanLai.Anyview` and `io.github.PoHsuanLai.Anyview1`, and the desktop entry, icons and metainfo are named for the app id. Installing over an earlier install removes its old-named files. Plugins installed under the earlier folder and ids are still found. A default program set with `--set-default` names the old entry: run `dist/install.sh --set-default` again.
 - anyview no longer offers its actions to an assistant: its second bus name, the intents manifest and the skill are gone.
-- A plugin can no longer be turned off from a desktop's Settings window, and there is no Turn On… button.
-- The look follows what the system prefers (light or dark, contrast, reduced motion), on Linux, macOS and Windows, and `~/.config/anyview/style.css`. A theme, accent or look set in a desktop's Settings is no longer read.
+- A plugin can no longer be turned off from a desktop's Settings window, and there is no Turn On… button. The switches in `bardo/extensions.toml` are not read, so a plugin you had switched off there runs again. To remove a plugin, delete its folder (`share/anyview/extensions/<id>/` under the prefix, or `share/bardo/extensions/<id>/` from an earlier install), and give `dist/install.sh --without-plugin ffmpeg|heif|mpv|raw` when you next install.
+- Installing over an earlier install keeps an earlier plugin when it cannot install the new one (offline, a failed build, `--no-build`).
+- While the sidebar has the keyboard, Home, End and the arrows move in its list only; they no longer turn the page as well. Press the page to give it the keyboard.
+- The look follows what the system prefers (light or dark, contrast, reduced motion, accent colour), on Linux, macOS and Windows, and `~/.config/anyview/style.css`. A theme, accent or look set in a desktop's Settings is no longer read.
 
 ### Recordings
 

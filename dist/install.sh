@@ -62,6 +62,8 @@ WITH_RAW=yes
 MPV_PATH=""
 MPV_ABSENT=no
 MPV_FROM=""
+# The plugins the person said to leave out, as their names between spaces.
+LEFT_OUT=" "
 plugin_name() { # plugin_name NAME: succeed for a plugin's name
   case "$1" in ffmpeg|heif|mpv|raw) return 0 ;; *) return 1 ;; esac
 }
@@ -73,6 +75,7 @@ while [[ $# -gt 0 ]]; do
     --no-build) BUILD=no ;;
     --set-default) SET_DEFAULT=yes ;;
     --without-plugin) plugin="${2:?--without-plugin needs a name}"; shift
+      LEFT_OUT+="$plugin "
       case "$plugin" in
         ffmpeg) WITH_FFMPEG=no ;;
         mpv) WITH_MPV=no ;;
@@ -80,7 +83,7 @@ while [[ $# -gt 0 ]]; do
         raw) WITH_RAW=no ;;
         *) say "install.sh: unknown plugin $plugin (the plugins are: ffmpeg, heif, mpv, raw)"; exit 2 ;;
       esac ;;
-    --no-plugins) WITH_FFMPEG=no WITH_MPV=no WITH_HEIF=no WITH_RAW=no ;;
+    --no-plugins) WITH_FFMPEG=no WITH_MPV=no WITH_HEIF=no WITH_RAW=no; LEFT_OUT+="ffmpeg heif mpv raw " ;;
     --with-plugin) plugin="${2:?--with-plugin needs a name}"; shift
       plugin_name "$plugin" || { say "install.sh: unknown plugin $plugin (the plugins are: ffmpeg, heif, mpv, raw)"; exit 2; }
       say "note: --with-plugin is not needed any more: plugins install by default (--without-plugin $plugin leaves one out)" ;;
@@ -384,6 +387,15 @@ for px in $sizes; do
 done
 
 say "3b. receipt"
+# An earlier plugin goes only when this run installed its replacement, or the person leaves it out.
+for pair in "ffmpeg:Ffmpeg:$WITH_FFMPEG" "heif:Heif:$WITH_HEIF" "mpv:Mpv:$WITH_MPV" "raw:Raw:$WITH_RAW"; do
+  IFS=: read -r plugin name on <<<"$pair"
+  [[ "$on" == no && "$LEFT_OUT" != *" $plugin "* ]] || continue
+  old="org.bardo.anyview.$name"
+  [[ -f "$(dest "$PREFIX/share/bardo/extensions/$old/extension.toml")" ]] || continue
+  KEEP_OLD+=("$old")
+  say "  kept: the earlier $name plugin, since this run installed no new one"
+done
 drop_renamed "$PREFIX"
 write_receipt "$PREFIX"
 

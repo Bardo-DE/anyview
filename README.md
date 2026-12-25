@@ -163,7 +163,7 @@ All panes of a window share the one `Workers` pool. With `with_store(root)` the 
   A very large text file is usable at once and finishes indexing a moment later.
 - Left and Right walk the files in the folder even inside a PDF, book or comic; PageUp and PageDown turn pages.
 - Edits are saved in place and the original is kept under `$XDG_STATE_HOME/anyview` for a while.
-- There are no settings yet. Light, dark, contrast and reduced motion follow what the system prefers (the
+- There are no settings yet. Light, dark, contrast, reduced motion and the accent colour follow what the system prefers (the
   defaults where it says nothing), and `~/.config/anyview/style.css`, when there is one, is applied over the look.
 - After the last window closes the program keeps running for ten minutes so the next open is quick.
 - Shortcuts follow your system's keyboard settings: Command on a Mac-style desktop, Ctrl on Windows and most Linux desktops, drawn as that platform draws them.

@@ -13,8 +13,10 @@ anyview-plugin-common = { workspace = true }
 anyview-plugin-protocol = { workspace = true }
 # Reads the PNG, TIFF or PPM a tool wrote; pure Rust.
 image = { workspace = true, features = ["tiff", "pnm"] }
-tempfile = { workspace = true }
 thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
 
 [lints]
 workspace = true

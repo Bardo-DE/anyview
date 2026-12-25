@@ -213,6 +213,15 @@ fn a_page_cut_at_a_limit_says_so_and_a_whole_one_does_not() {
         ("b.txt", many_lines, true),
         ("a.csv", long_table(), false),
         ("b.csv", many_rows, true),
+        ("c.csv", format!("a,{}\n", "x".repeat(100)), false),
+        ("d.csv", format!("a,{}\n", "x".repeat(101)), true),
+        ("a.json", format!("{{\"{}\": 1}}", "k".repeat(101)), true),
+        (
+            "b.json",
+            format!("{{\"k\": \"{}\"}}", "v".repeat(101)),
+            true,
+        ),
+        ("c.json", "{\"k\": [1, 2]}".to_owned(), false),
     ] {
         let window = window(page(name, text.as_bytes()), Vec::new());
         assert_eq!(window.count(".anyview-cut"), usize::from(is_cut), "{name}");
@@ -234,6 +243,40 @@ fn a_thumbnail_keeps_its_cut() {
     window.send(Input::detents(at, 0.0, -3.0));
     window.advance(Duration::from_millis(600));
     assert_eq!(start(&window, ".anyview-line"), before);
+}
+
+#[test]
+fn a_thumbnail_of_rows_takes_no_key_and_no_click() {
+    for (name, bytes) in [
+        ("a.csv", &b"bread,2\nmilk,3"[..]),
+        ("a.json", b"{\"item\": [1, 2]}"),
+        ("a.zip", include_bytes!("one.zip")),
+    ] {
+        let mut window = in_form(Form::Thumbnail, page(name, bytes), Vec::new());
+        assert_eq!(window.count(".anyview-grid"), 1, "{name}");
+        assert_eq!(
+            window.count(".anyview-pane [tabindex], .anyview-pane button"),
+            0,
+            "{name}"
+        );
+        let at = window.centre(".anyview-grid").expect("it is drawn");
+        for input in [
+            Input::key(ShortcutKey::Tab),
+            Input::key(ShortcutKey::Down),
+            Input::click(at),
+        ] {
+            window.send(input);
+            window.advance(Duration::from_millis(100));
+            let taken = window.with_doc(|doc| {
+                let inside = doc
+                    .query_selector_all(".anyview-pane, .anyview-pane *")
+                    .expect("a selector");
+                doc.get_focussed_node_id()
+                    .is_some_and(|focused| inside.contains(&focused))
+            });
+            assert!(!taken, "{name}");
+        }
+    }
 }
 
 /// Passes without looking where there is no graphics device to draw with.

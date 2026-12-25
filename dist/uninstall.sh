@@ -128,9 +128,9 @@ remove_recorded() {
   return 0
 }
 
-# LEGACY, for one release: before the plugins were Extensions, install.sh wrote one flat manifest each
-# under share/anyview/plugins. An install from then is cleaned whether or not it left a receipt (a
-# receipt lists them too, and then they are already gone). Delete this with the viewer's reading of them.
+# Before the plugins were Extensions, install.sh wrote one flat manifest each under
+# share/anyview/plugins. The viewer no longer reads them; an install from then is cleaned of them
+# whether or not it left a receipt (a receipt lists them too, and then they are already gone).
 remove_legacy_manifests() {
   local id
   for id in ffmpeg heif raw mpv; do

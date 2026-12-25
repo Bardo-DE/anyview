@@ -8,7 +8,7 @@ use anyview_ui::{Look, LookFeed, LookSender, StylesRescue};
 use futures_util::StreamExt as _;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use tokio::runtime::Handle;
-use ui_components::prelude::SystemSettings;
+use ui_components::prelude::Appearance;
 
 mod styling;
 mod system;
@@ -16,7 +16,7 @@ mod system;
 use styling::Sheet;
 pub use styling::Styling;
 pub use system::System;
-use system::system_settings;
+use system::{Preferred, preferred};
 
 /// The look every window follows, and the means to hand it to a window.
 #[derive(Debug, Clone)]
@@ -45,7 +45,7 @@ impl Appearances {
             let me = me.clone();
             Shared {
                 state: Mutex::new(State {
-                    system: current,
+                    preferred: current,
                     sheet,
                 }),
                 sender,
@@ -63,8 +63,8 @@ impl Appearances {
             .and_then(|(watcher, file)| watch_sheet(watcher, file, &shared));
         if let Some(mut changes) = changes {
             runtime.spawn(async move {
-                while let Some(preferences) = changes.next().await {
-                    shared.change(|state| state.system = system_settings(preferences));
+                while let Some(said) = changes.next().await {
+                    shared.change(|state| state.preferred = preferred(said));
                 }
             });
         }
@@ -127,7 +127,7 @@ struct Shared {
 }
 
 struct State {
-    system: SystemSettings,
+    preferred: Preferred,
     sheet: Sheet,
 }
 
@@ -147,13 +147,16 @@ impl State {
     fn look(&mut self, turn_on: &Arc<dyn Fn() + Send + Sync>) -> Look {
         let drawn = self.sheet.draw();
         Look {
-            system: self.system,
+            appearance: Appearance {
+                accent: self.preferred.accent,
+                ..Appearance::default()
+            },
+            system: self.preferred.system,
             styles: drawn.styles,
             custom_styles: drawn.custom,
             rescue: drawn
                 .guard
                 .map(|guard| StylesRescue::new(guard, Arc::clone(turn_on))),
-            ..Look::default()
         }
     }
 }

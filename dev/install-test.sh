@@ -392,6 +392,8 @@ earlier_install() { # earlier_install ROOT PREFIX: the old files under ROOTPREFI
     for file in "${old_files[@]}" share/anyview/install-receipt; do printf 'file %s\n' "$at/$file"; done
   } >"$root$at/share/anyview/install-receipt"
 }
+export ANYVIEW_MPV_CPLUGIN="$scratch/libmpv_wgpu_cplugin.so"
+printf 'fake cplugin\n' >"$ANYVIEW_MPV_CPLUGIN"
 earlier_install "$stage" "$prefix"
 printf 'mine' >"$installed/share/bardo/stranger"
 before="$(tree_of "$stage")"
@@ -416,6 +418,31 @@ earlier_install "$stage" "$prefix"
 uninstall >/dev/null 2>&1
 check "uninstall of an earlier install removes what its receipt lists" no_files "$stage"
 rm -rf "$stage"
+# An upgrade that cannot install the new plugin keeps the old one, and its receipt lines; one told
+# to leave the plugin out removes it.
+old_mpv=share/bardo/extensions/org.bardo.anyview.Mpv/extension.toml
+old_mpv_upgrade() {
+  earlier_install "$stage" "$prefix"
+  mkdir -p "$installed/$(dirname "$old_mpv")"
+  printf 'old' >"$installed/$old_mpv"
+  printf 'dir %s\nfile %s\n' "$prefix/$(dirname "$old_mpv")" "$prefix/$old_mpv" >>"$installed/share/anyview/install-receipt"
+}
+old_mpv_upgrade
+ANYVIEW_MPV_CPLUGIN="$scratch/no-such-cplugin.so" install_plugins >"$scratch/kept.out" 2>&1
+check "an upgrade that installs no mpv plugin keeps the old one" test -f "$installed/$old_mpv"
+check "it says it kept the old one" grep -q "kept: the earlier Mpv plugin" "$scratch/kept.out"
+check "the receipt still lists the old plugin" grep -qx "file $prefix/$old_mpv" "$installed/share/anyview/install-receipt"
+check "the receipt still lists the old plugin's folder" grep -qx "dir $prefix/$(dirname "$old_mpv")" "$installed/share/anyview/install-receipt"
+check "the replaced Heif plugin is removed all the same" test ! -e "$installed/share/bardo/extensions/org.bardo.anyview.Heif"
+uninstall >/dev/null 2>&1
+check "uninstall removes the kept plugin" no_files "$stage"
+rm -rf "$stage"
+old_mpv_upgrade
+install_plugins --without-plugin mpv >/dev/null 2>&1
+check "--without-plugin mpv removes the old mpv plugin" test ! -e "$installed/$old_mpv"
+uninstall >/dev/null 2>&1
+rm -rf "$stage"
+unset ANYVIEW_MPV_CPLUGIN
 
 # 7. A relative prefix is refused, and nothing was written for it.
 check "a relative prefix is refused" bash -c "! DESTDIR=$stage bash $repo/dist/install.sh --prefix rel >/dev/null 2>&1"

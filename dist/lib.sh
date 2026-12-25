@@ -178,7 +178,20 @@ note_install_file() { RECEIPT_NEW+=("file $1"); }
 
 # renamed_away PREFIX PATH: succeed for a path under PREFIX that an install made under the project's
 # earlier names, which this install replaces.
+# The extension ids among them that this run keeps (install.sh fills this), with the folders
+# that lead to them.
+KEEP_OLD=()
+kept_old() {
+  local id
+  for id in ${KEEP_OLD[@]+"${KEEP_OLD[@]}"}; do
+    case "$2" in
+      "$1/share/bardo" | "$1/share/bardo/extensions" | "$1/share/bardo/extensions/$id" | "$1/share/bardo/extensions/$id/"*) return 0 ;;
+    esac
+  done
+  return 1
+}
 renamed_away() {
+  ! kept_old "$1" "$2" || return 1
   [[ "$2" == "$1"/* && "$2" != *"/../"* && "$2" != */.. ]] || return 1
   [[ "$2" == *org.bardo.* || "$2" == "$1"/share/bardo || "$2" == "$1"/share/bardo/* ]]
 }

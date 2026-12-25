@@ -1793,7 +1793,7 @@ and agrees with `stage_support`. `ANYVIEW_SHOTS=<dir>` makes the window tests sa
 
 The system's appearance is read and followed by the binary alone: `host/appearance.rs` (`Appearances::follow`)
 hears the scheme, reduced motion and contrast from `mundy` (`host/appearance/system.rs`, on every platform; the
-defaults when the system does not say within five seconds) and publishes each change as a `Look` through a `LookSender`
+defaults when the system has not said within 300 ms, and a later answer is still followed; the accent is the kit's nearest in hue to the system's) and publishes each change as a `Look` through a `LookSender`
 (`anyview-ui`'s `LookFeed::new`, std only, no runtime in the type). Every window gets the `LookFeed` as a root
 context; `ViewerApp` follows it (a window with none keeps `Launch.look`). `anyview-ui` holds `Look` as plain data.
 The host (`ui-blitz`) calls `follow_root` per frame, so a scheme switch repaints text; the viewer runs no frame

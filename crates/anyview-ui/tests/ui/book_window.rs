@@ -339,6 +339,12 @@ fn a_comic_is_one_page_to_a_picture() {
     settle(&mut harness);
     support::pick_view(&mut harness, "Thumbnails");
     assert_eq!(harness.count(".viewer-thumb"), 3);
+    // The sidebar has the keyboard from the press in it: End is its list's until the page has it.
+    let page = harness
+        .centre(".viewer-pdf-tile")
+        .expect("the page is drawn");
+    harness.send(Input::click(page));
+    settle(&mut harness);
     press(&mut harness, ShortcutKey::End);
     assert_eq!(place(&harness).0, 3, "{}", capsule(&harness));
     if let Some(path) = shot("comic.png") {

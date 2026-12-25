@@ -81,10 +81,7 @@ pub fn Card(
             page.as_deref(),
             Some(Page::Text(_) | Page::Table(_) | Page::Tree(_) | Page::List(_))
         );
-    let is_cut = scrolls
-        && page
-            .as_deref()
-            .is_some_and(|page| is_cut(page, form.limits()));
+    let is_cut = scrolls && page.as_deref().is_some_and(|page| is_cut(page, form));
     let data = common.data_attributes();
     rsx! {
         AppStyle { css: STYLE }
@@ -108,11 +105,11 @@ pub fn Card(
                         scroll::Scrolls {
                             key: "{Arc::as_ptr(page):p}",
                             label: "{name} contents",
-                            {drawn(Some(page), &name, form.limits())}
+                            {drawn(Some(page), &name, form)}
                         }
                     }
                 } else {
-                    {drawn(page.as_ref(), &name, form.limits())}
+                    {drawn(page.as_ref(), &name, form)}
                 }
                 if is_cut {
                     p { class: "anyview-cut", "Only part of this file is shown." }
@@ -137,31 +134,33 @@ fn shape(page: &Page) -> &'static str {
     }
 }
 
-/// Whether drawing `page` within `limits` leaves some of its file out.
-fn is_cut(page: &Page, limits: Limits) -> bool {
-    match page {
-        Page::Text(text) => {
-            !text.is_complete()
-                || text.as_str().lines().nth(limits.lines).is_some()
-                || text
-                    .as_str()
-                    .lines()
-                    .any(|line| line.chars().nth(limits.line_chars).is_some())
+/// Whether drawing `page` in `form` leaves some of its file out.
+fn is_cut(page: &Page, form: Form) -> bool {
+    let limits = form.limits();
+    grid::cuts(page, form)
+        || match page {
+            Page::Text(text) => {
+                !text.is_complete()
+                    || text.as_str().lines().nth(limits.lines).is_some()
+                    || text
+                        .as_str()
+                        .lines()
+                        .any(|line| line.chars().nth(limits.line_chars).is_some())
+            }
+            Page::Table(table) => {
+                !table.is_complete()
+                    || table.rows().len() > limits.rows
+                    || table.rows().iter().any(|row| row.len() > limits.columns)
+            }
+            Page::Tree(tree) => !tree.is_complete() || tree.nodes().len() > limits.rows,
+            Page::List(list) => !list.is_complete() || list.entries().len() > limits.rows,
+            Page::Image(_) => false,
+            // A shape this version does not know is not drawn.
+            _ => false,
         }
-        Page::Table(table) => {
-            !table.is_complete()
-                || table.rows().len() > limits.rows
-                || table.rows().iter().any(|row| row.len() > limits.columns)
-        }
-        Page::Tree(tree) => !tree.is_complete() || tree.nodes().len() > limits.rows,
-        Page::List(list) => !list.is_complete() || list.entries().len() > limits.rows,
-        Page::Image(_) => false,
-        // A shape this version does not know is not drawn.
-        _ => false,
-    }
 }
 
-fn drawn(page: Option<&Arc<Page>>, name: &str, limits: Limits) -> Element {
+fn drawn(page: Option<&Arc<Page>>, name: &str, form: Form) -> Element {
     let Some(page) = page else {
         return glyph();
     };
@@ -169,10 +168,10 @@ fn drawn(page: Option<&Arc<Page>>, name: &str, limits: Limits) -> Element {
         Page::Image(_) => rsx! {
             picture::Picture { page: page.clone(), label: name.to_owned() }
         },
-        Page::Text(text) => lines::lines(text, limits),
-        Page::Table(table) => grid::table(table, name, limits),
-        Page::Tree(tree) => grid::tree(tree, name, limits),
-        Page::List(list) => grid::list(list, name, limits),
+        Page::Text(text) => lines::lines(text, form.limits()),
+        Page::Table(table) => grid::table(table, name, form),
+        Page::Tree(tree) => grid::tree(tree, name, form),
+        Page::List(list) => grid::list(list, name, form),
         // A shape this version does not know.
         _ => glyph(),
     }

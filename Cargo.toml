@@ -82,30 +82,30 @@ anyview-tool-kit = { path = "plugins/anyview-tool-kit" }
 
 # The `ui` library, pinned by one tag: the one place to bump it is every line that names it. The
 # blitz, dioxus, vello and pdfrum forks it is built on are in [patch.crates-io] below.
-base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+base-fs = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 # The timed state machine and its clock: what every machine of the viewer is.
-base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+base-machine = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-ids = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-testkit = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-time = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-words = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+base-xdg = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 # The wgpu adapter choice the player's background device and the tests make.
-blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0", default-features = false }
-keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+blitz-embed = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1", default-features = false }
+keymap = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-core = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 # The design system and its Blitz host, and the test driver and lint (dev-dependencies only).
-ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
-ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+ui-components = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-blitz = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-harness = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
+ui-lint = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 # What a component calls on the document that hosts it: the styles guard, the clipboard, the app and
 # window control, the runtime spawner.
-ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+ui-host-hooks = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 # The missing-helper prompt: the sheet (ui-shell, drawn by the views) and the catalog, probe and
 # PackageKit install behind it (ui-helpers; its `desktop` PackageKit backend is the binary's).
-ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0", default-features = false }
-ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.0" }
+ui-helpers = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1", default-features = false }
+ui-shell = { git = "https://github.com/Bardo-DE/ui", tag = "v0.2.1" }
 
 # Dioxus, renderer-free.
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["macro", "html", "hooks", "signals"] }
@@ -125,8 +125,8 @@ serde_json = { version = "1" }
 # instance sockets. MIT OR Apache-2.0.
 rustix = { version = "1.1.6", default-features = false, features = ["std", "event", "fs", "net", "time", "process"] }
 notify = { version = "8.2" }
-# The system's scheme, reduced motion and contrast, on Linux, macOS and Windows: Apache-2.0.
-mundy = { version = "0.2.3", default-features = false, features = ["color-scheme", "contrast", "reduced-motion", "tokio", "log"] }
+# The system's scheme, reduced motion, contrast and accent colour, on Linux, macOS and Windows: Apache-2.0.
+mundy = { version = "0.2.3", default-features = false, features = ["color-scheme", "contrast", "reduced-motion", "accent-color", "tokio", "log"] }
 # This program owns its tokio runtime, so zbus runs on it: MIT.
 zbus = { version = "5.19", default-features = false, features = ["tokio"] }
 dirs = { version = "6" }
